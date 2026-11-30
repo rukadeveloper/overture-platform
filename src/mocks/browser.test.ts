@@ -41,18 +41,18 @@ describe("startMockWorker", () => {
     expect(mocks.start).toHaveBeenCalledTimes(1);
   });
 
-  it("첫 시작이 실패하면 그 호출은 reject되고, 다음 호출에서 다시 시작해 성공한다", async () => {
+  it("시작이 실패하면 다음 호출도 같은 원래 오류로 reject되고 worker.start는 1회만 실행된다", async () => {
+    // msw 3은 실패 후 worker.start()를 다시 부르면 "already started" 오류만 내므로 재시도하지 않는다.
     const startError = new Error("worker 등록 실패");
     mocks.start.mockRejectedValueOnce(startError);
     const { startMockWorker } = await loadBrowser();
 
-    await expect(startMockWorker()).rejects.toBe(startError);
+    const first = startMockWorker();
+    await expect(first).rejects.toBe(startError);
 
-    await expect(startMockWorker()).resolves.toBeUndefined();
-    expect(mocks.start).toHaveBeenCalledTimes(2);
-
-    // 성공한 뒤에는 다시 시작하지 않는다.
-    await startMockWorker();
-    expect(mocks.start).toHaveBeenCalledTimes(2);
+    const second = startMockWorker();
+    expect(second).toBe(first);
+    await expect(second).rejects.toBe(startError);
+    expect(mocks.start).toHaveBeenCalledTimes(1);
   });
 });

@@ -60,7 +60,10 @@ function prepareMocking(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve(); // 서버에서는 목을 쓰지 않는다
   if (env.NEXT_PUBLIC_API_MOCKING !== "enabled") return Promise.resolve();
   // 동적 import — 목이 꺼져 있으면 msw 청크를 내려받지 않는다.
-  // 청크 로드나 worker 시작이 실패하면 캐시를 비워 다음 요청에서 다시 시도한다.
+  // 실패하면 이 캐시를 비워 다음 요청에서 다시 시도한다. 실패 원인에 따라 결과가 다르다.
+  // - 동적 import(청크 로드) 실패: 일시적 네트워크 문제일 수 있으므로 다음 요청에서 import를 다시 시도한다.
+  // - startMockWorker 실패: browser.ts가 같은 rejected Promise를 계속 돌려주므로(msw 3은 worker를
+  //   다시 시작할 수 없다) 다음 요청도 원래 오류로 실패한다. worker.start()가 다시 불리지는 않는다.
   mockingReady ??= import("@/mocks/browser")
     .then((m) => m.startMockWorker())
     .catch((error: unknown) => {
