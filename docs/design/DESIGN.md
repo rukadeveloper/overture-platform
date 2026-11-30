@@ -2,7 +2,7 @@
 
 > 컨셉: **"막이 오르기 직전의 무대"** — 밤색 남보라 배경 위에 합작 컷들이 색색의 칩으로 빛나는 PV 편집 타임라인.
 > 기획 덱(`docs/ppt/`)과 같은 팔레트를 쓴다. 코드에서는 아래 **토큰 이름만** 쓰고 색상 값을 직접 적지 않는다.
-> 상태: v0.2 — P1에서 글자 대비를 계산해 반영했다(2026-11-30, 사용자 결정 A안: 버튼용 `--primary`와 라이트 `--destructive` 조정).
+> 상태: v0.2 — P1에서 글자 대비를 계산해 반영했다(2026-11-30, 사용자 결정 A안: 버튼용 `--primary`와 라이트 `--destructive` 조정). P1 기능 5에서 포커스 표시 대비(3:1)를 위해 `--focus-ring`을 추가했다(1-1, 1-3).
 > 1-1·1-2 표의 값은 `src/styles/globals.css`와 테스트(`src/styles/design-tokens.test.ts`, P1 기능 1)로 대조된다. 값을 바꿀 때는 **기능 브랜치에서 이 문서와 `globals.css`를 함께** 바꾼다. 문서만 바꾸면 다음 검증이 실패한다.
 > 1-1의 조정값(`#7350F5`, `#D0282E`)은 손으로 계산한 근삿값을 기준으로 골랐다. 정확한 대비는 P1 기능 1의 테스트가 잰다. 테스트에서 4.5:1에 못 미치면 기능 1이 이 문서와 `globals.css`를 함께 고친다.
 
@@ -24,9 +24,11 @@
 | `--accent-pink` | `#FF4F8B` | `#E0336F` | 리퀘스트(B) 강조, 확인 필요 |
 | `--accent-amber` | `#FFB238` | `#C77F00` | 페스타(C) 강조, 진행 중 |
 | `--destructive` | `#FF5A5F` | `#D0282E` | 삭제, 무산 |
+| `--focus-ring` | `#9B85FF` | `#7350F5` | 포커스 표시(윤곽선) 전용. 글자·채움에 쓰지 않는다 |
 
 - **브랜드색 `#7C5CFF`는 `--cut-open`(1-2)과 `--glow-primary`(3절)에 그대로 남긴다.** `--primary`는 흰 버튼 라벨의 대비(4.5:1)를 맞추려고 한 단계 어둡게 했다. `#7C5CFF` 위 흰 글자는 약 4.36:1이다.
 - 라이트 `--destructive`는 `#D92D33`에서 `#D0282E`로 바꿨다. `#D92D33`은 라이트 `--surface` 위에서 약 4.28:1이었다.
+- `--focus-ring`은 포커스 표시가 놓이는 모든 표면 위에서 3:1을 넘도록 정한 바이올렛이다(1-3 「글자 외 요소」). 다크 `--primary`(`#7350F5`)는 다크 `--surface` 위 2.88:1, `--surface-raised` 위 2.47:1이라 포커스 표시로 쓸 수 없어서, 다크에서는 같은 계열의 밝은 값 `#9B85FF`(최소 4.24:1)를 쓴다. 라이트는 `--primary`와 같은 `#7350F5`(최소 4.46:1)다. shadcn의 `--ring`이 이 토큰을 가리킨다(6절).
 - 이 표의 행에는 16진수 값을 다크·라이트 두 개만 둔다. 테스트는 **`|`로 시작하는 표 행만** 읽고, 행의 첫 값을 다크, 둘째 값을 라이트로 읽는다. 비고는 표 밖(글머리 줄)에 적는다.
 
 **색 사용 규칙**
@@ -67,6 +69,18 @@ P1 기능 1의 테스트가 다크·라이트에서 각각 아래 쌍을 검사�
 
 - 주의: 다크 `--destructive`(`--surface-raised` 위, 모달·팝오버 안 오류 문구)는 약 4.05:1로 미달이라 이 표에 넣지 않았다. 모달 안 오류 문구가 필요해지면 그 단계에서 값을 조정해 쌍을 추가한다.
 
+#### 글자 외 요소 (포커스 표시) — 기준 3:1
+
+WCAG 1.4.11(글자 외 요소 대비). 같은 테스트가 다크·라이트에서 아래 쌍을 3:1 기준으로 검사한다(P1 기능 5).
+
+| 요소 | 배경 |
+|------|------|
+| `--focus-ring` | `--background`, `--surface`, `--surface-raised` |
+
+- 포커스 표시는 **불투명** 2px 윤곽선을 요소에서 2px 띄워 그린다(kit `FOCUS_RING`, 전역 `outline-ring`). 띄워 그리므로 윤곽선 옆에는 요소가 놓인 표면 색만 닿는다 — 주요 버튼(`--primary`) 배경과의 대비는 따지지 않는다.
+- 반투명 링(`ring-ring/50`, 약 1.6~2.1:1)과 `--glow-primary`(알파 0.35, 약 1.5~1.6:1)는 3:1에 못 미친다. **포커스 표시로 쓰지 않는다.** 윤곽선은 Windows 고대비(강제 색) 모드에서도 남는다(`box-shadow` 링은 사라진다).
+- 선택 상태(ToggleChip 등)는 색만으로 구분하지 않는다. 체크 아이콘(글자색 `--foreground`)을 함께 둔다.
+
 ## 2. 타이포그래피
 
 | 토큰 | 값 |
@@ -95,11 +109,12 @@ P1 기능 1의 테스트가 다크·라이트에서 각각 아래 쌍을 검사�
 | `--radius-pill` | 999px | 상태 배지, `CUT nn` 태그 |
 | 간격 단위 | 4px 그리드 (Tailwind 기본) | |
 | `--shadow-card` | `0 2px 8px rgb(10 6 30 / 0.12)` | 라이트 카드 |
-| `--glow-primary` | `0 0 0 3px rgb(124 92 255 / 0.35)` | 포커스 링 (브랜드색 기준 — 1-1 비고) |
+| `--glow-primary` | `0 0 0 3px rgb(124 92 255 / 0.35)` | 장식용 글로 (브랜드색 기준 — 1-1 비고). 포커스 표시로 쓰지 않는다 |
 
 - shadcn 기준값 `--radius`는 12px로 둔다. `rounded-xl`~`rounded-4xl`은 shadcn 계산식(`calc(var(--radius) * …)`)을 그대로 둔다. kit은 `sm`·`md`·`lg`·`pill`만 쓴다.
 - `--shadow-card`는 라이트 전용이다. kit은 `shadow-card dark:shadow-none`으로 쓴다.
-- 포커스: shadcn 컴포넌트의 `ring-ring/50`을 쓰고 `--ring`은 `--primary`를 가리킨다. `--glow-primary`는 Tailwind `shadow-glow`로 등록해 kit 자체 포커스 요소에 쓴다.
+- 포커스: `--ring`은 `--focus-ring`을 가리킨다. kit 컴포넌트는 shadcn의 반투명 링(`ring-ring/50`)을 끄고 불투명 윤곽선(`outline-2 outline-offset-2 outline-ring`)을 쓴다. 전역 기본 윤곽선 색도 불투명 `outline-ring`이다. 근거와 대비 기준은 1-3 「글자 외 요소」.
+- `--glow-primary`는 Tailwind `shadow-glow`로 등록되어 있지만 대비가 1.5:1 안팎이라 포커스·선택 표시에 쓰지 않는다(장식 전용).
 
 ## 4. 모션
 
@@ -134,7 +149,7 @@ P1 기능 1의 테스트가 다크·라이트에서 각각 아래 쌍을 검사�
 | `--secondary-foreground`, `--accent-foreground` | `var(--foreground)` | 같음 |
 | `--muted` | `var(--surface)` | 같음 |
 | `--input` | `var(--border)` | 같음 |
-| `--ring` | `var(--primary)` | 같음 |
+| `--ring` | `var(--focus-ring)` | 같음 |
 | `--chart-1` ~ `--chart-5` | `var(--cut-open)`, `var(--accent-cyan)`, `var(--accent-pink)`, `var(--accent-amber)`, `var(--cut-approved)` | 같음 |
 | `--sidebar-*` | surface·foreground·primary·primary-foreground·accent·accent-foreground·border·ring에 `var()`로 연결 | 같음 |
 

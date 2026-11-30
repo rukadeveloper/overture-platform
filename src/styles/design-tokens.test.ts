@@ -21,13 +21,14 @@ const css = readFileSync(CSS_PATH, "utf8").replace(/\r\n/g, "\n");
 const tableRows = (text: string) =>
   text.split("\n").filter((line) => line.trimStart().startsWith("|"));
 
-/** "## 3." 같은 제목부터 다음 같은 수준 제목 전까지 */
-function section(heading: string, level = "## "): string {
+/** "## 3." 같은 제목부터 끝 제목(`level`로 시작하거나 정규식에 맞는 줄) 전까지 */
+function section(heading: string, level: string | RegExp = "## "): string {
   const lines = design.split("\n");
   const start = lines.findIndex((l) => l.startsWith(heading));
   if (start < 0) throw new Error(`DESIGN.md에서 "${heading}" 절을 찾지 못했습니다`);
   const rest = lines.slice(start + 1);
-  const end = rest.findIndex((l) => l.startsWith(level));
+  const isEnd = (l: string) => (typeof level === "string" ? l.startsWith(level) : level.test(l));
+  const end = rest.findIndex(isEnd);
   return rest.slice(0, end < 0 ? undefined : end).join("\n");
 }
 
@@ -48,10 +49,27 @@ function readColorRows(): ColorRow[] {
   return rows;
 }
 
-/** 1-3 대비 보장 쌍: | `--글자` | `--배경`, `--배경` | */
-function readContrastPairs(): Array<[fg: string, bg: string]> {
+/**
+ * 1-3 대비 보장 쌍: | `--글자` | `--배경`, `--배경` |
+ * - "text": 1-3 첫 표(글자, 4.5:1). 1-3 안의 첫 "####" 소제목 전까지.
+ * - "non-text": 1-3의 "#### 글자 외 요소" 소제목 아래 표(포커스 표시, 3:1).
+ */
+function readContrastPairs(kind: "text" | "non-text"): Array<[fg: string, bg: string]> {
+  // 1-3의 끝은 다음 "#", "##", "###" 제목이다("####" 소제목은 1-3 안에 있다).
+  const lines = section("### 1-3.", /^#{1,3} /).split("\n");
+  const sub = lines.findIndex((l) => l.startsWith("#### 글자 외 요소"));
+  if (sub < 0) throw new Error('DESIGN 1-3에서 "#### 글자 외 요소" 소제목을 찾지 못했습니다');
+  const firstSub = lines.findIndex((l) => l.startsWith("#### "));
+  const text =
+    kind === "text"
+      ? lines.slice(0, firstSub).join("\n")
+      : (() => {
+          const rest = lines.slice(sub + 1);
+          const end = rest.findIndex((l) => l.startsWith("#### "));
+          return rest.slice(0, end < 0 ? undefined : end).join("\n");
+        })();
   const pairs: Array<[string, string]> = [];
-  for (const row of tableRows(section("### 1-3.", "#"))) {
+  for (const row of tableRows(text)) {
     const cells = row.split("|").slice(1, -1);
     if (cells.length < 2) continue;
     const fg = cells[0].match(/`(--[\w-]+)`/)?.[1];
@@ -179,14 +197,62 @@ function contrast(a: string, b: string): number {
 const PALETTE =
   "slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
 
+/** Tailwind v4에서 색을 받는 유틸리티 접두어(border·inset-ring 등 방향·변형 포함). 긴 것을 먼저 둔다. */
+const COLOR_UTILITY_PREFIXES = [
+  "ring-offset",
+  "inset-ring",
+  "inset-shadow",
+  "drop-shadow",
+  "text-shadow",
+  "border-[xytrblse]",
+  "bg",
+  "text",
+  "border",
+  "ring",
+  "outline",
+  "fill",
+  "stroke",
+  "from",
+  "via",
+  "to",
+  "decoration",
+  "shadow",
+  "divide",
+  "placeholder",
+  "caret",
+  "accent",
+].join("|");
+
+/** CSS 이름 색(CSS Color 4). transparent·currentColor·시스템 색(Canvas 등)은 색 값을 정하지 않으므로 뺀다. */
+const CSS_NAMED_COLORS =
+  "aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen";
+
+/** 색을 받는 CSS 속성(및 JS 스타일 객체 키). 값 안에 이름 색이 있으면 잡는다. */
+const COLOR_PROPERTIES =
+  "color|background(?:-color)?|backgroundColor|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?|borderColor|outline(?:-color)?|outlineColor|fill|stroke|(?:box|text)-shadow|boxShadow|textShadow|caret-color|accent-color|(?:text-decoration|column-rule)(?:-color)?|stop-color|flood-color|lighting-color";
+
 const COLOR_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
   { label: "16진수 색", re: /#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi },
-  { label: "색 함수", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/gi },
+  // color-mix()는 토큰끼리 섞을 때만 쓰이고, 안에 리터럴이 있으면 다른 패턴이 잡으므로 넣지 않는다.
+  { label: "색 함수", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/gi },
   {
+    // 단어 경계(\b)로 시작하므로 접두어 뒤쪽 일부(예: inset-ring-… 안의 ring-…)도 잡는다.
     label: "Tailwind 기본 팔레트",
     re: new RegExp(
-      `\\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to|decoration|shadow|divide|placeholder|caret|accent)-(?:white|black|(?:${PALETTE})-\\d{2,3})\\b`,
+      `\\b(?:${COLOR_UTILITY_PREFIXES})-(?:white|black|(?:${PALETTE})-\\d{2,3})\\b`,
       "g",
+    ),
+  },
+  {
+    // bg-(--color-red-500), bg-[var(--color-red-500)], var(--color-white) 처럼 팔레트 변수를 직접 참조
+    label: "Tailwind 팔레트 변수",
+    re: new RegExp(`--color-(?:white|black|(?:${PALETTE})-\\d{2,3})(?![\\w-])`, "g"),
+  },
+  {
+    label: "CSS 이름 색",
+    re: new RegExp(
+      `(?<![\\w-])(?:${COLOR_PROPERTIES})["']?\\s*:\\s*[^;{}]*?(?<![\\w-])(?:${CSS_NAMED_COLORS})(?![\\w-])`,
+      "gi",
     ),
   },
 ];
@@ -195,7 +261,13 @@ function findColorLiterals(line: string): string[] {
   return COLOR_PATTERNS.flatMap(({ re }) => [...line.matchAll(re)].map((m) => m[0]));
 }
 
-const TOKEN_DEFINITION_LINE = /^\s*--[\w-]+\s*:/;
+/** 사용자 정의 속성 선언(`--이름: 값;`). 토큰 파일에서는 이 부분만 지우고 같은 줄의 나머지는 검사한다. */
+const TOKEN_DEFINITION = /--[\w-]+\s*:[^;{}]*;?/g;
+
+/** 한 줄에서 색 리터럴을 찾는다. 토큰 파일(globals.css)은 사용자 정의 속성 선언만 건너뛴다. */
+function scanLine(line: string, isTokenFile: boolean): string[] {
+  return findColorLiterals(isTokenFile ? line.replace(TOKEN_DEFINITION, " ") : line);
+}
 
 function listSourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -222,6 +294,7 @@ const EXPECTED_COLOR_TOKENS = [
   "--accent-pink",
   "--accent-amber",
   "--destructive",
+  "--focus-ring",
 ] as const;
 
 const CUT_STATUSES = [
@@ -239,7 +312,7 @@ const CUT_STATUSES = [
 describe("DESIGN.md ↔ globals.css 색 토큰", () => {
   const rows = readColorRows();
 
-  it("DESIGN 1-1(12개)·1-2(9개) 표에서 21개 토큰을 모두 읽는다", () => {
+  it("DESIGN 1-1(13개)·1-2(9개) 표에서 22개 토큰을 모두 읽는다", () => {
     expect(rows.map((r) => r.name).sort()).toEqual(
       [...EXPECTED_COLOR_TOKENS, ...CUT_STATUSES.map((s) => `--cut-${s}`)].sort(),
     );
@@ -261,6 +334,21 @@ describe("DESIGN.md ↔ globals.css 색 토큰", () => {
       ...(light.has(r.name) ? [] : [`:root ${r.name}`]),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  it("globals.css의 16진수 색은 모두 DESIGN 1-1·1-2 표의 값이다(표 밖의 색을 새로 정하지 않는다)", () => {
+    const allowed = new Set(rows.flatMap((r) => [r.dark, r.light]).map((h) => h.toLowerCase()));
+    const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const cssHexes = [...withoutComments.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0]);
+    expect(cssHexes.length).toBeGreaterThanOrEqual(rows.length);
+    expect(cssHexes.filter((h) => !allowed.has(h.toLowerCase()))).toEqual([]);
+  });
+
+  it("globals.css의 색 함수(rgb() 등)는 DESIGN 3절 그림자 값 정의에만 있다", () => {
+    const withColorFn = [...blocks.flatMap((b) => [...declarations(b.body)])]
+      .filter(([, v]) => /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/i.test(v))
+      .map(([k]) => k);
+    expect([...new Set(withColorFn)].sort()).toEqual(["--glow-primary", "--shadow-card"]);
   });
 });
 
@@ -371,7 +459,9 @@ describe("@theme inline 등록", () => {
     }
     expect(resolve(MODES.dark, "--secondary")).toBe(resolve(MODES.dark, "--surface-raised"));
     expect(resolve(MODES.light, "--secondary")).toBe(resolve(MODES.light, "--surface"));
-    expect(resolve(MODES.dark, "--ring")).toBe(resolve(MODES.dark, "--primary"));
+    for (const mode of ["dark", "light"] as const) {
+      expect(MODES[mode].get("--ring"), mode).toBe("var(--focus-ring)");
+    }
   });
 
   it.each(["--font-sans", "--font-heading"])(
@@ -397,7 +487,7 @@ describe("@theme inline 등록", () => {
 });
 
 describe("대비 보장 쌍 (DESIGN 1-3, 4.5:1 이상)", () => {
-  const pairs = readContrastPairs();
+  const pairs = readContrastPairs("text");
 
   it("DESIGN 1-3 표에서 최소 9쌍을 읽는다", () => {
     expect(pairs).toEqual(
@@ -436,14 +526,123 @@ describe("대비 보장 쌍 (DESIGN 1-3, 4.5:1 이상)", () => {
   });
 });
 
+describe("글자 외 요소 대비 (DESIGN 1-3 「글자 외 요소」, WCAG 1.4.11 3:1 이상)", () => {
+  const pairs = readContrastPairs("non-text");
+
+  it("포커스 표시(--focus-ring)가 페이지·카드·모달 표면 3쌍 모두에 대해 기록되어 있다", () => {
+    expect(pairs).toEqual(
+      expect.arrayContaining([
+        ["--focus-ring", "--background"],
+        ["--focus-ring", "--surface"],
+        ["--focus-ring", "--surface-raised"],
+      ]),
+    );
+    // 글자 쌍 표와 섞여 읽히지 않는다(4.5 기준 표에는 --focus-ring이 없다).
+    expect(readContrastPairs("text").some(([fg]) => fg === "--focus-ring")).toBe(false);
+  });
+
+  it.each(["dark", "light"] as const)("%s 모드의 모든 쌍이 3:1 이상이다", (mode) => {
+    const failures = pairs
+      .map(([fg, bg]) => ({
+        fg,
+        bg,
+        ratio: contrast(resolve(MODES[mode], fg), resolve(MODES[mode], bg)),
+      }))
+      .filter(({ ratio }) => ratio < 3)
+      .map(
+        ({ fg, bg, ratio }) =>
+          `${mode === "dark" ? "다크" : "라이트"} ${fg.slice(2)}/${bg.slice(2)} ${ratio.toFixed(2)}`,
+      );
+    expect(failures).toEqual([]);
+  });
+
+  it("shadcn --ring은 --focus-ring으로 풀린다(포커스 링 색이 같은 값)", () => {
+    for (const mode of ["dark", "light"] as const) {
+      expect(resolve(MODES[mode], "--ring")).toBe(resolve(MODES[mode], "--focus-ring"));
+    }
+  });
+
+  it("전역 포커스 윤곽선 색은 불투명(outline-ring)이다 — 반투명 ring·outline은 3:1 미달", () => {
+    const base = blockBody("@layer base");
+    expect(base).toMatch(/@apply[^;]*\boutline-ring(?![\w/-])/);
+    expect(css).not.toMatch(/\b(?:outline|ring)-ring\/\d+/);
+  });
+});
+
 describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
   it("검사기는 색 리터럴과 팔레트 클래스를 잡고 토큰 클래스는 통과시킨다", () => {
-    for (const bad of ["#1A1433", "rgb(1 2 3)", "bg-zinc-900", "text-white", "hover:border-mauve-300"]) {
+    const bads = [
+      "#1A1433",
+      "rgb(1 2 3)",
+      "color(display-p3 1 0 0)",
+      "bg-zinc-900",
+      "text-white",
+      "hover:border-mauve-300",
+      // PR #8 권고 1·2 — 방향 테두리, ring-offset, inset-ring, 그 밖의 v4 색 접두어
+      "border-x-white",
+      "border-t-zinc-500",
+      "dark:border-s-black",
+      "border-e-red-400/50",
+      "ring-offset-white",
+      "focus-visible:ring-offset-slate-900",
+      "inset-ring-rose-500",
+      "inset-shadow-black",
+      "drop-shadow-zinc-900",
+      "text-shadow-white",
+      // 팔레트 변수 직접 참조
+      "bg-(--color-red-500)",
+      "bg-[var(--color-blue-600)]",
+      "text-(--color-white)",
+      "var(--color-black)",
+      // CSS 이름 색 (CSS·임의 속성·JS 스타일 객체)
+      "color: white",
+      "background-color: Red;",
+      "border-left-color:navy",
+      "[color:white]",
+      'style={{ color: "white" }}',
+      "backgroundColor: 'black'",
+      "box-shadow: 0 0 0 2px tomato",
+    ];
+    for (const bad of bads) {
       expect(findColorLiterals(`x ${bad} y`), bad).not.toEqual([]);
     }
-    for (const ok of ["bg-accent-cyan", "text-cut-done", 'href="#main"', "text-display", "shadow-glow"]) {
+    const oks = [
+      "bg-accent-cyan",
+      "text-cut-done",
+      'href="#main"',
+      "text-display",
+      "shadow-glow",
+      "border-x-border",
+      "border-t-transparent",
+      "ring-offset-background",
+      "inset-ring-ring",
+      "outline-ring",
+      "bg-(--color-cut-open)",
+      "bg-[var(--color-accent-cyan)]",
+      "var(--color-accent-pink)",
+      "color: var(--foreground)",
+      "color: currentColor",
+      "color: inherit",
+      "background: transparent",
+      "outline-color: Canvas",
+      "transition-property: color, background-color;",
+      'status: "color", label: "채색"',
+      "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+    ];
+    for (const ok of oks) {
       expect(findColorLiterals(`x ${ok} y`), ok).toEqual([]);
     }
+  });
+
+  it("토큰 파일은 사용자 정의 속성 선언만 건너뛰고, 같은 줄의 다른 선언은 검사한다", () => {
+    expect(scanLine("  --surface: #2B2350;", true)).toEqual([]);
+    expect(scanLine("  --shadow-card: 0 2px 8px rgb(10 6 30 / 0.12);", true)).toEqual([]);
+    expect(scanLine("  --surface: #2B2350; color: #000;", true)).toEqual(["#000"]);
+    expect(scanLine(".x { --a: #111; background: white; }", true)).not.toEqual([]);
+    expect(scanLine(".x { --a: #111; --b: #222; }", true)).toEqual([]);
+    // 토큰 파일이 아니면 사용자 정의 속성 안의 색도 잡는다(style={{ "--x": "#fff" }} 등)
+    expect(scanLine('style={{ "--x": "#fff" }}', false)).toEqual(["#fff"]);
+    expect(scanLine("  --surface: #2B2350;", false)).toEqual(["#2B2350"]);
   });
 
   it("검사 대상 파일을 실제로 읽는다", () => {
@@ -454,14 +653,13 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
     expect(files.some((f) => f.includes(".test."))).toBe(false);
   });
 
-  it("토큰 정의 줄(globals.css의 --이름: 값;) 밖에서 색 리터럴이 0건이다", () => {
+  it("토큰 정의(globals.css의 --이름: 값;) 밖에서 색 리터럴이 0건이다", () => {
     const violations: string[] = [];
     for (const file of listSourceFiles(SRC_DIR)) {
       const isTokenFile = path.resolve(file) === CSS_PATH;
       const lines = readFileSync(file, "utf8").split(/\r?\n/);
       lines.forEach((line, i) => {
-        if (isTokenFile && TOKEN_DEFINITION_LINE.test(line)) return;
-        for (const hit of findColorLiterals(line)) {
+        for (const hit of scanLine(line, isTokenFile)) {
           violations.push(`${path.relative(ROOT, file).replace(/\\/g, "/")}:${i + 1}: ${hit}`);
         }
       });

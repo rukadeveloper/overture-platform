@@ -47,4 +47,29 @@ describe("cn — DESIGN 토큰 등록", () => {
   it("shadcn의 bg-accent와 DESIGN의 bg-accent-cyan은 같은 배경색 그룹이다", () => {
     expect(cn("bg-accent", "bg-accent-cyan")).toBe("bg-accent-cyan");
   });
+
+  // PR #8 권고 7
+  it("글자 크기 토큰과 글자 정렬은 서로 다른 그룹이라 둘 다 남는다", () => {
+    expect(cn("text-display", "text-center")).toBe("text-display text-center");
+  });
+
+  it("shadow-card와 dark:shadow-none은 변형이 달라 둘 다 남는다(다크에서만 그림자를 끈다)", () => {
+    expect(cn("shadow-card", "dark:shadow-none")).toBe("shadow-card dark:shadow-none");
+  });
+
+  it("Tailwind 기본 그림자 크기와 shadow-glow는 충돌한다", () => {
+    expect(cn("shadow-lg", "shadow-glow")).toBe("shadow-glow");
+  });
+
+  // P1 기능 5: kit 래퍼가 shadcn 생성 파일의 클래스를 덮어쓰는 경우
+  it("글자 크기 토큰은 shadcn text-sm을 지우고 글자색은 남긴다", () => {
+    expect(cn("text-sm text-primary-foreground", "text-body")).toBe(
+      "text-primary-foreground text-body",
+    );
+  });
+
+  it("반경 토큰은 shadcn의 임의 반경 값(rounded-[min(var(--radius-md),12px)])을 대체한다", () => {
+    expect(cn("rounded-[min(var(--radius-md),12px)]", "rounded-md")).toBe("rounded-md");
+    expect(cn("rounded-lg", "rounded-sm")).toBe("rounded-sm");
+  });
 });
