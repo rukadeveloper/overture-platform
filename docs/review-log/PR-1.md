@@ -75,3 +75,42 @@
 
 - CI 결제 잠금: 차단 이슈 3으로 기록 (Vercel 아님)
 - 단계 범위 규칙: 하네스 정비 PR이라 적용하지 않음
+
+## 리뷰 3 — 2026-11-30
+
+<!-- REVIEWED_SHA: 6bd51f38bacc7b4f588b30bbc5d12833ce32d08e -->
+<!-- REVIEW_STATUS: FAIL -->
+
+> 코드 차단 이슈 0건. FAIL 사유는 CI 결제 잠금 하나뿐이다. 결제 문제가 해결되어 CI가 통과하면 재리뷰(4회차)로 PASS를 기록하고 머지한다.
+
+### 이전 차단 이슈 해결 여부
+
+| # | 상태 | 근거 |
+|---|------|------|
+| 2-1 감싼 git 명령 퇴행 | 해결 | `bash -c`, `sh -c`, `pwsh -c`, `powershell -Command`, `cmd /c`, `eval`, `Invoke-Expression`, 괄호, `$(…)`, 백틱, `xargs git`, `git.exe`, `-c alias` 모두 차단 (리뷰어 재현) |
+| 2-2 commit 옵션 약어·xargs | 해결 | 허용 목록 방식으로 `--pathspec-from=`, `-i`, `--only`, 붙여 쓰기 차단 |
+| 2-3 CI 결제 잠금 | 미해결 | run 46378380052 (6bd51f3): "account is locked due to a billing issue" |
+| 2차 권고 1·2·3·7 | 해결 | 붙여 쓰기 브랜치 생성, update-ref, 와일드카드·matching refspec, force-with-lease, 액션 SHA 고정 (v4 태그 커밋과 일치 확인) |
+| 2차 권고 4·5·6 | 일부 | `-C`·worktree·`-c alias`·설정 alias·`gh api` REST 머지 차단. 잔여는 아래 권고 |
+
+### 차단 이슈 (FAIL 사유)
+
+| # | 파일:줄 | 분류 | 내용 | 수정 방향 |
+|---|---------|------|------|-----------|
+| 1 | CI `verify (tsc, test, build)` | CI | 결제 잠금으로 작업 미시작. 코드 결함 아님 | 사용자 GitHub 결제 해결 → CI 재실행 |
+
+### 권고 (머지는 막지 않음 — 리뷰어 재현 기반, 다음 정비 PR 후보)
+
+| # | 파일:줄 | 내용 |
+|---|---------|------|
+| 1 | `guard-bash.mjs:153, 159-161` | **과잉 차단(사용성):** fail-closed 정규식이 git이 아닌 명령의 인자 텍스트까지 본다 — `grep "git commit"`, `gh pr create --title "… git push …"`, `--body`에 git 문구 등이 막힘. 래퍼 명령 위치·`$(`·백틱·`(` 안의 git으로 좁히고 따옴표 안 문자열은 제외. `git commit --amend --no-edit`은 허용 목록에 있으나 `-m` 필수에 막힘 → 정리 |
+| 2 | `guard-bash.mjs:86, 307, 315` | **우선순위 높음(기존 문제):** `gh pr -R <repo> merge 1`처럼 플래그를 하위 명령 앞에 두면 머지 게이트 전체 우회. main 보호는 승인 0건·필수 체크 없음이라 원격도 못 막음 → `pr` 다음 첫 비플래그 토큰으로 하위 명령 판별, main 필수 체크 추가 검토 |
+| 3 | `guard-bash.mjs:172-176` | `--config-env=alias.*`, `GIT_CONFIG_*` 환경 변수로 만든 alias 통과 → `KNOWN_SUBS`에 없는 하위 명령은 무조건 차단 |
+| 4 | `guard-bash.mjs:35, 53` | 작은따옴표 안 `\'`를 이스케이프로 처리해 bash와 해석이 어긋남 → 작은따옴표 안에서는 백슬래시 무시 |
+| 5 | 텍스트 검사 한계 | `X=git && $X commit`, `g\it`, 따옴표 없는 변수 단어 분리, `rebase --exec`, `core.pager`, `GIT_DIR=`, `cd <다른 clone>` — 첫 토큰 `$`·백슬래시, `GIT_DIR`/`GIT_WORK_TREE`/`GIT_INDEX_FILE`/`GIT_CONFIG_*` 할당 차단 등 최소 보강 |
+| 6 | `guard-bash.mjs:289, 148` | develop 비강제 push(`HEAD:refs/heads/develop`)는 원격 보호가 최종 방어선 → Hook에서도 차단 권장. `gh api graphql` 머지, 변수 PR 번호, `gh` alias 통과 |
+
+### 제외한 항목
+
+- Vercel 배포 관련 오류: 없음
+- 단계 범위 규칙: 하네스 정비 PR이라 적용하지 않음
