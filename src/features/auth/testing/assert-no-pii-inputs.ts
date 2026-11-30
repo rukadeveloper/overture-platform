@@ -2,6 +2,8 @@ import { queryAllByRole } from "@testing-library/dom";
 
 /*
  * 개인정보 최소 수집(FR-4) 검사 도구 — 테스트 전용(제품 코드에서 import하지 않는다).
+ * auth·프로필 화면 전용 기준이다(라벨 낱말이 넓어 다른 화면에서는 오탐이 난다). P3 이후 다른 화면에 쓰려면
+ * 화면별 허용 목록을 먼저 만든다(PR #25 권고).
  * - isPiiKey: 스키마 키·폼 컨트롤 name·id가 실명·전화번호·주소류인지(no-pii.test.ts와 DOM 검사가 같이 쓴다)
  * - assertNoPiiInputs: 화면에 그런 입력란이 없는지(로그인·온보딩 화면 테스트가 호출)
  */
@@ -34,8 +36,10 @@ export function isPiiKey(key: string): boolean {
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .split(/[\s_-]+/)
     .filter((w) => w !== "");
+  // 원래 키 + 낱말을 `_`로 다시 이은 정규형의 뒤쪽 묶음 전부(첫 묶음 = 키 전체 정규형).
+  // kebab·camel 표기도 같은 패턴에 걸린다: `addr-line1`·`addrLine1` → `addr_line1`, `zip-code` → `zip_code`(PR #25 권고).
   const tails = [key];
-  for (let i = 1; i < words.length; i++) tails.push(words.slice(i).join("_"));
+  for (let i = 0; i < words.length; i++) tails.push(words.slice(i).join("_"));
   return tails.some((tail) => PII_KEY_PATTERNS.some((p) => p.test(tail)));
 }
 
@@ -55,10 +59,13 @@ const PII_AUTOCOMPLETE = [
 
 /**
  * 입력란 이름(label·aria-label·placeholder)에 나오면 안 되는 낱말.
- * 영어는 낱말 단위(`Nickname`·`Username`은 통과, `Name`·`Full name`·`Phone number`는 걸림).
+ * 영어는 낱말 단위(`Nickname`·`Username`은 통과, `Name`·`Full name`·`Phone number`·`Address`·`Mobile`·`Tel`·
+ * `Zip code`·`Postal code`는 걸림 — PR #25 권고).
+ * 주의: auth·프로필 화면 전용 기준이다. `이름 표시 방식`·`팀 이름`·`이메일 주소`·`Display name`처럼 개인정보가 아닌
+ * 라벨도 걸리므로 P3 이후 화면에 쓰려면 화면별 허용 목록이 필요하다.
  */
 export const PII_LABEL_PATTERN =
-  /실명|성함|성명|본명|이름|전화|휴대폰|핸드폰|연락처|주소|우편번호|\b(?:name|phone|telephone)\b/i;
+  /실명|성함|성명|본명|이름|전화|휴대폰|핸드폰|연락처|주소|우편번호|\b(?:name|phone|telephone|address|mobile|tel|zip ?code|postal code)\b/i;
 
 /** 접근 가능한 이름을 가진 입력 역할 */
 const INPUT_ROLES = [

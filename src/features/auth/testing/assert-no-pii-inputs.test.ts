@@ -85,6 +85,17 @@ describe("assertNoPiiInputs — 위반을 각각 잡는다", () => {
     ["role=textbox aria-label 실명", `<div role="textbox" aria-label="실명"></div>`, "입력란 이름"],
     ["role=textbox title Phone", `<div role="textbox" title="Phone"></div>`, "편집 영역 이름"],
     ["role=textbox data-placeholder 성함(qa 권고)", `<div role="textbox" data-placeholder="성함"></div>`, "편집 영역 이름"],
+    // PR #25 권고: 영문 라벨 Address·Mobile·Tel·Zip code·Postal code, kebab·camel name 속성
+    ["label Address", `<label>Address <input /></label>`, "입력란 이름"],
+    ["label Home address", `<label for="h">Home address</label><input id="h" />`, "입력란 이름"],
+    ["aria-label Mobile", `<input aria-label="Mobile" />`, "입력란 이름"],
+    ["label Tel", `<label>Tel <input /></label>`, "입력란 이름"],
+    ["label Zip code", `<label>Zip code <input /></label>`, "입력란 이름"],
+    ["label Zipcode", `<label>Zipcode <input /></label>`, "입력란 이름"],
+    ["placeholder Postal code", `<input aria-label="x" placeholder="Postal code" />`, "placeholder"],
+    ["name=addr-line1", `<input name="addr-line1" aria-label="x" />`, 'name="addr-line1"'],
+    ["id=zip-code", `<input id="zip-code" aria-label="x" />`, 'id="zip-code"'],
+    ["name=hpNo", `<input name="hpNo" aria-label="x" />`, 'name="hpNo"'],
     ["contenteditable data-placeholder 주소", `<div contenteditable="true" data-placeholder="주소를 적어 주세요"></div>`, "편집 영역 이름"],
   ])("%s", (_label, html, expected) => {
     const container = mount(html);
@@ -109,6 +120,10 @@ describe("assertNoPiiInputs — PR #22 리뷰 이월 통과 경계", () => {
   it.each([
     ["label Nickname", `<label>Nickname <input /></label>`],
     ["label Username", `<label for="u">Username</label><input id="u" />`],
+    // 영문 낱말 단위: 다른 낱말 안의 tel·mobile은 통과
+    ["label Hotel 이름 아님(Hotel)", `<label>Hotel <input /></label>`],
+    ["label Automobile", `<label>Automobile <input /></label>`],
+    ["label Telegram handle", `<label>Telegram handle <input /></label>`],
     ["aria-label 닉네임(편집 영역)", `<div contenteditable="true" aria-label="닉네임"></div>`],
     ["contenteditable=false(편집 불가) aria-label 이름", `<div contenteditable="false" aria-label="이름">홍길동</div>`],
     ["inputmode=numeric 태어난 해", `<input inputmode="numeric" aria-label="태어난 해" />`],

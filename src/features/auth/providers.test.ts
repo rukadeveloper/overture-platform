@@ -11,8 +11,14 @@ describe("AUTH_PROVIDER_META", () => {
   it("4종 모두 자기 id와 문구를 가진다", () => {
     for (const id of AUTH_PROVIDER_IDS) {
       expect(AUTH_PROVIDER_META[id].id).toBe(id);
-      expect(AUTH_PROVIDER_META[id].label).toMatch(/계속하기$/);
     }
+  });
+
+  it("문구는 각 브랜드 가이드를 따른다(카카오는 완성형 \"카카오 로그인\", 그 밖은 …로 계속하기)", () => {
+    expect(AUTH_PROVIDER_META.kakao.label).toBe("카카오 로그인");
+    expect(AUTH_PROVIDER_META.google.label).toBe("Google로 계속하기");
+    expect(AUTH_PROVIDER_META.discord.label).toBe("Discord로 계속하기");
+    expect(AUTH_PROVIDER_META.x.label).toBe("X로 계속하기");
   });
 });
 

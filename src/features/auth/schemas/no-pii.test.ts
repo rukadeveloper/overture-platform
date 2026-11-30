@@ -216,6 +216,16 @@ describe("금지 키 검사기(isPiiKey)", () => {
     "addr_line1",
     "user_addr",
     "homeAddr",
+    // PR #25 권고: kebab·camel 표기 정규화
+    "addrLine1",
+    "addr-line1",
+    "zip-code",
+    "post-code",
+    "postCode",
+    "hp-no",
+    "cell-phone",
+    "real-name",
+    "phone-number",
   ])("%s는 금지 키다", (key) => {
     expect(isPiiKey(key)).toBe(true);
   });
@@ -244,6 +254,11 @@ describe("금지 키 검사기(isPiiKey)", () => {
     "postcard",
     "zipper",
     "cellCount",
+    // 정규화 뒤에도 통과해야 하는 키
+    "nickname-hint",
+    "birth-year",
+    "add-role",
+    "display-order",
   ])("%s는 통과한다", (key) => {
     expect(isPiiKey(key)).toBe(false);
   });

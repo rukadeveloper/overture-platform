@@ -70,4 +70,19 @@ export const SCREENS = [
       },
     ],
   },
+  {
+    // P2 기능 6. 2026-12-01 실측(headless Chrome): 내용이 한 화면 안(360px 폭 본문 끝 약 490px, 1280px 약 500px).
+    // iframe 높이가 곧 뷰포트다. 기능 7이 콜백 변형을 같은 파일에 더한다.
+    id: "p2_login",
+    title: "P2 로그인",
+    variants: [
+      {
+        label: "로그인",
+        path: "/login",
+        themes: ["dark", "light"],
+        widths: [1280, 360],
+        height: { 1280: 800, 360: 800 },
+      },
+    ],
+  },
 ];

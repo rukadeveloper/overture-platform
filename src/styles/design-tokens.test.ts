@@ -456,13 +456,60 @@ const CUT_STATUSES = [
   "alert",
 ] as const;
 
+/** DESIGN 1-4 외부 브랜드 색(P2 기능 6, 결정 4 A안 — 소셜 로그인 버튼 전용). X는 미확정이라 토큰 없음 */
+const BRAND_TOKENS = [
+  "--brand-kakao-bg",
+  "--brand-kakao-fg",
+  "--brand-google-bg",
+  "--brand-google-fg",
+  "--brand-google-border",
+  "--brand-discord-bg",
+  "--brand-discord-fg",
+  "--brand-google-g-red",
+  "--brand-google-g-red-2",
+  "--brand-google-g-blue",
+  "--brand-google-g-teal",
+  "--brand-google-g-green",
+  "--brand-google-g-lime",
+  "--brand-google-g-yellow",
+  "--brand-google-g-yellow-2",
+  "--brand-google-g-orange",
+  "--brand-google-g-pink",
+] as const;
+
+/** 브랜드 색 클래스(`bg-brand-*` 등)·변수를 쓸 수 있는 파일 — 소셜 로그인 버튼과 로고뿐 */
+const BRAND_COLOR_ALLOWED_FILES = [
+  "src/styles/globals.css",
+  "src/features/auth/components/LoginProviderList.tsx",
+  "src/features/auth/components/ProviderLogo.tsx",
+];
+
 describe("DESIGN.md ↔ globals.css 색 토큰", () => {
   const rows = readColorRows();
 
-  it("DESIGN 1-1(13개)·1-2(9개) 표에서 22개 토큰을 모두 읽는다", () => {
+  it("DESIGN 1-1(13개)·1-2(9개)·1-4(17개) 표에서 39개 토큰을 모두 읽는다", () => {
     expect(rows.map((r) => r.name).sort()).toEqual(
-      [...EXPECTED_COLOR_TOKENS, ...CUT_STATUSES.map((s) => `--cut-${s}`)].sort(),
+      [...EXPECTED_COLOR_TOKENS, ...CUT_STATUSES.map((s) => `--cut-${s}`), ...BRAND_TOKENS].sort(),
     );
+  });
+
+  it("1-4 브랜드 색: X는 미확정 행(16진수 없음)이고, 버튼 배경·글자는 Tailwind 색으로 등록돼 있다", () => {
+    const xRow = tableRows(section("### 1-4.", /^#{1,3} /)).find((r) => /^\|\s*X\s*\|/.test(r));
+    expect(xRow, "DESIGN 1-4에 X 행").toBeDefined();
+    expect(xRow).toMatch(/미확정/);
+    expect(xRow).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(css).not.toMatch(/--brand-x\b/);
+    for (const name of ["kakao-bg", "kakao-fg", "google-bg", "google-fg", "google-border", "discord-bg", "discord-fg"]) {
+      expect(themeInline.get(`--color-brand-${name}`), name).toBe(`var(--brand-${name})`);
+    }
+  });
+
+  it("브랜드 색은 소셜 로그인 버튼·로고 파일에서만 쓴다(오버추어 화면의 다른 곳에 쓰지 않음)", () => {
+    const offenders = listSourceFiles(SRC_DIR)
+      .map((f) => path.relative(ROOT, f).replace(/\\/g, "/"))
+      .filter((f) => !BRAND_COLOR_ALLOWED_FILES.includes(f))
+      .filter((f) => /\bbrand-(?:kakao|google|discord|x)\b|--brand-/.test(readFileSync(path.resolve(ROOT, f), "utf8")));
+    expect(offenders).toEqual([]);
   });
 
   it.each(["dark", "light"] as const)("%s 모드 값이 DESIGN 표와 같다", (mode) => {
@@ -665,6 +712,16 @@ describe("대비 보장 쌍 (DESIGN 1-3, 4.5:1 이상)", () => {
         ["--primary-foreground", "--primary"],
         ["--destructive", "--background"],
         ["--destructive", "--surface"],
+      ]),
+    );
+  });
+
+  it("소셜 로그인 버튼 글자·배경 쌍 3개가 DESIGN 1-3 표에 있다(행을 지우면 대비 검사가 빠지지 않게 — P2 기능 6 qa 권고 2)", () => {
+    expect(pairs).toEqual(
+      expect.arrayContaining([
+        ["--brand-kakao-fg", "--brand-kakao-bg"],
+        ["--brand-google-fg", "--brand-google-bg"],
+        ["--brand-discord-fg", "--brand-discord-bg"],
       ]),
     );
   });

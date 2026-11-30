@@ -29,6 +29,7 @@ afterEach(() => {
 
 const CASES: ReadonlyArray<[name: string, tree: () => ReactNode]> = [
   ["공개 헤더", () => <AppHeader variant="public" />],
+  ["가입 헤더(auth, P2 기능 6)", () => <AppHeader variant="auth" />],
   [
     "앱 셸(헤더 + 주 메뉴)",
     () => (
