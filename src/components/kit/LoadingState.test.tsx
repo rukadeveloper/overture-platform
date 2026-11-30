@@ -47,4 +47,24 @@ describe("kit LoadingState", () => {
     const text = screen.getByText("불러오는 중이에요");
     expect(text).toHaveClass("sr-only", "motion-reduce:not-sr-only");
   });
+
+  it("announce={false}: role·aria-live·sr-only 문구가 없고 스켈레톤만 그린다(부모 StatusRegion이 알림)", () => {
+    const { container } = render(<LoadingState announce={false} rows={4} label="세션 확인 중" />);
+
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(container.querySelector("[aria-live]")).toBeNull();
+    expect(container.querySelector(".sr-only")).toBeNull();
+    expect(rowsOf(container)).toHaveLength(4);
+    // 동작 줄이기 설정의 화면 문구는 남기되 보조기기에는 숨긴다(부모가 이미 읽는다)
+    const visual = screen.getByText("세션 확인 중");
+    expect(visual).toHaveAttribute("aria-hidden", "true");
+    expect(visual).toHaveClass("hidden", "motion-reduce:block");
+  });
+
+  it("announce 기본값은 true다", () => {
+    const { container } = render(<LoadingState />);
+
+    expect(container.firstElementChild).toHaveAttribute("data-announce", "true");
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
 });

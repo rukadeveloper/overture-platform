@@ -500,7 +500,7 @@ describe("DESIGN.md ↔ globals.css 색 토큰", () => {
 });
 
 describe("DESIGN.md ↔ globals.css 타이포·형태·모션", () => {
-  it("text-* 6종의 크기/줄 높이/굵기가 DESIGN 2절과 같다", () => {
+  it("text-* 7종의 크기/줄 높이/굵기가 DESIGN 2절과 같다", () => {
     const typeRows = tableRows(section("## 2."))
       .map((row) => row.match(/^\|\s*`text-(\w+)`\s*\|\s*(\d+)\/(\d+)px,\s*(\d+)/))
       .filter((m): m is RegExpMatchArray => m !== null);
@@ -509,6 +509,7 @@ describe("DESIGN.md ↔ globals.css 타이포·형태·모션", () => {
       "title",
       "heading",
       "body",
+      "field",
       "caption",
       "tag",
     ]);
@@ -525,6 +526,22 @@ describe("DESIGN.md ↔ globals.css 타이포·형태·모션", () => {
       );
       expect(themeStatic.get(`${label}--font-weight`), `${label}--font-weight`).toBe(weight);
     }
+  });
+
+  it("글자 크기 토큰 이름이 색 토큰 이름과 겹치지 않는다(겹치면 text-<이름>이 글자색까지 바꾼다)", () => {
+    // P2 기능 5 실측: `--text-input`을 만들었더니 shadcn `--color-input`과 겹쳐 `text-input`이
+    // font-size와 함께 color: var(--color-input)(다크 #3E3570)까지 내보냈다 → 입력 글자가 1.6:1로 흐려짐. 그래서 `text-field`.
+    const sizeNames = [...themeStatic.keys()]
+      .map((k) => k.match(/^--text-([\w-]+?)$/)?.[1])
+      .filter((n): n is string => n !== undefined && !n.includes("--"));
+    const colorNames = new Set(
+      [...themeStatic.keys(), ...themeInline.keys()]
+        .map((k) => k.match(/^--color-([\w-]+)$/)?.[1])
+        .filter((n): n is string => n !== undefined),
+    );
+    expect(sizeNames).toEqual(expect.arrayContaining(["body", "field", "caption"]));
+    expect(colorNames.has("input")).toBe(true); // shadcn 색 토큰이 실제로 있다(검사가 빈 집합이 아님)
+    expect(sizeNames.filter((n) => colorNames.has(n))).toEqual([]);
   });
 
   it("반경·그림자 값이 DESIGN 3절과 같고, 반경은 calc가 아닌 리터럴이다", () => {
@@ -701,6 +718,21 @@ describe("글자 외 요소 대비 (DESIGN 1-3 「글자 외 요소」, WCAG 1.4
           `${mode === "dark" ? "다크" : "라이트"} ${fg.slice(2)}/${bg.slice(2)} ${ratio.toFixed(2)}`,
       );
     expect(failures).toEqual([]);
+  });
+
+  it("입력 테두리(--muted-foreground)가 페이지·카드 표면 2쌍에 대해 기록되어 있다(P2 기능 5)", () => {
+    expect(pairs).toEqual(
+      expect.arrayContaining([
+        ["--muted-foreground", "--background"],
+        ["--muted-foreground", "--surface"],
+      ]),
+    );
+  });
+
+  it("--border·--input은 다크에서 입력 테두리 3:1에 못 미친다(그래서 입력란에 쓰지 않는다 — DESIGN 1-3 글머리)", () => {
+    for (const token of ["--border", "--input"]) {
+      expect(contrast(resolve(MODES.dark, token), resolve(MODES.dark, "--background")), token).toBeLessThan(3);
+    }
   });
 
   it("shadcn --ring은 --focus-ring으로 풀린다(포커스 링 색이 같은 값)", () => {

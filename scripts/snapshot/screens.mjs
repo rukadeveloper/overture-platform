@@ -5,6 +5,7 @@
 // 2026-11-30 실측(P1 기능 5, 버튼·칩·카드 섹션 추가 후): 1280px 폭 5036, 360px 폭 8184.
 // 2026-11-30 실측(P1 기능 6, 컷 모티프 섹션 추가 후): 1280px 폭 5978, 360px 폭 9526.
 // 2026-11-30 실측(P1 기능 7, 상태 섹션 추가 후): 1280px 폭 7062, 360px 폭 11307(동작 줄이기 설정에서는 로딩 문구가 보여 +30·+60).
+// 2026-12-01 실측(P2 기능 5, 폼 섹션 추가 후): 1280px 폭 8350, 360px 폭 13215.
 
 /** @typedef {{ label: string, path: string, status?: number, themes: ("dark"|"light")[], widths: number[], height: Record<number, number> }} SnapshotVariant */
 /** @type {{ id: string, title: string, variants: SnapshotVariant[] }[]} */
@@ -18,7 +19,7 @@ export const SCREENS = [
         path: "/dev/kit",
         themes: ["dark", "light"],
         widths: [1280, 360],
-        height: { 1280: 7800, 360: 12400 },
+        height: { 1280: 9200, 360: 14400 },
       },
     ],
   },

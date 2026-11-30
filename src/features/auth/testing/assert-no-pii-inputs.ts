@@ -14,8 +14,12 @@ const PII_KEY_PATTERNS: readonly RegExp[] = [
   /^mobile.*$/i,
   /^tel_?.*$/i, // tel, telephone, tel_number …
   /^address.*$/i,
-  /^zip(?:code)?$/i,
+  /^zip_?(?:code)?$/i, // zip, zipcode, zip_code
   /^postal_?code$/i,
+  /^post_?code$/i, // postcode(영국식)
+  /^(?:cell|hand)_?phone.*$/i, // cellphone, handphone(한 낱말이라 phone 뒤쪽 묶음 검사에 안 걸린다)
+  /^hp(?:_?(?:no|num(?:ber)?))?$/i, // hp, hp_no, hpNumber(한국식 휴대폰 약어)
+  /^addr(?:_.*|\d*)$/i, // addr, addr1, addr_line1
   /^ssn$/i,
   /^resident.*$/i,
 ];
@@ -49,8 +53,12 @@ const PII_AUTOCOMPLETE = [
   /^postal-code$/,
 ];
 
-/** 입력란 이름(label·aria-label·placeholder)에 나오면 안 되는 낱말 */
-export const PII_LABEL_PATTERN = /실명|성함|이름|전화|휴대폰|연락처|주소/;
+/**
+ * 입력란 이름(label·aria-label·placeholder)에 나오면 안 되는 낱말.
+ * 영어는 낱말 단위(`Nickname`·`Username`은 통과, `Name`·`Full name`·`Phone number`는 걸림).
+ */
+export const PII_LABEL_PATTERN =
+  /실명|성함|성명|본명|이름|전화|휴대폰|핸드폰|연락처|주소|우편번호|\b(?:name|phone|telephone)\b/i;
 
 /** 접근 가능한 이름을 가진 입력 역할 */
 const INPUT_ROLES = [
@@ -66,20 +74,50 @@ const INPUT_ROLES = [
 ] as const;
 
 const describeElement = (el: Element) => {
-  const attrs = ["type", "name", "id", "autocomplete", "aria-label", "placeholder"]
+  const attrs = ["type", "name", "id", "autocomplete", "inputmode", "role", "contenteditable", "aria-label", "placeholder"]
     .map((a) => (el.hasAttribute(a) ? `${a}="${el.getAttribute(a)}"` : null))
     .filter((v) => v !== null);
   return `<${el.tagName.toLowerCase()}${attrs.length ? " " + attrs.join(" ") : ""}>`;
 };
 
-/** container 안의 위반 목록(빈 배열이면 통과). 테스트 실패 메시지용으로 따로 둔다 */
-export function findPiiInputs(container: HTMLElement): string[] {
+/** 글자를 입력받는 요소: 폼 컨트롤 + 편집 가능한 요소(contenteditable, role=textbox) */
+const CONTROL_SELECTOR =
+  'input, select, textarea, [contenteditable]:not([contenteditable="false" i]), [role="textbox"]';
+
+/** label로 이름을 받을 수 없는 편집 요소(contenteditable·role=textbox)의 이름 후보 */
+function editableNameTexts(el: Element): string[] {
+  const texts = ["aria-label", "aria-placeholder", "title", "data-placeholder"]
+    .map((a) => el.getAttribute(a))
+    .filter((v): v is string => v !== null);
+  for (const id of (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter((v) => v !== "")) {
+    const ref = el.ownerDocument.getElementById(id);
+    if (ref?.textContent) texts.push(ref.textContent);
+  }
+  return texts;
+}
+
+/**
+ * 검사 범위 안의 위반 목록(빈 배열이면 통과). 테스트 실패 메시지용으로 따로 둔다.
+ * 기본 범위는 `document.body` — Radix 등이 포털로 body 끝에 붙이는 팝오버·다이얼로그 안 입력도 본다(PR #22 리뷰 2).
+ */
+export function findPiiInputs(container: HTMLElement = document.body): string[] {
   const violations: string[] = [];
-  const controls = container.querySelectorAll("input, select, textarea");
+  const controls = container.querySelectorAll(CONTROL_SELECTOR);
 
   for (const el of controls) {
     if (el instanceof HTMLInputElement && el.type === "tel") {
       violations.push(`전화번호 입력(type=tel): ${describeElement(el)}`);
+    }
+    if ((el.getAttribute("inputmode") ?? "").trim().toLowerCase() === "tel") {
+      violations.push(`전화번호 키패드(inputmode=tel): ${describeElement(el)}`);
+    }
+    const isEditable = !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement);
+    if (isEditable) {
+      for (const text of editableNameTexts(el)) {
+        if (PII_LABEL_PATTERN.test(text)) {
+          violations.push(`편집 영역 이름 "${text.trim()}": ${describeElement(el)}`);
+        }
+      }
     }
     const tokens = (el.getAttribute("autocomplete") ?? "")
       .toLowerCase()
@@ -114,8 +152,11 @@ export function findPiiInputs(container: HTMLElement): string[] {
   return [...new Set(violations)];
 }
 
-/** 실명·전화번호·주소 입력란이 있으면 위반 목록을 담아 던진다(FR-4, P2 완료 조건 ①) */
-export function assertNoPiiInputs(container: HTMLElement): void {
+/**
+ * 실명·전화번호·주소 입력란이 있으면 위반 목록을 담아 던진다(FR-4, P2 완료 조건 ①).
+ * 인자를 생략하면 `document.body` 전체(포털 포함)를 본다 — 화면 테스트는 인자 없이 부르는 것을 기본으로 한다.
+ */
+export function assertNoPiiInputs(container: HTMLElement = document.body): void {
   const violations = findPiiInputs(container);
   if (violations.length > 0) {
     throw new Error(

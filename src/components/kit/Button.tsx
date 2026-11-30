@@ -1,5 +1,5 @@
 import { LoaderCircleIcon } from "lucide-react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 import { Button as UiButton } from "@/components/ui/button";
 import { FOCUS_RING } from "@/components/kit/focus-ring";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ const UI_SIZE = {
   icon: "icon",
 } as const satisfies Record<ButtonSize, UiButtonProps["size"]>;
 
-const BASE_CLASS = cn("rounded-md text-body font-semibold", FOCUS_RING);
+const BASE_CLASS = cn("rounded-md text-body font-semibold aria-disabled:cursor-not-allowed", FOCUS_RING);
 
 /**
  * shadcn 변형 위에 덮어쓰는 것만 적는다.
@@ -72,7 +72,12 @@ const SIZE_CLASS: Record<ButtonSize, string> = {
 /**
  * 오버추어 버튼. shadcn Button 래퍼.
  * - asChild가 아니면 type 기본값은 "button"(폼 안에서 의도치 않은 제출 방지).
- * - loading: disabled + aria-busy="true" + 앞에 회전 아이콘(aria-hidden). 라벨은 그대로 둔다.
+ * - loading: `aria-disabled="true"` + `aria-busy="true"` + 앞에 회전 아이콘(aria-hidden). 라벨은 그대로 둔다.
+ *   진짜 `disabled`를 쓰지 않아 포커스가 버튼에 남는다(제출 중 포커스가 사라지지 않게 — PR #12 권고 6, P2 계획 0-8).
+ *   클릭(키보드 Enter·Space 포함)은 `preventDefault()`로 막아 onClick도, submit 버튼이면 폼 제출도 일어나지 않는다.
+ *   막는 핸들러는 onClick이 있거나 type="submit"일 때만 붙인다 — 서버 컴포넌트가 그리는 견본(`<Button loading>`)에는
+ *   함수 prop을 만들지 않는다(서버 컴포넌트는 DOM 요소에 함수를 넘길 수 없다). 폼은 클라이언트 컴포넌트에서 쓴다.
+ * - disabled: 기존대로 진짜 disabled(포커스 불가).
  * - data-variant·data-size는 kit 이름으로 나간다(테스트는 클래스 대신 이 속성을 단언한다).
  */
 export function Button({
@@ -84,6 +89,7 @@ export function Button({
   type,
   disabled,
   children,
+  onClick,
   ...props
 }: ButtonProps) {
   const shared = {
@@ -97,18 +103,26 @@ export function Button({
   if (asChild) {
     // 타입이 disabled를 막지만, 타입을 우회해 들어와도 링크에 disabled를 넘기지 않는다.
     return (
-      <UiButton asChild type={type} {...shared} {...props}>
+      <UiButton asChild type={type} onClick={onClick} {...shared} {...props}>
         {children}
       </UiButton>
     );
   }
 
+  const resolvedType = type ?? "button";
+  const blockClick =
+    loading && (onClick !== undefined || resolvedType === "submit")
+      ? (event: MouseEvent<HTMLButtonElement>) => event.preventDefault()
+      : undefined;
+
   return (
     <UiButton
-      type={type ?? "button"}
-      disabled={disabled || loading}
+      type={resolvedType}
+      disabled={disabled}
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
       data-loading={loading || undefined}
+      onClick={loading ? blockClick : onClick}
       {...shared}
       {...props}
     >

@@ -197,6 +197,25 @@ describe("금지 키 검사기(isPiiKey)", () => {
     "user_phone",
     "homeAddress",
     "displayName",
+    // PR #22 리뷰 이월 (3)
+    "cellphone",
+    "cellPhone",
+    "cell_phone",
+    "handphone",
+    "handPhone",
+    "hp",
+    "HP",
+    "hp_no",
+    "hpNumber",
+    "zip_code",
+    "zipCode",
+    "postcode",
+    "post_code",
+    "addr",
+    "addr1",
+    "addr_line1",
+    "user_addr",
+    "homeAddr",
   ])("%s는 금지 키다", (key) => {
     expect(isPiiKey(key)).toBe(true);
   });
@@ -216,6 +235,15 @@ describe("금지 키 검사기(isPiiKey)", () => {
     "user",
     "named",
     "hotel",
+    // PR #22 리뷰 이월 (3) 경계: 새 패턴이 일반 낱말을 잡지 않는다
+    "http",
+    "hpMax",
+    "shp",
+    "additional",
+    "adder",
+    "postcard",
+    "zipper",
+    "cellCount",
   ])("%s는 통과한다", (key) => {
     expect(isPiiKey(key)).toBe(false);
   });
