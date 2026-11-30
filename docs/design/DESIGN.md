@@ -2,7 +2,9 @@
 
 > 컨셉: **"막이 오르기 직전의 무대"** — 밤색 남보라 배경 위에 합작 컷들이 색색의 칩으로 빛나는 PV 편집 타임라인.
 > 기획 덱(`docs/ppt/`)과 같은 팔레트를 쓴다. 코드에서는 아래 **토큰 이름만** 쓰고 색상 값을 직접 적지 않는다.
-> 상태: 초안 v0.1 — P1 단계에서 실제 화면으로 검증 후 확정한다.
+> 상태: v0.2 — P1에서 글자 대비를 계산해 반영했다(2026-11-30, 사용자 결정 A안: 버튼용 `--primary`와 라이트 `--destructive` 조정).
+> 1-1·1-2 표의 값은 `src/styles/globals.css`와 테스트(`src/styles/design-tokens.test.ts`, P1 기능 1)로 대조된다. 값을 바꿀 때는 **기능 브랜치에서 이 문서와 `globals.css`를 함께** 바꾼다. 문서만 바꾸면 다음 검증이 실패한다.
+> 1-1의 조정값(`#7350F5`, `#D0282E`)은 손으로 계산한 근삿값을 기준으로 골랐다. 정확한 대비는 P1 기능 1의 테스트가 잰다. 테스트에서 4.5:1에 못 미치면 기능 1이 이 문서와 `globals.css`를 함께 고친다.
 
 ## 1. 색상
 
@@ -16,31 +18,54 @@
 | `--foreground` | `#FFFFFF` | `#1A1433` | 본문 |
 | `--muted-foreground` | `#B9B2D9` | `#6E6890` | 보조 텍스트, 캡션 |
 | `--border` | `#3E3570` | `#E2DCF7` | 구분선 |
-| `--primary` | `#7C5CFF` | `#7C5CFF` | 주요 버튼, 링크 (오버추어 바이올렛) |
+| `--primary` | `#7350F5` | `#7350F5` | 주요 버튼 배경 (버튼용 오버추어 바이올렛) |
 | `--primary-foreground` | `#FFFFFF` | `#FFFFFF` | |
 | `--accent-cyan` | `#22B8CF` | `#0E8FA3` | 합작소(A) 강조, 완성 상태 |
 | `--accent-pink` | `#FF4F8B` | `#E0336F` | 리퀘스트(B) 강조, 확인 필요 |
 | `--accent-amber` | `#FFB238` | `#C77F00` | 페스타(C) 강조, 진행 중 |
-| `--destructive` | `#FF5A5F` | `#D92D33` | 삭제, 무산 |
+| `--destructive` | `#FF5A5F` | `#D0282E` | 삭제, 무산 |
 
-- 라이트 모드의 강조색은 흰 배경 대비(4.5:1)를 위해 한 단계 어둡게 둔다.
-- 강조색 위 텍스트: cyan·amber·pink 위에는 `--background`(어두운 글자), primary 위에는 흰 글자.
+- **브랜드색 `#7C5CFF`는 `--cut-open`(1-2)과 `--glow-primary`(3절)에 그대로 남긴다.** `--primary`는 흰 버튼 라벨의 대비(4.5:1)를 맞추려고 한 단계 어둡게 했다. `#7C5CFF` 위 흰 글자는 약 4.36:1이다.
+- 라이트 `--destructive`는 `#D92D33`에서 `#D0282E`로 바꿨다. `#D92D33`은 라이트 `--surface` 위에서 약 4.28:1이었다.
+- 이 표의 행에는 16진수 값을 다크·라이트 두 개만 둔다. 테스트는 **`|`로 시작하는 표 행만** 읽고, 행의 첫 값을 다크, 둘째 값을 라이트로 읽는다. 비고는 표 밖(글머리 줄)에 적는다.
+
+**색 사용 규칙**
+
+- 강조색(`accent-*`)과 컷 색(`cut-*`)은 **채움·표시용**이다(칩, 점, 테두리, 막대). 글자색으로 쓰지 않는다. 라이트 강조색을 흰 배경 위 글자로 쓰면 cyan 약 3.8:1, amber 약 3.3:1, pink 약 4.3:1로 4.5:1에 못 미친다(계산 근삿값).
+- 강조색·컷 색 **위에 글자를 올리지 않는다**(P1 kit 기준). 상태 배지는 "색 점 + 기본 글자색 라벨"로 만든다. 글자를 올려야 할 곳이 생기면 그 단계에서 1-3 표에 대비 쌍을 추가하고 테스트를 통과시킨 뒤 쓴다.
+- `--primary`는 버튼 배경에만 쓴다. 링크·글자색으로 쓰지 않는다. 링크는 `text-foreground`와 밑줄로 표시한다.
 
 ### 1-2. 구간(컷) 상태 — 보드·배지 공통
 
-| 상태 | 토큰 | 다크 값 | 라벨 |
-|------|------|---------|------|
-| 모집 | `--cut-open` | `#7C5CFF` | 모집 중 |
-| 배정 | `--cut-assigned` | `#5B6CFF` | 배정됨 |
-| 러프 | `--cut-rough` | `#FFB238` | 러프 |
-| 선화 | `--cut-lineart` | `#FFC970` | 선화 |
-| 채색 | `--cut-color` | `#FF8FB8` | 채색 |
-| 완성 | `--cut-done` | `#22B8CF` | 완성 |
-| 검수완료 | `--cut-approved` | `#2BD9A0` | 검수 완료 |
-| 빈 구간 | `--cut-empty` | `#6E6890` | 빈 구간 |
-| 확인 필요 | `--cut-alert` | `#FF4F8B` | 규격 확인 |
+| 상태 | 토큰 | 다크 | 라이트 | 라벨 |
+|------|------|------|--------|------|
+| 모집 | `--cut-open` | `#7C5CFF` | `#7C5CFF` | 모집 중 |
+| 배정 | `--cut-assigned` | `#5B6CFF` | `#5B6CFF` | 배정됨 |
+| 러프 | `--cut-rough` | `#FFB238` | `#FFB238` | 러프 |
+| 선화 | `--cut-lineart` | `#FFC970` | `#FFC970` | 선화 |
+| 채색 | `--cut-color` | `#FF8FB8` | `#FF8FB8` | 채색 |
+| 완성 | `--cut-done` | `#22B8CF` | `#22B8CF` | 완성 |
+| 검수완료 | `--cut-approved` | `#2BD9A0` | `#2BD9A0` | 검수 완료 |
+| 빈 구간 | `--cut-empty` | `#6E6890` | `#6E6890` | 빈 구간 |
+| 확인 필요 | `--cut-alert` | `#FF4F8B` | `#FF4F8B` | 규격 확인 |
 
 - 색만으로 상태를 구분하지 않는다. 배지에는 항상 라벨 텍스트를 함께 둔다(색약 대응).
+- 라이트 값은 다크와 같다. 컷 색은 채움 전용이라 글자 대비 문제가 없다.
+- 라이트 배경에서 밝은 칩(선화·러프 등)은 kit 칩의 안쪽 테두리(`ring-foreground/10`)로 윤곽을 준다. 보드(P5)에서 다시 검토한다.
+- 라벨 열은 코드의 `CUT_STATUS_LABEL`(P1 기능 6)과 테스트로 대조된다.
+
+### 1-3. 대비 보장 쌍
+
+P1 기능 1의 테스트가 다크·라이트에서 각각 아래 쌍을 검사한다. 기준은 4.5:1이다. 이 표에 없는 조합으로 글자를 쓰려면 먼저 이 표와 테스트에 쌍을 추가한다.
+
+| 글자 | 배경 |
+|------|------|
+| `--foreground` | `--background`, `--surface`, `--surface-raised` |
+| `--muted-foreground` | `--background`, `--surface`, `--surface-raised` |
+| `--primary-foreground` | `--primary` |
+| `--destructive` | `--background`, `--surface` |
+
+- 주의: 다크 `--destructive`(`--surface-raised` 위, 모달·팝오버 안 오류 문구)는 약 4.05:1로 미달이라 이 표에 넣지 않았다. 모달 안 오류 문구가 필요해지면 그 단계에서 값을 조정해 쌍을 추가한다.
 
 ## 2. 타이포그래피
 
@@ -56,6 +81,9 @@
 | `text-tag` | 11/14px, 700, 대문자 영문 (`CUT 03`) |
 
 - 한글 줄바꿈: 본문에 `word-break: keep-all`을 기본 적용한다.
+- 폰트 파일: Pretendard 공식 배포본의 가변 woff2 하나를 `next/font/local`로 쓴다. 서브셋판을 우선하며 실측 크기는 P1 기능 2에서 기록한다. 폰트 파일과 OFL 전문은 `src/styles/fonts/pretendard/`에 둔다. 배포본을 직접 잘라내거나 변환하지 않는다.
+- KS X 1001 서브셋판을 쓰면 그 범위 밖의 드문 음절은 대체 글꼴로 보인다(어떤 음절이 빠지는지는 기능 2에서 확인해 기록한다).
+- `text-*` 6종은 Tailwind 유틸리티(`text-display` 등)로 등록하고, `@/lib/utils`의 `cn` 병합 규칙에도 등록한다.
 
 ## 3. 형태·간격·그림자
 
@@ -67,7 +95,11 @@
 | `--radius-pill` | 999px | 상태 배지, `CUT nn` 태그 |
 | 간격 단위 | 4px 그리드 (Tailwind 기본) | |
 | `--shadow-card` | `0 2px 8px rgb(10 6 30 / 0.12)` | 라이트 카드 |
-| `--glow-primary` | `0 0 0 3px rgb(124 92 255 / 0.35)` | 포커스 링 |
+| `--glow-primary` | `0 0 0 3px rgb(124 92 255 / 0.35)` | 포커스 링 (브랜드색 기준 — 1-1 비고) |
+
+- shadcn 기준값 `--radius`는 12px로 둔다. `rounded-xl`~`rounded-4xl`은 shadcn 계산식(`calc(var(--radius) * …)`)을 그대로 둔다. kit은 `sm`·`md`·`lg`·`pill`만 쓴다.
+- `--shadow-card`는 라이트 전용이다. kit은 `shadow-card dark:shadow-none`으로 쓴다.
+- 포커스: shadcn 컴포넌트의 `ring-ring/50`을 쓰고 `--ring`은 `--primary`를 가리킨다. `--glow-primary`는 Tailwind `shadow-glow`로 등록해 kit 자체 포커스 요소에 쓴다.
 
 ## 4. 모션
 
@@ -78,7 +110,8 @@
 | `--dur-base` | 200ms | 패널, 칩 이동 |
 | `--dur-slow` | 360ms | 공개 완료 축하 연출 |
 
-- `prefers-reduced-motion`이면 이동·확대 애니메이션을 끈다.
+- `prefers-reduced-motion`이면 이동·확대 애니메이션을 끈다. 구현은 전역 규칙으로, 애니메이션·전환 시간을 1ms로 줄인다.
+- Tailwind에서는 `duration-(--dur-fast)`처럼 변수로 쓰고, 이징은 `ease-out`을 쓴다(Tailwind 기본 `--ease-out`을 위 값으로 덮어쓴다).
 
 ## 5. 시각 모티프
 
@@ -89,6 +122,21 @@
 
 ## 6. 구현 매핑 (P1에서 적용)
 
-- 위 토큰은 `src/styles/globals.css`의 `:root`(라이트)와 `.dark`(다크) CSS 변수로 정의한다.
-- shadcn UI 변수(`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring` 등)는 이 표의 같은 이름 토큰에 연결한다.
-- Tailwind에는 `cut-*`, `accent-*` 색상을 CSS 변수 참조로 등록한다 (`bg-cut-done` 등).
+- 위 토큰은 `src/styles/globals.css`의 `:root`(라이트)와 `.dark`(다크) CSS 변수로 정의한다. 값은 이 문서의 16진수를 그대로 쓴다.
+- Tailwind에는 `surface`, `surface-raised`, `cut-*`, `accent-*` 색상을 CSS 변수 참조로 등록한다(`bg-cut-done`, `bg-surface` 등). 반경·타이포·그림자는 `@theme`에 값으로 등록한다.
+- shadcn UI 변수는 아래처럼 이 문서의 토큰에 연결한다. 값은 모두 `var()` 참조이며 색을 새로 정하지 않는다.
+
+| shadcn 변수 | 다크 | 라이트 |
+|-------------|------|--------|
+| `--card` / `--card-foreground` | `var(--surface)` / `var(--foreground)` | 같음 |
+| `--popover` / `--popover-foreground` | `var(--surface-raised)` / `var(--foreground)` | 같음 |
+| `--secondary`, `--accent` | `var(--surface-raised)` | `var(--surface)` |
+| `--secondary-foreground`, `--accent-foreground` | `var(--foreground)` | 같음 |
+| `--muted` | `var(--surface)` | 같음 |
+| `--input` | `var(--border)` | 같음 |
+| `--ring` | `var(--primary)` | 같음 |
+| `--chart-1` ~ `--chart-5` | `var(--cut-open)`, `var(--accent-cyan)`, `var(--accent-pink)`, `var(--accent-amber)`, `var(--cut-approved)` | 같음 |
+| `--sidebar-*` | surface·foreground·primary·primary-foreground·accent·accent-foreground·border·ring에 `var()`로 연결 | 같음 |
+
+- shadcn의 `--accent`(호버 배경)와 이 문서의 `--accent-cyan/pink/amber`는 이름이 다른 별개 토큰이다(`bg-accent`와 `bg-accent-cyan`으로 함께 쓸 수 있다).
+- **테마 전환:** `<html>`의 `dark` 클래스로 바꾼다. 서버 HTML은 항상 다크다. 사용자가 라이트를 고르면 `localStorage`의 `overture-theme` 키에 `"light"`를 저장하고, `<head>`의 인라인 스크립트가 첫 화면이 그려지기 전에 `dark` 클래스를 지운다. 시스템 설정(`prefers-color-scheme`)은 따르지 않는다(다크 기본 유지). 근거는 ARCHITECTURE 「Next.js 설정 제약」 2항이다.
