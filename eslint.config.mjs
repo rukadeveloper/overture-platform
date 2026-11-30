@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "docs/**",
     ".claude/**",
     "_workspace/**",
+    // msw init이 생성하는 파일(직접 수정 금지)
+    "public/mockServiceWorker.js",
   ]),
 ]);
 

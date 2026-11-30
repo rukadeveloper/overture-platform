@@ -2,7 +2,13 @@
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ApiError, ApiSchemaError, buildApiUrl, fetcher } from "@/lib/fetcher";
+import {
+  ApiError,
+  ApiSchemaError,
+  buildApiUrl,
+  fetcher,
+  FetcherUsageError,
+} from "@/lib/fetcher";
 import { server } from "@/mocks/node";
 
 // 테스트 전용 경로(/__test/...). 제품 계약이 아니다.
@@ -60,6 +66,41 @@ describe("fetcher — 성공 응답", () => {
     expect(result).toEqual({ id: "2", title: "새 합작" });
   });
 
+  it("호출자가 준 Accept를 덮어쓰지 않는다", async () => {
+    let accept: string | null = null;
+    server.use(
+      http.get(buildApiUrl("/__test/items/1"), ({ request }) => {
+        accept = request.headers.get("accept");
+        return HttpResponse.json({ id: "1", title: "t" });
+      }),
+    );
+
+    await fetcher("/__test/items/1", itemSchema, {
+      headers: { Accept: "application/problem+json" },
+    });
+    expect(accept).toBe("application/problem+json");
+  });
+
+  it("json 옵션이 있어도 호출자가 준 Content-Type을 덮어쓰지 않는다", async () => {
+    let contentType: string | null = null;
+    let received: unknown;
+    server.use(
+      http.patch(buildApiUrl("/__test/items/1"), async ({ request }) => {
+        contentType = request.headers.get("content-type");
+        received = await request.json();
+        return HttpResponse.json({ id: "1", title: "수정" });
+      }),
+    );
+
+    await fetcher("/__test/items/1", itemSchema, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/merge-patch+json" },
+      json: { title: "수정" },
+    });
+    expect(contentType).toBe("application/merge-patch+json");
+    expect(received).toEqual({ title: "수정" });
+  });
+
   it("204 + z.undefined() 스키마면 undefined로 성공한다", async () => {
     server.use(
       http.delete(
@@ -110,6 +151,51 @@ describe("fetcher — 스키마 불일치", () => {
       ApiSchemaError,
     );
   });
+
+  it("200 + 빈 본문인데 스키마가 객체면 ApiSchemaError를 던진다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    server.use(
+      http.get(
+        buildApiUrl("/__test/items/1"),
+        () => new HttpResponse(null, { status: 200 }),
+      ),
+    );
+
+    await expect(fetcher("/__test/items/1", itemSchema)).rejects.toBeInstanceOf(
+      ApiSchemaError,
+    );
+  });
+});
+
+describe("fetcher — 잘못된 호출", () => {
+  it.each([
+    ["method 없음", undefined],
+    ["GET", "GET"],
+    ["get(소문자)", "get"],
+    ["HEAD", "HEAD"],
+  ])(
+    "json 옵션 + %s이면 요청을 보내지 않고 FetcherUsageError를 던진다",
+    async (_label, method) => {
+      let requested = false;
+      server.use(
+        http.all(buildApiUrl("/__test/items"), () => {
+          requested = true;
+          return HttpResponse.json({ id: "1", title: "t" });
+        }),
+      );
+
+      const error = await fetcher("/__test/items", itemSchema, {
+        method,
+        json: { title: "t" },
+      }).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(FetcherUsageError);
+      // 네트워크 오류(TypeError)로 오인되면 React Query가 재시도한다.
+      expect(error).not.toBeInstanceOf(TypeError);
+      expect((error as Error).message).toContain("json 옵션은");
+      expect(requested).toBe(false);
+    },
+  );
 });
 
 describe("fetcher — HTTP 오류", () => {
@@ -143,6 +229,23 @@ describe("fetcher — HTTP 오류", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(500);
     expect((error as ApiError).body).toBe("Internal Server Error");
+  });
+
+  it("오류 응답 본문이 비어 있으면 body가 빈 문자열인 ApiError를 던진다", async () => {
+    server.use(
+      http.get(
+        buildApiUrl("/__test/items/503"),
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    );
+
+    const error = await fetcher("/__test/items/503", itemSchema).catch(
+      (e: unknown) => e,
+    );
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(503);
+    expect((error as ApiError).body).toBe("");
   });
 });
 
