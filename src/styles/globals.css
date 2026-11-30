@@ -5,6 +5,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* 테스트 파일(src 아래 모든 *.test.* 파일, 경로는 이 파일 기준)도 제외한다. 테스트가 금지 예시로 적은
+   Tailwind 기본 팔레트 클래스가 앱 CSS에 생기지 않게 한다. (PR #11 권고 4) */
+@source not "../**/*.test.*";
+
 @custom-variant dark (&:is(.dark *));
 
 /* 정적 토큰: 값으로 유틸리티를 만든다 (DESIGN 2·3·4절) */

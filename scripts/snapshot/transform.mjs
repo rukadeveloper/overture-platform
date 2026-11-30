@@ -61,16 +61,37 @@ export function assertNoStreamingBoundaries(html, path) {
   }
 }
 
-/** 스크립트·불필요한 링크·nonce·이벤트 핸들러 속성을 지운다. document를 직접 바꾸고 돌려준다. */
-export function stripRuntime(document) {
-  for (const script of document.querySelectorAll("script")) script.remove();
-  for (const link of document.querySelectorAll("link[rel]")) {
-    const rels = link.getAttribute("rel").toLowerCase().split(/\s+/);
-    if (rels.some((rel) => REMOVED_LINK_RELS.includes(rel))) link.remove();
+/** document와 그 안 모든 `<template>` 내용(DocumentFragment). querySelectorAll은 template 안으로 들어가지 않는다. */
+function scanRoots(root) {
+  const roots = [root];
+  for (let i = 0; i < roots.length; i++) {
+    for (const template of roots[i].querySelectorAll("template")) roots.push(template.content);
   }
-  for (const element of document.querySelectorAll("*")) {
-    for (const name of element.getAttributeNames()) {
-      if (name === "nonce" || name.toLowerCase().startsWith("on")) element.removeAttribute(name);
+  return roots;
+}
+
+const isRefreshMeta = (element) =>
+  element.localName === "meta" && (element.getAttribute("http-equiv") ?? "").trim().toLowerCase() === "refresh";
+
+/**
+ * 스크립트·불필요한 링크·nonce·이벤트 핸들러 속성을 지운다. document를 직접 바꾸고 돌려준다.
+ * - `<noscript>`: jsdom(스크립트 꺼짐)과 브라우저(스크립트 켜짐)가 내용을 다르게 파싱한다. 남기면 jsdom에서
+ *   글자였던 것이 브라우저에서 요소가 될 수 있어 통째로 지운다(PR #11 권고 1).
+ * - `<base>`: 상대 경로 기준을 바꾼다. `<meta http-equiv=refresh>`: 다른 곳으로 이동시킨다.
+ */
+export function stripRuntime(document) {
+  for (const root of scanRoots(document)) {
+    for (const element of root.querySelectorAll("script, noscript, base, meta[http-equiv]")) {
+      if (element.localName !== "meta" || isRefreshMeta(element)) element.remove();
+    }
+    for (const link of root.querySelectorAll("link[rel]")) {
+      const rels = link.getAttribute("rel").toLowerCase().split(/\s+/);
+      if (rels.some((rel) => REMOVED_LINK_RELS.includes(rel))) link.remove();
+    }
+    for (const element of root.querySelectorAll("*")) {
+      for (const name of element.getAttributeNames()) {
+        if (name === "nonce" || name.toLowerCase().startsWith("on")) element.removeAttribute(name);
+      }
     }
   }
   return document;
@@ -121,27 +142,182 @@ export function classifyCssUrl(raw, stylesheetUrl) {
   throw new Error(`스냅샷이 처리하지 못하는 CSS URL입니다(규칙 추가 필요): ${raw} (스타일시트 ${stylesheetUrl})`);
 }
 
+/** 링크된 스타일시트 href를 페이지 기준으로 풀고, `--base`와 출처가 다르면 throw한다(PR #11 권고 5). */
+export function resolveStylesheetHref(href, pageUrl, base) {
+  const url = new URL(href, pageUrl);
+  const origin = new URL(base).origin;
+  if (url.origin !== origin) {
+    throw new Error(`스타일시트가 개발 서버(${origin}) 밖에 있습니다: ${url.href}`);
+  }
+  return url.href;
+}
+
+/** `<link rel=stylesheet>`를 같은 자리의 `<style>`로 바꾼다. `media`는 그대로 옮긴다(PR #11 권고 5). */
+export function replaceLinkWithStyle(link, css) {
+  const style = link.ownerDocument.createElement("style");
+  const media = link.getAttribute("media");
+  if (media) style.setAttribute("media", media);
+  style.textContent = css;
+  link.replaceWith(style);
+  return style;
+}
+
 /**
- * 결과 HTML이 서버·스크립트 없이 열리는지 검사한다.
- * 문자열: `<script`(대소문자 무시), `/_next/`, `localhost`
- * DOM: 이벤트 핸들러 속성(`on*`), `javascript:` URL
+ * 브라우저 URL 파서처럼 값을 정리한 뒤 실행 URL(`javascript:`, `vbscript:`)인지 본다.
+ * 탭·줄바꿈은 어디에 있든 무시되고(`java&#9;script:`), 앞뒤 C0 제어 문자·공백은 잘린다(`&#1;javascript:`).
+ * srcset처럼 쉼표로 여러 URL을 담는 값도 조각마다 본다(PR #11 권고 2).
  */
-export function assertSelfContained(html) {
+export function isScriptUrl(value) {
+  const cleaned = String(value).replace(/[\t\n\r]/g, "");
+  return [cleaned, ...cleaned.split(",")].some((part) =>
+    /^(?:javascript|vbscript):/i.test(part.replace(/^[\x00-\x20]+/, "")),
+  );
+}
+
+/** URL을 담는 속성. 이 값들은 자원을 불러오거나(리소스) 이동한다(내비게이션). */
+const URL_ATTRIBUTES = new Set([
+  "src", "href", "srcset", "imagesrcset", "poster", "data", "action", "formaction", "xlink:href",
+  "background", "ping", "manifest", "codebase", "cite", "longdesc", "lowsrc", "dynsrc", "archive",
+  "classid", "profile", "itemtype",
+]);
+/** 여러 URL을 담는 속성: srcset류는 쉼표 + 서술자, 나머지는 공백 구분 */
+const MULTI_URL_ATTRIBUTES = new Set(["srcset", "imagesrcset", "ping", "archive"]);
+/** 상대 경로 이동을 허용하는 내비게이션 속성(누르기 전에는 아무것도 불러오지 않는다). */
+const NAVIGATION = new Set(["a href", "area href", "form action", "button formaction", "input formaction"]);
+/** `data:` 이미지·미디어를 허용하는 요소. iframe·object·embed 등 문서를 띄우는 요소는 허용하지 않는다. */
+const DATA_URL_OK = new Set(["img", "source", "video", "audio", "track", "input", "image"]);
+/** 남아 있으면 안 되는 요소(stripRuntime이 지우거나, 스냅샷에 나올 이유가 없는 문서 삽입 요소). */
+const FORBIDDEN_ELEMENTS = new Set(["script", "noscript", "base", "frame", "frameset", "applet", "portal"]);
+
+function urlCandidates(name, value) {
+  if (!MULTI_URL_ATTRIBUTES.has(name)) return [value];
+  if (name === "srcset" || name === "imagesrcset") {
+    return value.split(",").map((part) => part.trim().split(/\s+/)[0] ?? "");
+  }
+  return value.split(/[\s,]+/);
+}
+
+/**
+ * 속성 URL 하나를 검사한다. 허용: 빈 값, `#조각`, 내비게이션 속성의 상대 경로,
+ * 리소스 속성의 `assets/…` 상대 경로, 미디어 요소의 `data:`. 그 밖(모든 스킴, `//호스트`, 루트 경로)은 문제.
+ */
+function checkAttributeUrl(element, name, raw) {
+  const where = `<${element.localName} ${name}="${raw.slice(0, 60)}">`;
+  const url = raw.replace(/[\t\n\r]/g, "").replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+  if (url === "" || url.startsWith("#")) return null;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url)?.[1]?.toLowerCase();
+  if (scheme === "data") return DATA_URL_OK.has(element.localName) ? null : `문서를 띄우는 data: URL ${where}`;
+  if (scheme) return `외부·실행 URL ${where}`;
+  if (/^[/\\]{2}/.test(url)) return `외부 URL(//호스트) ${where}`;
+  if (NAVIGATION.has(`${element.localName} ${name}`)) return null;
+  if (url.startsWith("assets/") && !url.includes("..")) return null;
+  return `스냅샷 밖 리소스 경로 ${where}`;
+}
+
+/** CSS 이스케이프(`\72`, `\(`)를 풀어 검사가 `u\72l(` 같은 표기에 속지 않게 한다. */
+function decodeCssEscapes(css) {
+  return css
+    .replace(/\\([0-9a-fA-F]{1,6})[ \t\n\r\f]?/g, (_, hex) => {
+      const code = Number.parseInt(hex, 16);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "�";
+    })
+    .replace(/\\([^\n])/g, "$1");
+}
+
+const CSS_URL_ANY = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
+const CSS_IMAGE_SET = /image-set\(([^;{}]*)\)/gi;
+const CSS_STRING = /"([^"]*)"|'([^']*)'/g;
+
+/**
+ * CSS(인라인 `<style>`, style 속성) 안 외부 참조를 찾는다.
+ * `@import`는 형태와 상관없이 문제(스냅샷 CSS는 이미 한 덩어리로 인라인된다).
+ * `url()`·`image-set()` 대상은 `data:`, `#조각`, `assets/…`만 허용. 그 밖의 `스킴:`·`//호스트`도 문제.
+ * 주석은 검사하지 않는다(라이선스 주석의 주소 등).
+ */
+export function findCssProblems(css) {
   const problems = [];
-  if (/<script/i.test(html)) problems.push("<script");
-  if (html.includes("/_next/")) problems.push("/_next/ 참조");
-  if (/localhost/i.test(html)) problems.push("localhost 참조");
-  const { document } = new JSDOM(html).window;
-  for (const element of document.querySelectorAll("*")) {
-    for (const name of element.getAttributeNames()) {
-      if (name.toLowerCase().startsWith("on")) problems.push(`이벤트 핸들러 속성 <${element.localName} ${name}>`);
-      if (/^\s*javascript:/i.test(element.getAttribute(name) ?? "")) {
-        problems.push(`javascript: URL <${element.localName} ${name}>`);
+  const text = decodeCssEscapes(String(css).replace(/\/\*[\s\S]*?\*\//g, ""));
+  if (/@import/i.test(text)) problems.push("CSS @import");
+  const checkTarget = (target, kind) => {
+    const url = target.trim();
+    if (/^data:/i.test(url) || url.startsWith("#") || (url.startsWith("assets/") && !url.includes(".."))) return;
+    problems.push(`CSS ${kind} 대상 ${url.slice(0, 60)}`);
+  };
+  for (const m of text.matchAll(CSS_URL_ANY)) checkTarget(m[1] ?? m[2] ?? m[3] ?? "", "url()");
+  for (const m of text.matchAll(CSS_IMAGE_SET)) {
+    for (const s of m[1].matchAll(CSS_STRING)) checkTarget(s[1] ?? s[2] ?? "", "image-set()");
+  }
+  // url() 밖에 남은 주소·실행 스킴. `file:`·`hover:` 같은 Tailwind 변형 선택자와 겹치지 않게 `://`까지 본다.
+  if (/(?:https?|ftp|file):\/\/|(?:^|[^\w-])(?:javascript|vbscript):/i.test(text.replace(CSS_URL_ANY, ""))) {
+    problems.push("CSS 안 URL 스킴");
+  }
+  return problems;
+}
+
+function collectProblems(html, hosts, label) {
+  const problems = [];
+  const at = (text) => (label ? `${label}: ${text}` : text);
+  if (/<script/i.test(html)) problems.push(at("<script"));
+  if (html.includes("/_next/")) problems.push(at("/_next/ 참조"));
+  for (const host of ["localhost", ...hosts]) {
+    if (host && html.toLowerCase().includes(host.toLowerCase())) problems.push(at(`${host} 참조`));
+  }
+  const dom = new JSDOM(html);
+  // 변형 XSS(mXSS) 방어: 한 번 직렬화해 다시 읽은 결과가 달라지면, 이 검사가 본 트리와 브라우저가 만들 트리가
+  // 어긋날 수 있다(예: <math><mtext><table><mglyph><style>…). 직렬화가 안정적이어야 통과.
+  const once = dom.serialize();
+  if (new JSDOM(once).serialize() !== once) problems.push(at("다시 읽으면 구조가 바뀌는 HTML(mXSS 의심)"));
+  const { document } = dom.window;
+  for (const root of scanRoots(document)) {
+    for (const element of root.querySelectorAll("*")) {
+      const tag = element.localName;
+      if (FORBIDDEN_ELEMENTS.has(tag)) problems.push(at(`<${tag}> 요소`));
+      if (isRefreshMeta(element)) problems.push(at("<meta http-equiv=refresh>"));
+      if ((tag === "iframe" || tag === "frame") && element.hasAttribute("src")) problems.push(at(`<${tag} src>`));
+      if ((tag === "object" || tag === "embed") && (element.hasAttribute("data") || element.hasAttribute("src"))) {
+        problems.push(at(`<${tag}> 외부 문서`));
+      }
+      if (tag === "style") problems.push(...findCssProblems(element.textContent ?? "").map(at));
+      for (const name of element.getAttributeNames()) {
+        const value = element.getAttribute(name) ?? "";
+        const lower = name.toLowerCase();
+        if (lower.startsWith("on")) problems.push(at(`이벤트 핸들러 속성 <${tag} ${name}>`));
+        if (lower === "srcdoc") {
+          // 속성 값이라 위 문자열 검사만으로는 안 된다. 안쪽 문서를 같은 규칙으로 다시 검사한다.
+          problems.push(...collectProblems(value, hosts, at(`<${tag} srcdoc>`)));
+          continue;
+        }
+        // URL 속성 밖도 본다(SVG <set to="javascript:…"> 같은 경로). 오탐이면 스냅샷 생성이 실패하는 안전한 쪽이다.
+        if (isScriptUrl(value)) problems.push(at(`실행 URL <${tag} ${name}>`));
+        if (lower === "style") problems.push(...findCssProblems(value).map(at));
+        if (URL_ATTRIBUTES.has(lower)) {
+          for (const candidate of urlCandidates(lower, value)) {
+            const problem = checkAttributeUrl(element, lower, candidate);
+            if (problem) problems.push(at(problem));
+          }
+        }
       }
     }
   }
+  return problems;
+}
+
+/**
+ * 결과 HTML이 서버·스크립트·외부 자원 없이 열리는지 검사한다. 문제가 하나라도 있으면 throw.
+ * - 문자열: `<script`(대소문자 무시), `/_next/`, `localhost`, `hosts`(run.mjs는 `--base` 호스트를 넘긴다)
+ * - 요소: script·noscript·base·frame 등, `<meta http-equiv=refresh>`, `iframe[src]`, `object`·`embed`의 문서
+ * - 속성: `on*`, 실행 URL(isScriptUrl), URL 속성의 외부·루트 경로(checkAttributeUrl), style 속성의 CSS
+ * - CSS: `<style>` 내용(findCssProblems)
+ * - `<template>` 내용과 `iframe[srcdoc]` 문서는 재귀로 같은 검사를 한다(PR #11 권고 1·3).
+ * @param {string} html
+ * @param {{ hosts?: string[] }} [options]
+ */
+export function assertSelfContained(html, { hosts = [] } = {}) {
+  const problems = collectProblems(html, hosts, "");
   if (problems.length > 0) {
-    throw new Error(`스냅샷에 실행·외부 참조가 남아 있습니다: ${problems.join(", ")}`);
+    const shown = problems.slice(0, 10).join(", ");
+    const more = problems.length > 10 ? ` 외 ${problems.length - 10}건` : "";
+    throw new Error(`스냅샷에 실행·외부 참조가 남아 있습니다: ${shown}${more}`);
   }
 }
 

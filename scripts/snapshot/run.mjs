@@ -15,6 +15,8 @@ import {
   buildWrapper,
   classifyCssUrl,
   parseCliArgs,
+  replaceLinkWithStyle,
+  resolveStylesheetHref,
   rewriteCssUrls,
   stripRuntime,
   stripSourceMapComments,
@@ -27,23 +29,30 @@ const ASSET_DIR = path.join(OUT_DIR, "assets");
 const REQUEST_TIMEOUT_MS = 120_000; // dev 서버 첫 요청은 컴파일 때문에 느리다
 const SIZE_WARN_BYTES = 3 * 1024 * 1024;
 
-class ServerDownError extends Error {}
+const causeOf = (error) => error?.cause?.code ?? error?.name ?? "unknown";
 
-async function request(url, base) {
+/**
+ * 요청하고 상태 코드를 확인한 뒤 본문까지 읽는다. 타임아웃(AbortSignal)은 본문 읽기에도 걸리므로
+ * 연결 실패와 본문 읽기 실패를 각각 알아볼 수 있는 메시지로 바꾼다.
+ * @param {"text" | "bytes"} kind
+ */
+async function fetchBody(url, base, kind, expectedStatus = 200) {
+  let response;
   try {
-    return await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), redirect: "manual" });
+    response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), redirect: "manual" });
   } catch (error) {
-    const cause = error?.cause?.code ?? error?.name ?? "unknown";
-    throw new ServerDownError(`개발 서버(npm run dev)가 ${base}에서 응답하지 않습니다 (원인: ${cause}, 요청: ${url})`);
+    throw new Error(`개발 서버(npm run dev)가 ${base}에서 응답하지 않습니다 (원인: ${causeOf(error)}, 요청: ${url})`);
   }
-}
-
-async function fetchExpect(url, base, expectedStatus = 200) {
-  const response = await request(url, base);
   if (response.status !== expectedStatus) {
     throw new Error(`${url} 응답이 ${response.status}입니다(기대 ${expectedStatus}).`);
   }
-  return response;
+  try {
+    return kind === "text" ? await response.text() : Buffer.from(await response.arrayBuffer());
+  } catch (error) {
+    throw new Error(
+      `개발 서버(npm run dev) 응답 본문을 ${REQUEST_TIMEOUT_MS / 1000}초 안에 다 받지 못했습니다 (원인: ${causeOf(error)}, 요청: ${url})`,
+    );
+  }
 }
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -82,8 +91,7 @@ function createFontResolver(base, fontIndex) {
   const copiedLicenses = new Map(); // assets/LICENSE.txt → 원본 경로
 
   async function materialize(url) {
-    const response = await fetchExpect(url, base);
-    const hash = sha256(Buffer.from(await response.arrayBuffer()));
+    const hash = sha256(await fetchBody(url, base, "bytes"));
     const source = fontIndex.get(hash);
     if (!source) {
       throw new Error(`${url}의 SHA-256(${hash})과 같은 폰트가 src/styles/fonts에 없습니다.`);
@@ -120,7 +128,10 @@ function createFontResolver(base, fontIndex) {
   };
 }
 
-/** 링크된 CSS를 같은 자리의 `<style>`로 바꾸고(캐스케이드 순서 유지) 인라인 `<style>`의 URL도 고친다. */
+/**
+ * 링크된 CSS를 같은 자리의 `<style>`로 바꾸고(캐스케이드 순서·media 유지) 인라인 `<style>`의 URL도 고친다.
+ * 개발 서버 출처 밖의 스타일시트는 받지 않는다.
+ */
 async function inlineStyles(document, pageUrl, base, fonts) {
   for (const style of document.querySelectorAll("style")) {
     const css = style.textContent ?? "";
@@ -130,19 +141,19 @@ async function inlineStyles(document, pageUrl, base, fonts) {
     link.getAttribute("rel").toLowerCase().split(/\s+/).includes("stylesheet"),
   );
   for (const link of links) {
-    const href = new URL(link.getAttribute("href"), pageUrl).href;
-    const css = stripSourceMapComments(await (await fetchExpect(href, base)).text());
-    const style = document.createElement("style");
-    style.textContent = rewriteCssUrls(css, await fonts.prepare(css, href));
-    link.replaceWith(style);
+    const href = resolveStylesheetHref(link.getAttribute("href") ?? "", pageUrl, base);
+    const css = stripSourceMapComments(await fetchBody(href, base, "text"));
+    replaceLinkWithStyle(link, rewriteCssUrls(css, await fonts.prepare(css, href)));
   }
 }
 
 async function snapshotScreen(screen, base, fonts) {
+  const { host, hostname } = new URL(base);
+  const guard = { hosts: [host, hostname] }; // --base 호스트가 결과에 남으면 실패
   const figures = [];
   for (const variant of screen.variants) {
     const pageUrl = new URL(variant.path, base).href;
-    const html = await (await fetchExpect(pageUrl, base, variant.status ?? 200)).text();
+    const html = await fetchBody(pageUrl, base, "text", variant.status ?? 200);
     assertNoStreamingBoundaries(html, variant.path);
 
     const dom = new JSDOM(html); // 기본값: 스크립트를 실행하지 않는다
@@ -154,7 +165,7 @@ async function snapshotScreen(screen, base, fonts) {
       const themed = new JSDOM(staticHtml);
       applyTheme(themed.window.document, theme);
       const themedHtml = themed.serialize();
-      assertSelfContained(themedHtml);
+      assertSelfContained(themedHtml, guard);
       for (const width of variant.widths) {
         const height = variant.height[width];
         if (!height) throw new Error(`${screen.id} ${variant.label}: 폭 ${width}의 높이가 없습니다.`);
@@ -172,7 +183,7 @@ async function snapshotScreen(screen, base, fonts) {
     routes: screen.variants.map((v) => v.path),
     figures,
   });
-  assertSelfContained(wrapper);
+  assertSelfContained(wrapper, guard); // iframe srcdoc 안까지 재귀 검사
   const file = path.join(OUT_DIR, `${screen.id}.html`);
   const changed = await writeIfChanged(file, wrapper);
   const bytes = Buffer.byteLength(wrapper, "utf8");
