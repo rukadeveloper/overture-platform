@@ -6,6 +6,7 @@ import { CardSamples } from "./_sections/CardSection";
 import { CutMotifSamples } from "./_sections/CutMotifSection";
 import { GallerySection } from "./_sections/GallerySection";
 import { StateSamples } from "./_sections/StatesSection";
+import { ThemeSamples } from "./_sections/ThemeSection";
 import {
   ColorSwatches,
   CutStatusSwatches,
@@ -106,6 +107,12 @@ const SECTIONS: readonly KitSection[] = [
     description:
       "kit DdayBadge·EmptyState·LoadingState. 마감은 점 색과 글자로, 빈 화면은 컷 칩 모티프로, 기다림은 문구로 알려요.",
     Content: StateSamples,
+  },
+  {
+    id: "theme",
+    title: "테마",
+    description: "kit ThemeToggle. 다크가 기본이고, 라이트를 고르면 이 브라우저에 기억해요.",
+    Content: ThemeSamples,
   },
 ];
 
