@@ -93,6 +93,15 @@
   --color-cut-empty: var(--cut-empty);
   --color-cut-alert: var(--cut-alert);
 
+  /* DESIGN 1-4 외부 브랜드 색(소셜 로그인 버튼 전용 — 다른 곳에 쓰지 않는다) */
+  --color-brand-kakao-bg: var(--brand-kakao-bg);
+  --color-brand-kakao-fg: var(--brand-kakao-fg);
+  --color-brand-google-bg: var(--brand-google-bg);
+  --color-brand-google-fg: var(--brand-google-fg);
+  --color-brand-google-border: var(--brand-google-border);
+  --color-brand-discord-bg: var(--brand-discord-bg);
+  --color-brand-discord-fg: var(--brand-discord-fg);
+
   /* DESIGN 3절 반경. xl~4xl은 shadcn 계산식 그대로 */
   --radius-sm: 6px;
   --radius-md: 12px;
@@ -140,6 +149,25 @@
   --cut-empty: #6E6890;
   --cut-alert: #FF4F8B;
 
+  /* DESIGN 1-4 외부 브랜드 색(소셜 로그인 버튼 전용) — 라이트 */
+  --brand-kakao-bg: #FEE500;
+  --brand-kakao-fg: #000000;
+  --brand-google-bg: #FFFFFF;
+  --brand-google-fg: #1F1F1F;
+  --brand-google-border: #747775;
+  --brand-discord-bg: #5865F2;
+  --brand-discord-fg: #FFFFFF;
+  --brand-google-g-red: #FF4641;
+  --brand-google-g-red-2: #FD4641;
+  --brand-google-g-blue: #3186FF;
+  --brand-google-g-teal: #00A5B7;
+  --brand-google-g-green: #0EBC5F;
+  --brand-google-g-lime: #6CC400;
+  --brand-google-g-yellow: #FFCC00;
+  --brand-google-g-yellow-2: #FFD314;
+  --brand-google-g-orange: #FF6A2B;
+  --brand-google-g-pink: #FF5B8B;
+
   /* DESIGN 6절: 모드마다 다른 shadcn 매핑 */
   --secondary: var(--surface);
   --accent: var(--surface);
@@ -181,6 +209,25 @@
   --cut-approved: #2BD9A0;
   --cut-empty: #6E6890;
   --cut-alert: #FF4F8B;
+
+  /* DESIGN 1-4 외부 브랜드 색(소셜 로그인 버튼 전용) — 다크 */
+  --brand-kakao-bg: #FEE500;
+  --brand-kakao-fg: #000000;
+  --brand-google-bg: #131314;
+  --brand-google-fg: #E3E3E3;
+  --brand-google-border: #8E918F;
+  --brand-discord-bg: #5865F2;
+  --brand-discord-fg: #FFFFFF;
+  --brand-google-g-red: #FF4641;
+  --brand-google-g-red-2: #FD4641;
+  --brand-google-g-blue: #3186FF;
+  --brand-google-g-teal: #00A5B7;
+  --brand-google-g-green: #0EBC5F;
+  --brand-google-g-lime: #6CC400;
+  --brand-google-g-yellow: #FFCC00;
+  --brand-google-g-yellow-2: #FFD314;
+  --brand-google-g-orange: #FF6A2B;
+  --brand-google-g-pink: #FF5B8B;
 
   /* DESIGN 6절: 모드마다 다른 shadcn 매핑 */
   --secondary: var(--surface-raised);

@@ -5,12 +5,18 @@ import {
 
 export type AuthProviderMeta = { id: AuthProvider; label: string };
 
-/** 버튼 문구는 결정 4의 각 브랜드 가이드 원문을 확인해 기능 6에서 확정한다. 아래는 자리값 */
+/**
+ * 버튼 문구(결정 4 A안, 각 가이드 원문 확인 2026-12-01 — DESIGN 1-4).
+ * - 카카오: 디자인 가이드 완성형 국문 "카카오 로그인"(다른 문구 불가).
+ * - Google: "Continue with Google"의 현지화(가이드가 현지화 허용).
+ * - Discord: 버튼 문구 지침 없음 → 다른 버튼과 같은 "…로 계속하기".
+ * - X: 가이드 미확인(결정 대기) → 같은 형식의 자리값.
+ */
 export const AUTH_PROVIDER_META: Record<AuthProvider, AuthProviderMeta> = {
   x: { id: "x", label: "X로 계속하기" },
   discord: { id: "discord", label: "Discord로 계속하기" },
   google: { id: "google", label: "Google로 계속하기" },
-  kakao: { id: "kakao", label: "카카오로 계속하기" },
+  kakao: { id: "kakao", label: "카카오 로그인" },
 };
 
 const isAuthProvider = (id: string): id is AuthProvider =>

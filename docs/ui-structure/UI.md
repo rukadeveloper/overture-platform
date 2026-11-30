@@ -16,7 +16,7 @@
 |-------|--------|------|-----------|--------|------|
 | P1 | `/`, `/home` | 앱 셸 (헤더, 하단 탭·사이드 내비) | 전체 | [`snapshots/p1_app-shell.html`](snapshots/p1_app-shell.html) | 완료 |
 | P1 | `/dev/kit` (개발 전용) | kit 기본 컴포넌트 모음 | 개발 | [`snapshots/p1_kit.html`](snapshots/p1_kit.html) | 완료 |
-| P2 | `/login` | 소셜 로그인 | 전체 | — | 미착수 |
+| P2 | `/login` | 소셜 로그인 | 전체 | [`snapshots/p2_login.html`](snapshots/p2_login.html) | 진행 중 |
 | P2 | `/auth/callback` | 로그인 콜백(진행 중·오류) | 전체 | — | 미착수 |
 | P2 | `/onboarding` | 태어난 해 → 닉네임 | 신규 | — | 미착수 |
 | P2 | `/onboarding/blocked` | 가입 제한 안내(만 14세 미만) | 신규 | — | 미착수 |

@@ -66,6 +66,9 @@ P1 기능 1의 테스트가 다크·라이트에서 각각 아래 쌍을 검사�
 | `--muted-foreground` | `--background`, `--surface`, `--surface-raised` |
 | `--primary-foreground` | `--primary` |
 | `--destructive` | `--background`, `--surface` |
+| `--brand-kakao-fg` | `--brand-kakao-bg` |
+| `--brand-google-fg` | `--brand-google-bg` |
+| `--brand-discord-fg` | `--brand-discord-bg` |
 
 - 주의: 다크 `--destructive`(`--surface-raised` 위, 모달·팝오버 안 오류 문구)는 약 4.05:1로 미달이라 이 표에 넣지 않았다. 모달 안 오류 문구가 필요해지면 그 단계에서 값을 조정해 쌍을 추가한다.
 
@@ -82,6 +85,37 @@ WCAG 1.4.11(글자 외 요소 대비). 같은 테스트가 다크·라이트에�
 - 반투명 링(`ring-ring/50`, 약 1.6~2.1:1)과 `--glow-primary`(알파 0.35, 약 1.5~1.6:1)는 3:1에 못 미친다. **포커스 표시로 쓰지 않는다.** 윤곽선은 Windows 고대비(강제 색) 모드에서도 남는다(`box-shadow` 링은 사라진다).
 - 입력란 테두리(kit `TextField`)는 `--muted-foreground`로 그린다(P2 기능 5). `--border`·`--input`(다크 `#3E3570`)은 입력 테두리 3:1에 못 미쳐 입력란에 쓰지 않는다(구분선·스켈레톤 채움 전용). 입력란은 페이지 배경이나 카드(`--surface`) 위에 둔다 — 모달(`--surface-raised`) 안 폼은 오류 문구 대비(위 주의)와 함께 그 단계에서 다시 정한다.
 - 선택 상태(ToggleChip 등)는 색만으로 구분하지 않는다. 체크 아이콘(글자색 `--foreground`)을 함께 둔다.
+
+### 1-4. 외부 브랜드 색 (소셜 로그인 버튼 전용)
+
+결정 4 A안(2026-12-01 사용자): 소셜 로그인 버튼은 각 제공자의 공식 가이드를 따른다. 이 절의 색은 **로그인 버튼과 그 로고에만** 쓰고 오버추어 화면의 다른 곳에 쓰지 않는다. 값은 아래 출처 원문에서 옮겼다(확인 2026-12-01). 버튼 배경·글자 쌍은 1-3 표에 있어 4.5:1을 검사한다.
+
+| 토큰 | 다크 | 라이트 | 용도 |
+|------|------|--------|------|
+| `--brand-kakao-bg` | `#FEE500` | `#FEE500` | 카카오 버튼 배경(컨테이너) |
+| `--brand-kakao-fg` | `#000000` | `#000000` | 카카오 심볼(100%)·레이블(85% 불투명) |
+| `--brand-google-bg` | `#131314` | `#FFFFFF` | Google 버튼 배경(다크 테마 / 라이트 테마) |
+| `--brand-google-fg` | `#E3E3E3` | `#1F1F1F` | Google 버튼 글자 |
+| `--brand-google-border` | `#8E918F` | `#747775` | Google 버튼 1px 안쪽 테두리 |
+| `--brand-discord-bg` | `#5865F2` | `#5865F2` | Discord 버튼 배경(Blurple) |
+| `--brand-discord-fg` | `#FFFFFF` | `#FFFFFF` | Discord 버튼 글자·흰색 심볼 |
+| `--brand-google-g-red` | `#FF4641` | `#FF4641` | Google G 로고 그라데이션(공식 SVG 값 그대로) |
+| `--brand-google-g-red-2` | `#FD4641` | `#FD4641` | 〃 |
+| `--brand-google-g-blue` | `#3186FF` | `#3186FF` | 〃 |
+| `--brand-google-g-teal` | `#00A5B7` | `#00A5B7` | 〃 |
+| `--brand-google-g-green` | `#0EBC5F` | `#0EBC5F` | 〃 |
+| `--brand-google-g-lime` | `#6CC400` | `#6CC400` | 〃 |
+| `--brand-google-g-yellow` | `#FFCC00` | `#FFCC00` | 〃 |
+| `--brand-google-g-yellow-2` | `#FFD314` | `#FFD314` | 〃 |
+| `--brand-google-g-orange` | `#FF6A2B` | `#FF6A2B` | 〃 |
+| `--brand-google-g-pink` | `#FF5B8B` | `#FF5B8B` | 〃 |
+| X | 미확정 | 미확정 | X 브랜드 가이드 미확인(about.x.com 403, brand.x.com·developer.x.com 402, 2026-12-01). 사용자가 공식 자산을 주면 교체. 그때까지 오버추어 secondary 버튼 + 글자만 |
+
+- 출처: 카카오 https://developers.kakao.com/docs/ko/kakaologin/design-guide (컨테이너 #FEE500, 심볼 #000000, 레이블 #000000 85%, radius 12px, 문구 "카카오 로그인"). 심볼 path는 리소스 페이지 미리보기 SVG(https://developers.kakao.com/tool/images/resource/preview/login-complete-ko.svg)에서 옮겼다 — 이 미리보기는 심볼 #191919·radius 8이라 본문과 다르며, 색·radius는 본문을 따른다.
+- 출처: Google https://developers.google.com/identity/branding-guidelines (라이트 fill #FFFFFF·stroke #747775·글자 #1F1F1F, 다크 fill #131314·stroke #8E918F·글자 #E3E3E3, Google Sans Medium 14/20, "Continue with Google" 현지화 허용). G 로고는 공식 signin-assets.zip의 SVG를 그대로 옮기고 색만 토큰으로 바꿨다. 글꼴은 Google Sans를 따로 싣지 않고 Pretendard로 쓴다(새 폰트 파일 없음 — 가이드와 다른 점).
+- 출처: Discord https://discord.com/branding (Blurple #5865F2, 로고는 color·black·white만, 변형 금지, 버튼 지침 없음). 공식 Symbol(White) SVG를 옮겼다. 흰 글자 / Blurple 대비 약 4.61:1.
+- 라이트 페이지 배경(`--background` #FFFFFF) 위 카카오 노랑 버튼 경계는 약 1.28:1이다. 버튼은 글자·로고로 식별되므로 경계 대비는 따지지 않는다(1.4.11은 식별에 필요한 시각 정보에 적용). Google 버튼은 가이드의 1px 테두리가 경계를 그린다.
+- `globals.css`의 16진수 검사(1-1·1-2 값 집합)는 이 표도 읽는다. 로고 SVG의 색도 이 토큰만 쓴다(소스 16진수 금지 유지).
 
 ## 2. 타이포그래피
 
