@@ -1013,3 +1013,33 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
     expect(paints.filter((v) => !/^(?:#[0-9a-f]{3,8}|none|currentColor)$/i.test(v))).toEqual([]);
   });
 });
+
+describe("코드 글꼴 font-mono (DESIGN 2절 — 개발 전용 화면에만)", () => {
+  const DEV_ROUTE_DIR = path.resolve(SRC_DIR, "app/(dev)");
+  const FONT_MONO = /(?<![\w-])font-mono(?![\w-])/;
+  const relative = (f: string) => path.relative(ROOT, f).replace(/\\/g, "/");
+  const isDevRoute = (f: string) => path.resolve(f).startsWith(DEV_ROUTE_DIR + path.sep);
+
+  it("검사기가 font-mono 클래스를 잡고 비슷한 이름은 통과시킨다", () => {
+    expect(FONT_MONO.test('className="font-mono text-caption"')).toBe(true);
+    expect(FONT_MONO.test("cn(CAPTION, 'font-mono')")).toBe(true);
+    expect(FONT_MONO.test("md:font-mono")).toBe(true);
+    expect(FONT_MONO.test("--font-mono-x")).toBe(false);
+    expect(FONT_MONO.test("font-monospace")).toBe(false);
+  });
+
+  it("개발 전용 화면(src/app/(dev))에는 실제로 쓰인다(검사가 빈 대상에 대해 통과하지 않음)", () => {
+    const devHits = listSourceFiles(SRC_DIR)
+      .filter(isDevRoute)
+      .filter((f) => FONT_MONO.test(readFileSync(f, "utf8")));
+    expect(devHits.length).toBeGreaterThan(0);
+  });
+
+  it("src/app/(dev) 밖(테스트 파일 제외)에는 font-mono가 0건이다", () => {
+    const violations = listSourceFiles(SRC_DIR)
+      .filter((f) => !isDevRoute(f))
+      .filter((f) => FONT_MONO.test(readFileSync(f, "utf8")))
+      .map(relative);
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+});

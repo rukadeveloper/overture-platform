@@ -1,9 +1,19 @@
 import type { z } from "zod";
 import { env } from "@/lib/env";
 
-/** 기본 URL(끝 슬래시 제거됨) + path. 슬래시가 겹치지 않는다. */
+/**
+ * 기본 URL(끝 슬래시 제거됨) + path. 슬래시가 겹치지 않는다.
+ * 운영 빌드에서 기본 URL을 설정하지 않았으면(env가 null) FetcherUsageError를 던진다 —
+ * localhost로 조용히 요청하지 않고, 설정 누락이라 재시도하지 않는다(query-client.ts shouldRetry).
+ */
 export function buildApiUrl(path: `/${string}`): string {
-  return `${env.NEXT_PUBLIC_API_BASE_URL}/${path.replace(/^\/+/, "")}`;
+  const base = env.NEXT_PUBLIC_API_BASE_URL;
+  if (base === null) {
+    throw new FetcherUsageError(
+      "API 기본 URL(NEXT_PUBLIC_API_BASE_URL)이 설정되지 않았습니다",
+    );
+  }
+  return `${base}/${path.replace(/^\/+/, "")}`;
 }
 
 /** HTTP 응답이 ok가 아닐 때 던진다. */
@@ -36,7 +46,8 @@ export class ApiSchemaError extends Error {
 }
 
 /**
- * fetcher를 잘못 호출했을 때 요청을 보내기 전에 던진다(예: GET에 json 본문).
+ * fetcher를 잘못 호출했거나 설정이 빠져 요청을 보낼 수 없을 때 요청 전에 던진다
+ * (예: GET에 json 본문, 운영 빌드의 API 기본 URL 누락).
  * 네트워크 오류(TypeError)와 구분되어야 React Query가 재시도하지 않는다(query-client.ts shouldRetry).
  */
 export class FetcherUsageError extends Error {
@@ -98,7 +109,8 @@ function schemaMismatch(
 /**
  * 공용 fetcher. 컴포넌트에서 직접 부르지 않고 features/<domain>/hooks 를 거친다.
  * - 네트워크 오류(TypeError)와 abort(AbortError)는 감싸지 않고 그대로 던진다.
- * - 인증 헤더는 P2에서 추가한다.
+ * - 세션은 백엔드가 설정한 HttpOnly 쿠키다. 인증 헤더·토큰을 붙이지 않고 기본 `credentials: "include"`로
+ *   쿠키를 함께 보낸다(API가 다른 origin). 호출자가 credentials를 주면("omit"·"same-origin") 그 값을 쓴다.
  */
 export async function fetcher<S extends z.ZodType>(
   path: `/${string}`,
@@ -133,7 +145,12 @@ export async function fetcher<S extends z.ZodType>(
   await prepareMocking();
 
   // rest에 signal이 그대로 들어 있다(React Query 취소용).
-  const res = await fetch(url, { ...rest, headers: requestHeaders, body });
+  const res = await fetch(url, {
+    ...rest,
+    credentials: rest.credentials ?? "include",
+    headers: requestHeaders,
+    body,
+  });
 
   // 본문은 한 번만 읽을 수 있으므로 text로 읽은 뒤 JSON 파싱을 시도한다.
   const text = await res.text();
