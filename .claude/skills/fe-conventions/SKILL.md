@@ -45,11 +45,14 @@ description: 오버추어 프런트엔드(Next.js App Router + TypeScript + TanS
 - 클래스 병합은 `@/lib/utils`의 `cn`만 쓴다(P1 기능 1부터 DESIGN 토큰이 등록된다). Tailwind 기본 팔레트 클래스(`bg-zinc-900`, `text-white` 등)를 쓰지 않는다(P1 기능 1부터 테스트가 막는다).
 - 개발 전용 화면은 `src/app/(dev)/dev/` 아래에 두고(URL `/dev/*`), 페이지 첫 줄에서 `assertDevOnly()`를 호출한다.
 - 화면을 만들거나 바꾸면 `npm run snapshot`으로 스냅샷을 갱신한다(UI.md 1절, P1 기능 4부터).
+- 폼은 `<form noValidate onSubmit>` + mutation 훅으로 만든다. `<form>`의 `action={함수}`(그리고 `formAction`)와 Server Action은 쓰지 않는다(MSW를 거치지 않고, 스냅샷 생성이 실패한다). EmptyState 등 kit의 `action` prop(ReactNode 슬롯)은 이 규칙과 무관하다 — 소스 검사도 `<form`·`formAction` 범위로 한정한다. 제출 중 버튼은 kit Button `loading`.
 
 ## 7. 서비스 고유 규칙 (PRD-A에서 온 제약)
 
 - **반납자 비노출:** 반납·잠수 관련 데이터는 주최자 화면에 개인 식별 정보를 표시하지 않는다(FR-21, FR-33).
-- **미성년 보호:** 미성년 플래그가 있는 사용자의 연락처·외부 링크는 렌더링 단계에서 숨긴다(FR-30).
+- **미성년 보호:** 미성년 플래그가 있는 사용자의 연락처·외부 링크는 렌더링 단계에서 숨긴다(FR-30). 판단은 `@/lib/minor-protection`의 함수만 거치고, 대상 사용자 응답 스키마에 `protection`을 포함한다.
+- **개인정보 최소 수집:** 실명·전화번호·주소 입력란과 그런 스키마 필드를 만들지 않는다(FR-4). P2 기능 2부터 auth 스키마 키 검사 테스트가, 로그인·온보딩 화면 기능부터 화면 입력란 검사가 막는다.
+- **연령 판정은 서버:** FE 앱 코드는 출생연도로 나이를 계산하지 않는다. 응답의 `protection.isMinor`만 쓴다(ARCHITECTURE 「P2 결정 기록」). 예외: 목 핸들러 `src/mocks/auth/*`는 서버 대역이라 판정 함수를 둔다(백엔드에 넘길 규칙의 기준 구현).
 - **블랙리스트 금지:** 참가자 평점, 잠수 이력 공유 UI를 만들지 않는다.
 - **AI 기본 금지:** 규칙 카드의 AI 사용 정책 기본값은 "금지".
 

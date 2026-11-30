@@ -34,7 +34,7 @@
 
 ```
 src/
-├─ app/                      라우트 (그룹: (public), (app), (admin))
+├─ app/                      라우트 (그룹: (public), (auth), (app), (admin))
 │  └─ (dev)/dev/             개발 전용 화면(`/dev/kit`, `/dev/shell/*`). production에서는 404.
 │                            괄호 그룹은 URL에 안 들어가므로 안쪽 `dev/` 세그먼트가 필요하다(없으면 `/kit`이 되어 P12 `/kit/[token]`과 충돌)
 ├─ features/
@@ -109,6 +109,40 @@ scripts/                     ← 저장소 루트
 - 소셜 로그인 4종 버튼 UI와 콜백 라우트(인증 연동은 백엔드 계약 후, 그 전엔 MSW), 닉네임 온보딩, 생년 입력 기반 만 14세 미만 차단 화면.
 - **완료 조건:** 실명·전화번호 입력 필드가 없음, 미성년 계정의 연락처 노출 차단 플래그를 상태로 보유.
 
+#### P2 결정 기록 (2026-12-01 사용자 결정)
+
+**인증 경계 — MSW 가정 계약(결정 1).** 백엔드 계약 전이므로 FE는 가정 계약(REST JSON, 오류 본문 `{ code, message? }`)으로 진행하고, 계약이 확정되면 교체 지점(`src/features/auth/api/auth-api.ts`의 경로·쿼리 이름, `src/features/auth/schemas/auth.ts`의 필드·오류 코드, `src/features/auth/lib/callback-query.ts`, `src/mocks/auth/*`)만 고친다.
+
+| 항목 | 정한 것 | 근거 |
+|------|---------|------|
+| OAuth·세션 | 백엔드가 제공자 인가·코드 교환을 맡고 HttpOnly 세션 쿠키를 설정한다. FE는 토큰을 메모리·storage 어디에도 두지 않는다 | 쿠키는 서버 응답(`Set-Cookie`)만 설정 가능 — `01-app/03-api-reference/04-functions/cookies.md` 82·84줄 |
+| 요청 | `fetcher` 기본 `credentials: "include"`. 백엔드는 특정 origin + credentials CORS 허용, 쿠키 `HttpOnly; Secure; SameSite=Lax`, FE·API는 같은 사이트(registrable domain) 아래 배포 | API가 다른 origin(`NEXT_PUBLIC_API_BASE_URL`), 다른 사이트면 서드파티 쿠키 제한 |
+| 세션 상태 위치 | TanStack Query 캐시 하나(`SessionResponse \| null`, 비로그인 401은 오류가 아니라 `null`). Zustand 사용 없음 — 온보딩 단계도 세션 응답에서 파생 | fe-conventions 2·4절 |
+| 가드 | `(app)` 레이아웃 본문 자리만 감싸는 클라이언트 `AuthGate`. 헤더·주 메뉴는 정적 셸로 남는다. 실제 데이터 보호는 API의 401/403 | 서버는 세션을 모른다(MSW는 브라우저 전용, 쿠키는 API 도메인). UI 가드는 요소를 숨길 뿐 데이터를 보호하지 않는다 — `01-app/02-guides/authentication-with-cache-components.md` 156·313줄 |
+| `cookies()`·Proxy | 어디서도 읽지 않고 Proxy를 만들지 않는다 | 제약 2. 계약 후 FE 도메인 세션 힌트 쿠키가 생기면 재검토 |
+| 서버 prefetch | 하지 않는다. API 호출은 클라이언트 훅만 | P0 결정 기본값 유지, 세션은 사용자별이라 정적 셸에 못 넣음 |
+| 콜백 라우트 | 정적 `/auth/callback`에 쿼리(`status`·`reason`)로 받는다. 동적 세그먼트를 만들지 않는다. 쿼리를 읽는 `useSearchParams` 컴포넌트는 반드시 Suspense 안에 둔다(dev에서는 없어도 동작해 보이지만 production 빌드가 실패) | cacheComponents에서 `dynamicParams` 불가(`01-app/03-api-reference/03-file-conventions/02-route-segment-config/dynamicParams.md` 22줄), 제약 7 회피, `01-app/03-api-reference/04-functions/use-search-params.md` 182~183줄 |
+| 돌아갈 경로 | sessionStorage `overture-auth-next`, 같은 출처 상대 경로만 허용(`safeNextPath`). 백엔드는 `return_to` 허용 목록 검사(오픈 리다이렉트 방지) | 로그인 페이지가 렌더 중 쿼리를 읽지 않아 정적으로 남음 |
+| 폼 | `<form noValidate onSubmit>` + mutation 훅. `action={함수}`·Server Action 미사용 | Server Action은 MSW를 거치지 않고, 함수 action은 스냅샷 생성 실패(PR #11 리뷰 권고 9) |
+
+**연령 판정 — 출생연도만, 경계 해는 보수적(결정 2, 법률 검토 필요 항목).** 가입 제한은 만 14세 미만(FR-30), 미성년 기준은 만 19세 미만(민법 기준 가정 — 법률 검토 결과에 따라 아래 표의 diff 19 행이 바뀔 수 있다). 판정은 서버(지금은 MSW 핸들러)가 요청 처리 시점의 서울 날짜로 한다. FE는 출생연도로 나이를 계산하지 않고 응답의 `protection.isMinor`만 쓴다(렌더 중 현재 시각 읽기 없음 — 제약 4). `diff = 기준 연도 − 출생연도`:
+
+| diff | 판정 |
+|------|------|
+| 출생연도 < 1900 또는 > 기준 연도 | `INVALID_BIRTH_YEAR`(422) |
+| ≤ 14 | 가입 불가(403 `UNDER_MIN_AGE`) — diff 14는 생일 전이면 만 13세라 보수적으로 차단 |
+| 15 ~ 19 | 가입, `isMinor: true` — diff 19는 생일 전이면 만 18세라 보수적으로 미성년 |
+| ≥ 20 | 가입, `isMinor: false` |
+
+- 출생연도 입력 전 계정은 `isMinor: true`(모르면 보호). 플래그는 서버가 요청마다 계산한다(나이는 시간이 지나면 바뀐다).
+- 이후 단계(P4 신청·신청자 목록, P9 크레딧, P12 키트, P13 프로필, 1:1 메시지)는 대상 사용자 응답 스키마에 `protection`을 포함하고 `@/lib/minor-protection`의 함수로 연락처·외부 링크를 거른다.
+
+**만 14세 미만 계정 — 저장 없이 종료(결정 3).** 차단 화면을 보여 주고 세션만 끝낸다. 아동의 소셜 식별자 등 아무 기록도 남기지 않는다(재시도는 막지 않는다). **백엔드 요구:** OAuth 성공 시점(`needs_birth_year`)에 이미 계정과 소셜 식별자가 생기므로, `UNDER_MIN_AGE`로 판정하는 순간 그 계정·식별자·세션을 폐기해야 한다(FE 문서만의 약속이 되지 않도록 계약에 포함). MSW 목 저장소도 같은 동작을 흉내 낸다.
+
+**소셜 로그인 버튼 — 제공자 브랜드 가이드(결정 4).** 각 제공자의 공식 버튼 가이드를 따르고, 그 색은 DESIGN.md에 브랜드 색 예외 절로 기록한다(앱 심사 반려 방지).
+
+**P2에 넣지 않는 것(결정 5·6).** 약관·개인정보처리방침 동의 단계(오픈 베타 전 변경 요청으로 추가), 알림용 이메일 수집(P6 전에 결정).
+
 ### P3 합작 개설·규칙 카드 (FR-1, FR-2, FR-6)
 - 개설 위저드(곡·공개일·대상·규격·장르/CP/지뢰 태그), 규칙 카드 필수 입력(AI 정책 기본값 "금지"), 비공개 합작 토글.
 - **완료 조건:** 위저드 단계 상태는 Zustand, 제출 payload는 zod로 검증, 규칙 카드 미완성 시 개설 불가.
@@ -161,10 +195,13 @@ scripts/                     ← 저장소 루트
 | 날짜 | 단계 | 요청 내용 | 결정 |
 |------|------|-----------|------|
 | 2026-11-30 | 전체 (착수 전) | PRD-A v2.0 확정: N1~N5 추가. P4·P6 범위 확장, P11~P13 신설, 요금제 P11 → P14 | 반영 완료 |
+| 2026-12-01 | P2 → 오픈 베타 전 | 약관·개인정보처리방침 동의 단계 추가(P2 범위 밖) | 보류 — 오픈 베타 전 단계 지정 |
+| 2026-12-01 | P2 → P6 전 | 알림용 이메일 수집 여부 | 보류 — P6 전 결정 |
 
 ## 4. 결정 대기 항목
 
-- [ ] 백엔드 저장소·API 계약 형식(REST/OpenAPI 여부) — P2 이전
+- [ ] 백엔드 저장소·API 계약 형식(REST/OpenAPI 여부) — P2는 FE 가정 계약(MSW)으로 진행(2026-12-01 사용자 결정). 확정 시 「P2 결정 기록」의 교체 지점만 수정
+- [ ] 연령 판정 규칙(출생연도만·경계 해 차단)과 미성년 기준 나이(현재 만 19세 미만 가정) 법률 검토 — 오픈 베타 전
 - [ ] OG 이미지 생성 위치(Next OG 라우트 vs 서버) — P4 이전
 - [ ] 파형 라이브러리 확정 — P5 이전
 - [ ] YouTube API 정책 검토 결과(프리미어 키트 플레이어 임베드 형태) — P12 이전
