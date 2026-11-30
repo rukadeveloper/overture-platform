@@ -1,4 +1,7 @@
 // @vitest-environment node
+/// <reference types="vite/client" />
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import * as schemas from "@/features/auth/schemas/auth";
@@ -6,8 +9,10 @@ import { isPiiKey } from "@/features/auth/testing/assert-no-pii-inputs";
 
 /*
  * P2 완료 조건 ① "실명·전화번호 입력 필드가 없음"(FR-4)을 계약 단계에서 고정한다.
- * auth.ts가 export하는 모든 zod 스키마를 재귀로 돌며 객체 키를 모으고, 금지 키가 0개인지 본다.
- * 새 스키마를 export하면 자동으로 검사 대상이 된다.
+ * auth 도메인(src/features/auth 아래 전부, src/mocks/auth)의 모든 .ts 모듈이 export하는 zod 스키마를 재귀로 돌며
+ * 객체 키를 모으고, 금지 키가 0개인지 본다. 새 파일·새 스키마를 만들면 자동으로 검사 대상이 된다(PR #22 권고 5).
+ * 정의 밖 키를 받아들이는 스키마(catchall이 never가 아닌 객체, 문자열 키 record)는 키를 다 알 수 없으므로
+ * 실패한다(권고 4).
  */
 
 /** 안쪽 스키마가 하나인 래퍼(innerType) */
@@ -54,6 +59,8 @@ type Def = {
   valueType?: z.ZodType;
   items?: readonly z.ZodType[];
   rest?: z.ZodType | null;
+  entries?: Record<string, string | number>;
+  values?: readonly unknown[];
 };
 
 const defOf = (schema: z.ZodType) => schema._zod.def as unknown as Def;
@@ -64,13 +71,20 @@ function collectKeys(schema: z.ZodType, path: string, out: Map<string, string[]>
   const visit = (child: z.ZodType | null | undefined, step: string) => {
     if (child) collectKeys(child, `${path}${step}`, out);
   };
+  const addKey = (key: string, at: string) => out.set(key, [...(out.get(key) ?? []), at]);
   switch (def.type) {
     case "object":
       for (const [key, child] of Object.entries(def.shape ?? {})) {
-        out.set(key, [...(out.get(key) ?? []), `${path}.${key}`]);
+        addKey(key, `${path}.${key}`);
         visit(child, `.${key}`);
       }
-      visit(def.catchall, ".<catchall>");
+      // catchall 없음(strip: 모르는 키를 버림) 또는 never(strict: 거부)만 허용한다. looseObject(unknown)·
+      // .catchall(z.string()) 등은 정의 밖 키(phone 등)를 결과에 남기므로 실패한다.
+      if (def.catchall && defOf(def.catchall).type !== "never") {
+        throw new Error(
+          `no-pii 검사기: ${path}의 catchall이 never가 아닙니다("${defOf(def.catchall).type}") — 정의 밖 키를 받아들이는 객체는 쓸 수 없습니다`,
+        );
+      }
       return;
     case "pipe":
       visit(def.in, "<in>");
@@ -86,10 +100,24 @@ function collectKeys(schema: z.ZodType, path: string, out: Map<string, string[]>
       visit(def.left, "<&L>");
       visit(def.right, "<&R>");
       return;
-    case "record":
-      visit(def.keyType, "<key>");
+    case "record": {
+      // 키가 enum·literal로 정해진 record만 허용하고, 그 키 값들도 금지 키 검사에 넣는다.
+      const keyDef = def.keyType ? defOf(def.keyType) : null;
+      const finiteKeys =
+        keyDef?.type === "enum"
+          ? Object.values(keyDef.entries ?? {})
+          : keyDef?.type === "literal"
+            ? (keyDef.values ?? [])
+            : null;
+      if (finiteKeys === null) {
+        throw new Error(
+          `no-pii 검사기: ${path}의 record 키가 "${keyDef?.type}"입니다 — 임의 문자열 키는 금지 키를 막을 수 없어 쓸 수 없습니다(enum·literal 키만)`,
+        );
+      }
+      for (const key of finiteKeys) addKey(String(key), `${path}<key:${String(key)}>`);
       visit(def.valueType, "<value>");
       return;
+    }
     case "tuple":
       def.items?.forEach((o, i) => visit(o, `[${i}]`));
       visit(def.rest, "[...]");
@@ -104,9 +132,25 @@ function collectKeys(schema: z.ZodType, path: string, out: Map<string, string[]>
   }
 }
 
-const exportedSchemas: Array<[string, z.ZodType]> = Object.entries(schemas).flatMap(
-  ([name, value]): Array<[string, z.ZodType]> =>
-    value instanceof z.ZodType ? [[name, value]] : [],
+/**
+ * auth 도메인 모듈 자동 수집(테스트 파일 제외). 경로 키는 "/src/..." 형식.
+ * import.meta.glob은 Vite(Vitest)가 변환 때 펼친다 — 인자는 리터럴이어야 한다.
+ */
+const authModules = import.meta.glob<Record<string, unknown>>(
+  ["/src/features/auth/**/*.ts", "/src/mocks/auth/*.ts", "!**/*.test.ts"],
+  { eager: true },
+);
+
+type CollectedSchema = { file: string; name: string; schema: z.ZodType };
+
+const collectedSchemas: CollectedSchema[] = Object.entries(authModules).flatMap(([file, mod]) =>
+  Object.entries(mod).flatMap(([name, value]): CollectedSchema[] =>
+    value instanceof z.ZodType ? [{ file, name, schema: value }] : [],
+  ),
+);
+
+const exportedSchemas: Array<[string, z.ZodType]> = collectedSchemas.map(
+  ({ file, name, schema }) => [`${file}#${name}`, schema],
 );
 
 function allKeys(): Map<string, string[]> {
@@ -175,7 +219,7 @@ describe("금지 키 검사기(isPiiKey)", () => {
 
 describe("auth 스키마 — 실명·전화번호·주소 키 없음(FR-4, 완료 조건 ①)", () => {
   it("export된 zod 스키마를 실제로 순회한다(빈 검사 통과 방지)", () => {
-    const names = exportedSchemas.map(([name]) => name);
+    const names = collectedSchemas.map(({ name }) => name);
     expect(names).toEqual(
       expect.arrayContaining([
         "sessionResponseSchema",
@@ -183,8 +227,22 @@ describe("auth 스키마 — 실명·전화번호·주소 키 없음(FR-4, 완�
         "birthYearRequestSchema",
         "nicknameRequestSchema",
         "authErrorBodySchema",
+        // src/mocks/auth
+        "mockAccountSchema",
+        "mockAuthStateSchema",
+        "mockScenarioRequestSchema",
       ]),
     );
+    // auth.ts의 zod export는 빠짐없이 들어 있다.
+    const fromAuth = collectedSchemas
+      .filter(({ file }) => file === "/src/features/auth/schemas/auth.ts")
+      .map(({ name }) => name)
+      .sort();
+    const expectedFromAuth = Object.entries(schemas)
+      .filter(([, v]) => v instanceof z.ZodType)
+      .map(([n]) => n)
+      .sort();
+    expect(fromAuth).toEqual(expectedFromAuth);
     const keys = allKeys();
     expect(keys.size).toBeGreaterThan(0);
     // 대표 키를 실제로 모았는지(래퍼·superRefine 안쪽까지 들어갔는지)
@@ -210,8 +268,31 @@ describe("auth 스키마 — 실명·전화번호·주소 키 없음(FR-4, 완�
     expect(() => collectKeys(z.lazy(() => z.string()), "lazy", new Map())).toThrow(/모르는 zod type "lazy"/);
     // looseObject는 정의 밖 키를 통과시키므로(catchall unknown) 검사기가 받아들이지 않는다.
     expect(() => collectKeys(z.looseObject({ id: z.string() }), "loose", new Map())).toThrow(
-      /모르는 zod type "unknown"/,
+      /catchall이 never가 아닙니다\("unknown"\)/,
     );
+  });
+
+  it("검사기는 정의 밖 키를 받아들이는 객체·record를 실패시킨다(PR #22 권고 4)", () => {
+    expect(() =>
+      collectKeys(z.object({ id: z.string() }).catchall(z.string()), "catchall", new Map()),
+    ).toThrow(/catchall이 never가 아닙니다\("string"\)/);
+    expect(() =>
+      collectKeys(z.object({ a: z.object({}).passthrough() }), "passthrough", new Map()),
+    ).toThrow(/catchall이 never가 아닙니다/);
+    expect(() => collectKeys(z.record(z.string(), z.number()), "record", new Map())).toThrow(
+      /record 키가 "string"/,
+    );
+    // strip(기본)·strict(never)는 통과
+    expect(() => collectKeys(z.object({ id: z.string() }), "strip", new Map())).not.toThrow();
+    expect(() => collectKeys(z.strictObject({ id: z.string() }), "strict", new Map())).not.toThrow();
+  });
+
+  it("enum·literal 키 record는 허용하고, 그 키 값도 금지 키 검사에 넣는다", () => {
+    const keys = new Map<string, string[]>();
+    collectKeys(z.record(z.enum(["nickname", "phone"]), z.boolean()), "r", keys);
+    collectKeys(z.record(z.literal("address"), z.boolean()), "l", keys);
+    expect([...keys.keys()].sort()).toEqual(["address", "nickname", "phone"]);
+    expect([...keys.keys()].filter(isPiiKey).sort()).toEqual(["address", "phone"]);
   });
 
   it("검사기는 래퍼 안쪽의 금지 키를 찾는다(자체 검사)", () => {
@@ -258,5 +339,35 @@ describe("응답은 모르는 키를 버리고, 요청은 거부한다", () => {
     expect(schema.safeParse(valid).success).toBe(true);
     expect(schema.safeParse({ ...valid, phone: "x" }).success).toBe(false);
     expect(schema.safeParse({ ...valid, realName: "x" }).success).toBe(false);
+  });
+});
+
+describe("검사 대상 자동 수집(PR #22 권고 5)", () => {
+  /** 디스크의 auth 도메인 .ts(테스트 제외). glob과 같은 범위: features/auth는 하위 전부, mocks/auth는 한 단계 */
+  function diskFiles(dir: string, recursive: boolean): string[] {
+    return readdirSync(path.resolve(process.cwd(), dir), { withFileTypes: true }).flatMap((entry) => {
+      const rel = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) return recursive ? diskFiles(rel, true) : [];
+      return entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts") ? [`/${rel}`] : [];
+    });
+  }
+
+  it("glob이 디스크의 auth 도메인 .ts 파일을 모두 불러온다(새 파일이 생기면 자동 포함)", () => {
+    const onDisk = [
+      ...diskFiles("src/features/auth", true),
+      ...diskFiles("src/mocks/auth", false),
+    ].sort();
+    expect(Object.keys(authModules).sort()).toEqual(onDisk);
+    expect(onDisk).toEqual(
+      expect.arrayContaining([
+        "/src/features/auth/schemas/auth.ts",
+        "/src/mocks/auth/db.ts",
+        "/src/mocks/auth/handlers.ts",
+      ]),
+    );
+  });
+
+  it("테스트 파일은 수집하지 않는다", () => {
+    expect(Object.keys(authModules).some((f) => f.endsWith(".test.ts"))).toBe(false);
   });
 });

@@ -33,18 +33,27 @@ export type MinorProtection = z.infer<typeof minorProtectionSchema>;
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 20;
 /**
- * 제어 문자(Cc), 양방향 제어 문자(Bidi_Control: U+061C, U+200E·U+200F, U+202A~U+202E, U+2066~U+2069),
- * 줄·문단 구분자(U+2028·U+2029). 닉네임 표시 위조·줄바꿈 방지. 이모지 결합용 ZWJ(U+200D)는 허용한다.
+ * 닉네임에 쓸 수 없는 문자(표시 위조·빈칸처럼 보이는 닉네임·줄바꿈 방지):
+ * - Cc 제어 문자, Cs 짝 없는 서로게이트(u 플래그 정규식은 짝이 맞는 서로게이트를 한 코드 포인트로 본다)
+ * - Cf 서식 문자 전체(양방향 제어 U+061C·U+200E/F·U+202A~E·U+2066~9, 폭 없는 공백 U+200B, U+FEFF,
+ *   소프트 하이픈 U+00AD, 태그 문자 등). 단 이모지 결합용 ZWJ(U+200D)는 허용한다
+ * - 줄·문단 구분자 U+2028·U+2029
+ * - 한글·반각 채움 문자 U+115F·U+1160·U+3164·U+FFA0(보이지 않는 글자)
+ * - 태그 문자 블록 U+E0000~U+E007F 전체(미할당 코드 포인트 포함)
+ * 소스에 원문 문자를 두지 않도록 모두 이스케이프로 적는다.
  */
-// \p{Bidi_Control}은 번들러 파서(oxc)가 읽지 못해 범위를 직접 적는다.
 const FORBIDDEN_NICKNAME_CHARS =
-  /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069\u2028\u2029]/u;
+  /[\p{Cc}\p{Cs}\u2028\u2029\u115F\u1160\u3164\uFFA0\u{E0000}-\u{E007F}]|(?!\u200D)\p{Cf}/u;
 const codePoints = (s: string) => [...s].length;
 
-/** 닉네임 입력·요청 공용. 앞뒤 공백을 지운 뒤 2~20자(코드 포인트) */
+/**
+ * 닉네임 입력·요청 공용. 앞뒤 공백을 지우고 NFC로 정규화한 뒤 2~20자(코드 포인트)를 잰다.
+ * NFC: 조합형 한글(초성+중성 자모)과 완성형이 같은 닉네임으로 저장·비교되게 한다(백엔드도 같은 기준).
+ */
 export const nicknameSchema = z
   .string()
   .trim()
+  .normalize("NFC")
   .refine((s) => codePoints(s) >= NICKNAME_MIN, {
     message: "닉네임은 2자 이상이에요",
   })

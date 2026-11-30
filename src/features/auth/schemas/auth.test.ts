@@ -101,6 +101,72 @@ describe("nicknameSchema", () => {
     },
   );
 
+  // PR #22 리뷰 권고 6: 보이지 않는 문자 전반. 숫자 코드 포인트로만 적는다.
+  const INVISIBLE = [
+    [0x00ad, "소프트 하이픈(Cf)"],
+    [0x200b, "폭 없는 공백(Cf)"],
+    [0x2060, "단어 결합자(Cf)"],
+    [0xfeff, "BOM·폭 없는 줄바꿈 금지 공백(Cf)"],
+    [0x180e, "몽골어 모음 구분자(Cf)"],
+    [0x115f, "한글 초성 채움"],
+    [0x1160, "한글 중성 채움"],
+    [0x3164, "한글 채움"],
+    [0xffa0, "반각 한글 채움"],
+    [0xe0000, "태그 블록 시작(미할당)"],
+    [0xe0001, "언어 태그"],
+    [0xe0020, "태그 공백"],
+    [0xe0041, "태그 A"],
+    [0xe007f, "태그 취소"],
+  ] as const;
+
+  it.each(INVISIBLE.map(([cp, label]) => [hex(cp), label, cp] as const))(
+    "%s(%s)가 들어 있으면 실패한다",
+    (_hex, _label, cp) => {
+      expect(firstMessage(nicknameSchema.safeParse(`가${String.fromCodePoint(cp)}나`))).toBe(
+        "닉네임에 쓸 수 없는 문자가 있어요",
+      );
+    },
+  );
+
+  it("채움 문자만으로 된 닉네임(빈칸처럼 보임)은 실패한다", () => {
+    const fillers = String.fromCodePoint(0x3164, 0x3164, 0x3164);
+    expect(firstMessage(nicknameSchema.safeParse(fillers))).toBe("닉네임에 쓸 수 없는 문자가 있어요");
+  });
+
+  it.each([
+    ["짝 없는 앞 서로게이트", 0xd800],
+    ["짝 없는 뒤 서로게이트", 0xdc00],
+    ["짝 없는 앞 서로게이트(끝)", 0xdbff],
+  ])("%s가 있으면 실패한다", (_label, unit) => {
+    expect(firstMessage(nicknameSchema.safeParse(`가${String.fromCharCode(unit)}나`))).toBe(
+      "닉네임에 쓸 수 없는 문자가 있어요",
+    );
+  });
+
+  it("짝이 맞는 서로게이트(아스트랄 문자)는 통과한다", () => {
+    const astral = String.fromCodePoint(0x1f3a8, 0x20000); // 🎨, CJK 확장 B
+    expect(nicknameSchema.safeParse(`가${astral}`).success).toBe(true);
+  });
+
+  it("NFC로 정규화한다(조합형 한글 → 완성형)", () => {
+    // ᄀ(U+1100) + ᅡ(U+1161) → 가(U+AC00)
+    const decomposed = String.fromCodePoint(0x1100, 0x1161, 0x1102, 0x1161);
+    expect(nicknameSchema.parse(` ${decomposed} `)).toBe(String.fromCodePoint(0xac00, 0xb098));
+  });
+
+  it("길이는 NFC 뒤에 잰다(조합형 40 코드 포인트 = 완성형 20자 → 통과)", () => {
+    const decomposed20 = String.fromCodePoint(0x1100, 0x1161).repeat(20);
+    expect([...decomposed20].length).toBe(40);
+    expect(nicknameSchema.parse(decomposed20)).toBe(String.fromCodePoint(0xac00).repeat(20));
+    const decomposed21 = String.fromCodePoint(0x1100, 0x1161).repeat(21);
+    expect(firstMessage(nicknameSchema.safeParse(decomposed21))).toBe("닉네임은 20자까지 쓸 수 있어요");
+  });
+
+  it("결합 문자(é = e + U+0301)도 NFC로 합쳐 길이를 잰다", () => {
+    const value = `e${String.fromCodePoint(0x0301)}a`;
+    expect(nicknameSchema.parse(value)).toBe(`${String.fromCodePoint(0xe9)}a`);
+  });
+
   it("ZWJ로 이은 이모지(👩\u200D🎨)는 통과한다", () => {
     expect(nicknameSchema.parse("👩\u200D🎨그림")).toBe("👩\u200D🎨그림");
   });
