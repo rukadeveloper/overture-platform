@@ -1,0 +1,39 @@
+# PR #1 — chore(하네스 정비) : 정비 브랜치 규칙, CI 검증, PR 템플릿 추가
+
+- 브랜치: chore/harness-ci-maintenance → develop
+- Phase: 해당 없음 (하네스 정비 PR, 현재 단계 P0 pending)
+
+## 리뷰 1 — 2026-11-30
+
+<!-- REVIEWED_SHA: dce7b8d20e5b1c655e60f63fdcaef80b4ef1f22f -->
+<!-- REVIEW_STATUS: FAIL -->
+
+### 차단 이슈 (FAIL 사유)
+
+| # | 파일:줄 | 분류 | 내용 | 수정 방향 |
+|---|---------|------|------|-----------|
+| 1 | `.claude/hooks/guard-bash.mjs:102-110` | 규칙 우회 | 정비 브랜치의 코드 커밋 차단이 스테이징 영역만 본다. `git commit -m "…" src/app.ts`, `-i`, `--only` 경로 커밋이 통과해 승인 대기 중 코드 커밋이 가능하다 (리뷰어가 임시 저장소에서 재현). 정비 브랜치로 로컬 merge·cherry-pick으로 코드를 들여오는 것도 막히지 않는다 | 커밋 명령의 경로 인자·`-i`·`-o`·`--pathspec-from-file` 차단(모든 브랜치), `gh pr merge`에서 정비 브랜치 PR의 변경 파일이 모두 하네스 경로인지 확인 |
+| 2 | `CLAUDE.md:93` | 정확성 | 변경 이력에 GitHub 브랜치 보호·기본 브랜치 develop 설정이 적혀 있으나 실제로는 미설정 (main·develop 보호 404, default_branch main). 또 `git push origin HEAD:refs/heads/main`, `+main`이 push 정규식에 걸리지 않는다 | GitHub 설정을 실제로 적용하거나 기록을 고친다. push 정규식 보강 |
+| 3 | CI `verify (tsc, test, build)` | CI | 작업 미시작: "The job was not started because your account is locked due to a billing issue." 코드 결함은 아니지만 Vercel 외 체크 실패라 규칙상 차단 | 사용자가 GitHub 결제 문제 해결 후 재실행 (재시도로 해결 불가) |
+
+### 권고 (머지는 막지 않음)
+
+| # | 파일:줄 | 내용 |
+|---|---------|------|
+| 1 | `guard-bash.mjs:86` | `bootstrap = !hasCommits()`는 `git checkout --orphan` 뒤 다시 열린다 → `git rev-list --all` 기준으로 바꾸고 orphan 차단 |
+| 2 | `guard-bash.mjs:57` | `checkout -qb`, `-B`, `git branch <이름>`이 브랜치 생성 검사에 안 걸린다 |
+| 3 | `lib.mjs:55` | `_workspace` 접두어에 `/`가 없어 `_workspaceX/`도 하네스 경로로 처리된다 |
+| 4 | `lib.mjs:54`, `guard-edit.mjs` | `.github/` 편집 예외 — review 스킬에 CI 워크플로 변경 확인 항목 추가 권장 |
+| 5 | `guard-bash.mjs:107-112` | 기능 브랜치에서도 `.claude/`·`.github/`만 바뀐 커밋이 검증 없이 통과 → 기능 브랜치는 `docs/`만 생략 |
+| 6 | `guard-edit.mjs` | 정비 브랜치에서는 단계와 무관하게 코드 편집을 막아 빨리 실패시키기 |
+| 7 | `commit/SKILL.md:13, 20` | 조건 표·절차 1이 정비 브랜치 예외와 어긋남 |
+| 8 | `ci.yml:31-36` | P0 이후 package.json이 사라지면 조용히 통과 → `src/`가 있는데 package.json이 없으면 실패 |
+| 9 | `ci.yml:42, 46` | `npm ci`·캐시는 lockfile 필요 → P0 계획에 lockfile 커밋 명시 |
+| 10 | `ci.yml:41` | Node 버전 하드코딩 → `.nvmrc` + `node-version-file` |
+| 11 | `ci.yml:25, 38` | 액션 SHA 고정, `persist-credentials: false` |
+| 12 | `.gitattributes` | pdf·zip·폰트 등 바이너리 확장자 추가 |
+
+### 제외한 항목
+
+- Vercel 배포 관련 오류: 없음
+- 단계 범위 규칙: 앱 코드가 없는 하네스 정비 PR이라 적용하지 않음
