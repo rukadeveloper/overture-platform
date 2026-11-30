@@ -94,7 +94,8 @@ describe("nicknameSchema", () => {
     );
   });
 
-  it.each([0x200d, 0x20, 0xa0, 0x2010].map((cp) => [hex(cp), cp] as const))(
+  // U+200D(ZWJ)는 기능 4(PR #23 권고)부터 이모지 사이에서만 허용 — 한글 사이 ZWJ는 아래 「보이는 글자 규칙」에서 거부를 단언한다.
+  it.each([0x20, 0xa0, 0x2010].map((cp) => [hex(cp), cp] as const))(
     "금지 집합 바로 옆·허용 문자 %s는 통과한다",
     (_label, cp) => {
       expect(nicknameSchema.safeParse(`가${String.fromCodePoint(cp)}나`).success).toBe(true);
@@ -169,6 +170,116 @@ describe("nicknameSchema", () => {
 
   it("ZWJ로 이은 이모지(👩\u200D🎨)는 통과한다", () => {
     expect(nicknameSchema.parse("👩\u200D🎨그림")).toBe("👩\u200D🎨그림");
+  });
+});
+
+describe("nicknameSchema — 보이는 글자 규칙(PR #23 리뷰 권고 1·2)", () => {
+  /** 코드 포인트 목록 → 문자열(소스에 보이지 않는 문자 원문을 두지 않는다) */
+  const cps = (...points: number[]) => String.fromCodePoint(...points);
+  const FORBIDDEN = "닉네임에 쓸 수 없는 문자가 있어요";
+  const TOO_SHORT = "닉네임은 2자 이상이에요";
+  const msg = (value: string) => firstMessage(nicknameSchema.safeParse(value));
+
+  // 하위 지역 국기 England: 검은 깃발 + 태그 g b e n g + 태그 끝
+  const ENGLAND = cps(0x1f3f4, 0xe0067, 0xe0062, 0xe0065, 0xe006e, 0xe0067, 0xe007f);
+
+  it.each([
+    ["ZWJ 두 개", cps(0x200d, 0x200d), FORBIDDEN],
+    ["점자 빈칸 두 개(U+2800)", cps(0x2800, 0x2800), FORBIDDEN],
+    ["VS16 두 개", cps(0xfe0f, 0xfe0f), FORBIDDEN],
+    ["CGJ 두 개(U+034F)", cps(0x034f, 0x034f), FORBIDDEN],
+    ["이체자 선택자 보충(U+E0100) 두 개", cps(0xe0100, 0xe0100), FORBIDDEN],
+    ["몽골어 이체자 선택자(U+180B·U+180C)", cps(0x180b, 0x180c), FORBIDDEN],
+    ["결합 문자만(U+0300·U+0301)", cps(0x0300, 0x0301), TOO_SHORT],
+    ["한글 사이 ZWJ(새벽 ZWJ 컷)", `새벽${cps(0x200d)}컷`, FORBIDDEN],
+  ])("리뷰어 재현 입력 — %s는 거부", (_label, value, expected) => {
+    expect(msg(value)).toBe(expected);
+  });
+
+  it.each([
+    ["ZWNJ(U+200C) — 한국어 서비스라 허용하지 않음", `가${cps(0x200c)}나`],
+    ["VS15(U+FE0E)", `${cps(0x2764, 0xfe0e)}가`],
+    ["한글 뒤 VS16", `가${cps(0xfe0f)}나`],
+    ["끝에 남은 ZWJ", `가${cps(0x1f600, 0x200d)}`],
+    ["앞이 그림 문자여도 뒤가 한글인 ZWJ", cps(0x1f600, 0x200d, 0xac00)],
+    ["태그 끝이 없는 하위 지역 국기", `팬${cps(0x1f3f4, 0xe0067, 0xe0062)}`],
+    ["검은 깃발 없이 태그 문자", `팬${cps(0xe0067, 0xe0062, 0xe007f)}`],
+    ["키캡 기호 없는 VS16 + U+20E3", `가${cps(0xfe0f, 0x20e3)}`],
+    ["기호 뒤 VS16인데 키캡 아님", `${cps(0x31, 0xfe0f)}가`],
+    ["보이지 않는 수학 연산자(U+2061)", `가${cps(0x2061)}나`],
+    ["아랍 숫자 기호(Cf, U+0600)", `가${cps(0x0600)}나`],
+  ])("%s → 금지 문자", (_label, value) => {
+    expect(msg(value)).toBe(FORBIDDEN);
+  });
+
+  it.each([
+    ["결합 문자 + 한 글자", `가${cps(0x0300)}`],
+    ["공백 사이 한 글자(공백은 보이는 글자가 아님)", `가${cps(0x3000)}${cps(0x3000)}`],
+    ["그림 문자 하나 + VS16(하트)", cps(0x2764, 0xfe0f)],
+    ["키캡 하나(1 + VS16 + U+20E3)", cps(0x31, 0xfe0f, 0x20e3)],
+    ["하위 지역 국기 하나", ENGLAND],
+  ])("보이는 글자가 1자뿐(%s)이면 2자 이상 문구", (_label, value) => {
+    expect(msg(value)).toBe(TOO_SHORT);
+  });
+
+  it.each([
+    ["ZWJ 가족 이모지", cps(0x1f468, 0x200d, 0x1f469, 0x200d, 0x1f467)],
+    ["국기(🇰🇷)", cps(0x1f1f0, 0x1f1f7)],
+    ["피부색 변형(👍🏽) + 글자", `${cps(0x1f44d, 0x1f3fd)}팬`],
+    ["피부색 + ZWJ(여성·중간 피부색·노트북)", cps(0x1f469, 0x1f3fd, 0x200d, 0x1f4bb)],
+    ["하트 + VS16 + 글자", `${cps(0x2764, 0xfe0f)}새벽`],
+    ["키캡 두 개(1·2)", cps(0x31, 0xfe0f, 0x20e3, 0x32, 0xfe0f, 0x20e3)],
+    ["무지개 깃발(흰 깃발 + VS16 + ZWJ + 무지개)", cps(0x1f3f3, 0xfe0f, 0x200d, 0x1f308)],
+    ["커플(VS16 뒤 ZWJ)", cps(0x1f469, 0x200d, 0x2764, 0xfe0f, 0x200d, 0x1f468)],
+    ["잉글랜드 국기 + 글자", `${ENGLAND}팬`],
+    ["NFD 한글(조합형 새벽)", cps(0x1109, 0x1162, 0x1107, 0x1167, 0x11a8)],
+    ["옛한글(ᄒᆞᆫ글)", `${cps(0x1112, 0x119e, 0x11ab)}글`],
+    ["일본어", "あかつき"],
+    ["결합 문자가 붙은 라틴(é + a)", `e${cps(0x0301)}a`],
+  ])("정상 입력 — %s는 통과", (_label, value) => {
+    const result = nicknameSchema.safeParse(value);
+    expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
+  });
+
+  // PR #24 리뷰 권고 3 (a)(b)(d)
+  /** 검은 깃발 + 태그(ASCII 문자열을 태그 문자로) + 태그 끝 */
+  const subdivisionFlag = (tag: string) =>
+    cps(0x1f3f4, ...[...tag].map((c) => 0xe0000 + c.charCodeAt(0)), 0xe007f);
+
+  it.each([
+    ["음표 머리 없음(U+1D159) 두 개", cps(0x1d159, 0x1d159)],
+    ["사용자 정의 영역(U+E000·U+E001)", cps(0xe000, 0xe001)],
+    ["사용자 정의 영역 끝(U+F8FF) + 글자", `${cps(0xf8ff)}가나`],
+    ["보충 사용자 정의 영역(U+F0000) + 글자", `${cps(0xf0000)}가나`],
+    ["미할당(U+0378) 두 개", cps(0x0378, 0x0378)],
+    ["비문자(U+FFFE·U+FFFF)", cps(0xfffe, 0xffff)],
+    ["비문자(U+FDD0) + 글자", `가${cps(0xfdd0)}나`],
+    ["비문자(U+10FFFF) + 글자", `가나${cps(0x10ffff)}`],
+    ["검은 깃발 + 태그 HIDDEN + 태그 끝", `${subdivisionFlag("HIDDEN")}팬`],
+    ["RGI 아닌 하위 지역(uscas)", `${subdivisionFlag("uscas")}팬`],
+    ["대문자 태그(GBENG)", `${subdivisionFlag("GBENG")}팬`],
+    ["태그 공백 섞기(gb eng)", `${subdivisionFlag("gb eng")}팬`],
+    ["RGI 태그 + 긴 꼬리(gbengxyz)", `${subdivisionFlag("gbengxyz")}팬`],
+    ["결합 문자 18개 쌓기", `가${cps(...Array.from({ length: 18 }, () => 0x0301))}나`],
+    ["한 글자 뒤 결합 문자 3개", `x${cps(0x0301, 0x0302, 0x0303)}y`],
+  ])("%s → 금지 문자", (_label, value) => {
+    expect(msg(value)).toBe(FORBIDDEN);
+  });
+
+  it.each([
+    ["스코틀랜드 국기 + 글자", `${subdivisionFlag("gbsct")}팬`],
+    ["웨일스 국기 + 글자", `${subdivisionFlag("gbwls")}팬`],
+    ["검은 깃발 단독 + 글자", `${cps(0x1f3f4)}팬`],
+    ["해적 깃발(검은 깃발 + ZWJ + 해골 + VS16) + 글자", `${cps(0x1f3f4, 0x200d, 0x2620, 0xfe0f)}팬`],
+    ["한 글자 뒤 결합 문자 2개", `x${cps(0x0301, 0x0302)}y`],
+    ["태국어(자음 + 모음 부호 + 성조 부호)", cps(0x0e01, 0x0e34, 0x0e48, 0x0e07)],
+  ])("정상 입력 — %s는 통과", (_label, value) => {
+    const result = nicknameSchema.safeParse(value);
+    expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
+  });
+
+  it("NFD 한글은 NFC 완성형으로 저장된다", () => {
+    expect(nicknameSchema.parse(cps(0x1109, 0x1162, 0x1107, 0x1167, 0x11a8))).toBe("새벽");
   });
 });
 
