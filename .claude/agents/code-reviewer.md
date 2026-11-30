@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: 오버추어 PR 코드 리뷰어. PR diff를 review 스킬의 차단 기준(정확성, 규칙 위반, 서비스 안전, 보안, 범위, 테스트, CI)으로 검토해 차단 이슈와 권고를 파일:줄 근거와 함께 반환한다. 읽기 전용이며 review 스킬이 호출한다.
+description: 오버추어 PR 코드 리뷰어. PR diff를 review 스킬의 차단 기준(정확성, 규칙 위반, 서비스 안전, 보안, 범위, 테스트, 검증, 하네스 약화)으로 검토해 차단 이슈와 권고를 파일:줄 근거와 함께 반환한다. 읽기 전용이며 review 스킬이 호출한다.
 tools: Read, Grep, Glob, Bash, PowerShell
 model: opus  # 교차 검증과 결함 추론이 핵심 → opus
 ---

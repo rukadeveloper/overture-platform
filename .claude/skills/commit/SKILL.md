@@ -50,13 +50,13 @@ Hook(`.claude/hooks/guard-bash.mjs`)이 아래 조건을 강제한다. 우회하
 
 ```bash
 git checkout develop && git pull --ff-only
-git checkout -b chore/harness-{내용}   # 하네스 설정·Hook·스킬·CI
+git checkout -b chore/harness-{내용}   # 하네스 설정·Hook·스킬·저장소 설정
 git checkout -b docs/{내용}            # 기획·참조 문서
 ```
 
 - Hook이 이 브랜치에서 코드 파일 편집·커밋·cherry-pick을 막고, 머지 때 PR 전체 변경 파일이 하네스 경로인지 다시 확인한다. 코드가 섞이면 빼고 기능 브랜치로 옮긴다.
-- 검증(`verify.mjs`) 없이 커밋된다. 대신 PR·`/review`·CI는 기능 브랜치와 똑같이 거친다.
-- 커밋 타입은 `chore`, `docs`, `ci`를 쓴다. 예) `ci(검증 워크플로) : develop PR 검증 추가`
+- 검증(`verify.mjs`) 없이 커밋된다. 대신 PR·`/review`는 기능 브랜치와 똑같이 거친다.
+- 커밋 타입은 `chore`, `docs`를 쓴다. 예) `chore(하네스 정비) : 머지 Hook 보강`
 
 ## 예외
 

@@ -75,7 +75,7 @@ src/
 ### P0 프로젝트 셋업
 - **작업:** `git init -b main` → 빈 초기 커밋 → `develop` 생성 → `feature/p0-setup`. Next.js(App Router, TS) 생성, TailwindCSS, shadcn 초기화, TanStack Query Provider, Zustand, zod, 테스트 러너(Vitest + Testing Library), MSW, package.json 스크립트 `dev`/`build`/`tsc`(`tsc --noEmit`)/`test`.
 - **주의:** 루트 `.gitignore`는 이미 작성되어 있다(.env, 하네스 상태, `_workspace/` 포함). `create-next-app`은 `CLAUDE.md`·`.claude/`가 있는 폴더를 "충돌 파일 있음"으로 거부하므로, 임시 폴더에 생성한 뒤 파일을 옮기거나 수동으로 구성한다. 생성기가 만든 `.gitignore`는 덮어쓰지 말고 기존 파일에 빠진 항목만 병합한다.
-- **완료 조건:** `npm run tsc`, `npm run test`, `npm run build` 통과. 빈 홈 화면 렌더. `package-lock.json`과 `.nvmrc`(Node 24) 커밋 — CI(`.github/workflows/ci.yml`)가 lockfile 없이 실패하고 `.nvmrc`로 Node 버전을 맞춘다. (원격 저장소와 main·develop은 2026-11-30에 생성 완료)
+- **완료 조건:** `npm run tsc`, `npm run test`, `npm run build` 통과. 빈 홈 화면 렌더. `package-lock.json`과 `.nvmrc`(Node 24) 커밋 — `/review`의 로컬 검증이 `npm ci`로 lockfile 기준 의존성을 맞추고, `.nvmrc`로 Node 버전을 통일한다(GitHub Actions 미사용). (원격 저장소와 main·develop은 2026-11-30에 생성 완료)
 
 ### P1 디자인 시스템 & 앱 셸
 - **작업:** `docs/design/DESIGN.md` 토큰을 `globals.css` CSS 변수와 Tailwind 설정에 반영, 폰트(Pretendard), 공통 레이아웃(헤더·하단 탭·사이드), kit 기본 컴포넌트(버튼, 칩, 상태 배지, 카드, 빈 상태, D-day 배지).
