@@ -44,3 +44,36 @@
 ### 제외한 항목
 
 - Vercel·외부 체크: 없음
+
+## 리뷰 2 — 2026-11-30
+
+<!-- REVIEWED_SHA: 760c2c58b15d3d598868a4445e4d66b1c2a5b5f0 -->
+<!-- LOCAL_VERIFY: PASS -->
+<!-- REVIEW_STATUS: PASS -->
+
+### 로컬 검증
+
+- 문서만 변경, 코드는 develop과 동일 → 1차 PASS 유지
+
+### 이전 지적 해결 여부
+
+| 항목 | 상태 | 근거 |
+|------|------|------|
+| 차단 1 (제약 2항) | 해결 | `use-cache.md` 241·271·706줄, `use-cache-private.md` 14·162~171줄과 대조 — 캐시 범위 안 요청 API 금지, `next-request-in-use-cache`, build 통과 후 실행 실패 가능, private에서 cookies·headers·searchParams 허용 모두 일치 |
+| 권고 1~6 | 해결 | 표 행만 읽기 명시(21행 유지, 표 밖 16진수 줄은 `|`로 시작하지 않음), 4.05:1 비고, `(dev)/dev/` 경로, 기능 단서, 제약 5항 완화, 1항 근거 정리 |
+| 권고 7 | 유지 | 판단 영향 없음 |
+
+### 차단 이슈
+
+없음
+
+### 권고
+
+| # | 파일:줄 | 내용 | 처리 |
+|---|---------|------|------|
+| 1 | `ARCHITECTURE.md:64` | `"use cache: private"`는 요청 간 서버 캐시에 저장하지 않고(같은 요청 안 재사용 + 브라우저 메모리 `stale`), 요청 시점 실행이라 Suspense 필요, `cacheLife` 함께 설정 → 한 줄 보강 + `use-cache-private.md` 근거 | P2 착수 전 문서 PR |
+
+### 제외한 항목
+
+- Vercel·외부 체크: 없음
+- 리뷰 기록 파일은 리뷰 대상에서 제외
