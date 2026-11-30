@@ -9,15 +9,18 @@ Hook(`.claude/hooks/guard-bash.mjs`)이 아래 조건을 강제한다. 우회하
 
 | 조건 | 막는 것 |
 |------|---------|
-| 보호 브랜치 | main·master·develop에서 커밋 |
-| 단계 승인 | 사용자 `#승인` 전의 단계에서 브랜치 생성·커밋 |
-| 검증 기록 | `verify.mjs` 통과 기록이 지금 스테이징된 내용과 다를 때 |
+| 보호 브랜치 | main·master·develop에서 커밋, orphan 브랜치 |
+| 단계 승인 | 사용자 `#승인` 전의 단계에서 **기능** 브랜치 생성·커밋 (정비 브랜치는 예외 — 아래 「하네스·문서 정비 브랜치」) |
+| 검증 기록 | 기능 브랜치에서 `verify.mjs` 통과 기록이 지금 스테이징된 내용과 다를 때 (`docs/`만 바뀐 커밋은 제외) |
 | 메시지 형식 | `타입(기능) : 내용` 형식이 아닐 때 |
-| 비밀값 | `.env` 파일 스테이징, `git commit -a` |
+| 커밋 방식 | `git commit -a`, 경로를 지정한 커밋(`git commit -m … <경로>`, `-i`, `--only`) — 스테이징 영역 기준으로 검사하기 때문 |
+| 비밀값 | `.env` 파일 스테이징 |
+
+`git add`와 `git commit`은 **따로 실행**한다. 한 줄로 묶으면 Hook이 스테이징 전 상태를 보고 막는다.
 
 ## 절차
 
-1. **단계 확인** — `node .claude/hooks/phase.mjs status`. 상태가 `pending`이면 멈추고 사용자에게 진행 여부를 묻는다(사용자가 `#승인` 입력).
+1. **단계 확인** — `node .claude/hooks/phase.mjs status`. 기능 작업인데 상태가 `pending`이면 멈추고 사용자에게 진행 여부를 묻는다(사용자가 `#승인` 입력). 하네스·문서만 고치는 작업이면 단계와 무관하게 정비 브랜치를 쓴다.
 2. **브랜치** — 이미 이번 기능의 브랜치에 있으면 건너뛴다. 아니면:
    ```bash
    git checkout develop && git pull --ff-only
@@ -41,8 +44,22 @@ Hook(`.claude/hooks/guard-bash.mjs`)이 아래 조건을 강제한다. 우회하
    - 커밋 메시지 끝에 사용자가 정한 공동 작성자 표기가 있으면 따른다.
 7. **보고** — 브랜치명, 커밋 해시, 검증 결과(각 단계 소요 시간)를 보고하고, 다음은 `/pr-merge`임을 알린다.
 
+## 하네스·문서 정비 브랜치
+
+코드가 아닌 변경(`.claude/`, `docs/`, `CLAUDE.md`, `.github/`, `.gitignore`, `.gitattributes`)은 단계 승인과 무관하게 정비 브랜치에서 커밋한다. 하네스 자체를 고치거나(`harness:evolve`), PRD·참조 문서를 갱신할 때 쓴다.
+
+```bash
+git checkout develop && git pull --ff-only
+git checkout -b chore/harness-{내용}   # 하네스 설정·Hook·스킬·저장소 설정
+git checkout -b docs/{내용}            # 기획·참조 문서
+```
+
+- Hook이 이 브랜치에서 코드 파일 편집·커밋·cherry-pick을 막고, 머지 때 PR 전체 변경 파일이 하네스 경로인지 다시 확인한다. 코드가 섞이면 빼고 기능 브랜치로 옮긴다.
+- 검증(`verify.mjs`) 없이 커밋된다. 대신 PR·`/review`는 기능 브랜치와 똑같이 거친다.
+- 커밋 타입은 `chore`, `docs`를 쓴다. 예) `chore(하네스 정비) : 머지 Hook 보강`
+
 ## 예외
 
-- **저장소 첫 커밋(P0):** `git init -b main` 직후 `git commit --allow-empty -m "chore(초기화) : 저장소 생성"`만 main에서 허용된다. 이어서 `git branch develop`, `git checkout -b feature/p0-setup develop`.
-- **문서만 바뀐 커밋**(`docs/` 아래만 스테이징): 검증 기록 없이 커밋할 수 있다. 리뷰 기록 커밋이 여기에 해당한다.
+- **저장소 첫 커밋:** 저장소 전체에 커밋이 하나도 없을 때만 main에 첫 커밋을 할 수 있다(메시지 형식은 검사). 원격에 main이 없을 때의 최초 push도 허용된다. 그 뒤로 main 커밋·push는 막힌다(orphan 브랜치로 우회 불가). 이 저장소는 2026-11-30에 이미 초기화됐다.
+- **문서만 바뀐 커밋**(`docs/` 아래만 스테이징): 기능 브랜치에서도 검증 기록 없이 커밋할 수 있다. 리뷰 기록 커밋이 여기에 해당한다. `.claude/`·`.github/` 변경은 기능 브랜치에서는 검증 대상이며, 원칙적으로 정비 브랜치에서 따로 올린다.
 - **package.json이 아직 없을 때**(P0 도중): 검증이 실패하므로, P0에서는 스크립트(`tsc`, `test`, `build`)부터 만든 뒤 첫 기능 커밋을 한다.

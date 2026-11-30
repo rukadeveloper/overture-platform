@@ -88,3 +88,9 @@
 | --- | --- | --- | --- |
 | 2026-11-30 | Harness v2로 처음 구성 (에이전트 5, 스킬 6, Hook 3종, 참조 문서 4) | 전체 | CLAUDE.md 5~7절 규칙 구현 |
 | 2026-11-30 | 루트 `.gitignore` 추가, `.gitignore`를 브랜치 규칙 예외로 두고 `.env`·`.env.*` 무시 규칙 삭제를 차단 | `.gitignore`, `hooks/lib.mjs`, `hooks/guard-edit.mjs` | ".env.local은 Git 등록 금지 (Hooks로 추가)" 규칙 |
+| 2026-11-30 | 저장소 첫 커밋과 원격 main 최초 push만 main 규칙의 예외로 허용 | `hooks/guard-bash.mjs` | 첫 push가 "src refspec main does not match any"로 실패, 초기화 경로 부재 |
+| 2026-11-30 | 하네스·문서 정비 브랜치(`chore/harness-*`, `docs/*`) 추가: 단계 승인 없이 생성, 코드 파일 커밋 차단, 검증 생략 | `hooks/lib.mjs`, `hooks/guard-bash.mjs`, `commit`·`pr-merge`·`overture-dev` 스킬 | main 보호 이후 하네스·문서 수정을 올릴 경로가 없음 |
+| 2026-11-30 | CI(`verify (tsc, test, build)`), PR 템플릿, `.gitattributes` 추가, GitHub main·develop 브랜치 보호(PR 필수, 관리자 포함, 강제 push·삭제 금지, develop은 CI 필수)와 기본 브랜치 develop 설정 | `.github/`, `.gitattributes`, GitHub 저장소 설정 | 머지 Hook과 `/review`가 확인할 CI 체크 부재, 로컬 Hook을 거치지 않는 경로 차단 |
+| 2026-11-30 | PR #1 리뷰 반영: 경로 지정 커밋(`-i`, `--only`, pathspec)·orphan·브랜치 생성 변형·`HEAD:refs/heads/main`/`+main`/`--all` push·`--admin` 머지 차단, 정비 PR 머지 시 변경 파일 재확인, 첫 커밋 예외를 "저장소 전체 무커밋"으로 축소, 기능 브랜치 검증 생략은 `docs/`만 | `hooks/guard-bash.mjs`, `hooks/guard-edit.mjs`, `hooks/lib.mjs`, `commit`·`review` 스킬, `ci.yml` | 리뷰어가 재현한 하네스 우회 경로 |
+| 2026-11-30 | PR #1 2차 리뷰 반영: 해석 못 한 git 변경 명령 차단(fail-closed: `bash -c`·`eval`·`$(…)`·괄호·xargs 등), commit 옵션 허용 목록(약어 우회 차단), 붙여 쓰기 브랜치 생성·`update-ref`·`worktree add`·`-C`·alias·와일드카드 refspec·`--force-with-lease`·`gh api` 머지 차단, CI 액션 SHA 고정 | `hooks/guard-bash.mjs`, `ci.yml` | 토큰 기반 재작성으로 생긴 퇴행과 남은 우회 경로 |
+| 2026-11-30 | GitHub Actions 미사용으로 전환: `ci.yml` 삭제, develop 필수 체크 해제(PR 필수·강제 push·삭제 금지는 유지), PR 단계 검증을 `/review`의 로컬 검증(`npm ci`·`tsc`·`test`·`build`, `LOCAL_VERIFY` 기록)으로 대체 | `.github/`, `review`·`pr-merge`·`commit` 스킬, `code-reviewer`, `docs/review-log/README.md`, GitHub 저장소 설정 | 사용자 결정 (GitHub 계정 결제 잠금으로 Actions 실행 불가) |

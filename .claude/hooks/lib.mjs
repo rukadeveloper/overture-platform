@@ -45,15 +45,21 @@ export function relPath(dir, p) {
 }
 export const isOutside = (rel) => rel.startsWith("..") || path.isAbsolute(rel);
 
-// 기능 코드가 아닌 문서·하네스 설정·작업 메모(_workspace)는 브랜치·단계 규칙에서 제외한다.
+// 기능 코드가 아닌 문서·하네스 설정·저장소 설정·작업 메모(_workspace)는 편집 시 브랜치·단계 규칙에서 제외한다.
 // 단, 상태 파일은 스크립트만 쓴다.
-export function isExempt(rel) {
+export function isHarnessPath(rel) {
   if (rel.startsWith(".claude/state/")) return false;
   return (
-    rel === "CLAUDE.md" || rel === ".gitignore" ||
-    rel.startsWith("docs/") || rel.startsWith(".claude/") || rel.startsWith("_workspace")
+    rel === "CLAUDE.md" || rel === ".gitignore" || rel === ".gitattributes" ||
+    rel.startsWith("docs/") || rel.startsWith(".claude/") || rel.startsWith(".github/") ||
+    rel.startsWith("_workspace/") || /^_workspace_[^/]+\//.test(rel)
   );
 }
+export const isExempt = isHarnessPath;
+
+// 하네스 정비 브랜치: 단계 승인과 무관하게 만들 수 있지만, 하네스 경로만 커밋할 수 있다.
+export const MAINTENANCE_BRANCH = /^(chore\/harness-|docs\/)[a-z0-9][a-z0-9._-]*$/;
+export const isMaintenanceBranch = (name) => MAINTENANCE_BRANCH.test(name || "");
 
 // 루트 .gitignore는 .env 파일 무시 규칙(.env, .env.*)을 항상 포함해야 한다. (CLAUDE.md 코딩 컨벤션)
 export function gitignoreMissingEnvRules(content) {
