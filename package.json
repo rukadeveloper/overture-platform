@@ -12,7 +12,8 @@
     "lint": "eslint",
     "tsc": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "snapshot": "node scripts/snapshot/run.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
