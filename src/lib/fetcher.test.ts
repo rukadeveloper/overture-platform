@@ -101,6 +101,72 @@ describe("fetcher — 성공 응답", () => {
     expect(received).toEqual({ title: "수정" });
   });
 
+  describe("credentials", () => {
+    /**
+     * Node의 MSW 3(@mswjs/interceptors 0.45)는 요청을 소켓(HTTP) 단계에서 가로채 Request를 다시 만들고
+     * credentials를 항상 "same-origin"으로 채운다 — 핸들러의 request.credentials로는 fetcher가 넘긴 값을 볼 수 없다.
+     * 그래서 fetch에 실제로 넘긴 인자로 Request를 만들어(브라우저가 보는 것과 같은 값) 확인한다.
+     * spyOn은 원래 fetch를 그대로 호출하므로 요청은 MSW 핸들러까지 간다.
+     */
+    function sentCredentials(spy: ReturnType<typeof spyOnFetch>) {
+      expect(spy).toHaveBeenCalledTimes(1);
+      const [input, init] = spy.mock.calls[0];
+      return new Request(input, init).credentials;
+    }
+    function spyOnFetch() {
+      return vi.spyOn(globalThis, "fetch");
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("credentials를 주지 않으면 include로 보낸다(세션 쿠키를 함께 보냄)", async () => {
+      let handled = false;
+      server.use(
+        http.get(buildApiUrl("/__test/items/1"), () => {
+          handled = true;
+          return HttpResponse.json({ id: "1", title: "t" });
+        }),
+      );
+      const spy = spyOnFetch();
+
+      await fetcher("/__test/items/1", itemSchema);
+      expect(handled).toBe(true);
+      expect(sentCredentials(spy)).toBe("include");
+    });
+
+    it("json 본문 POST도 기본 credentials는 include다", async () => {
+      server.use(
+        http.post(buildApiUrl("/__test/items"), () =>
+          HttpResponse.json({ id: "2", title: "t" }, { status: 201 }),
+        ),
+      );
+      const spy = spyOnFetch();
+
+      await fetcher("/__test/items", itemSchema, {
+        method: "POST",
+        json: { title: "t" },
+      });
+      expect(sentCredentials(spy)).toBe("include");
+    });
+
+    it.each<RequestCredentials>(["omit", "same-origin"])(
+      "호출자가 credentials(%s)를 주면 그 값을 쓴다",
+      async (given) => {
+        server.use(
+          http.get(buildApiUrl("/__test/items/1"), () =>
+            HttpResponse.json({ id: "1", title: "t" }),
+          ),
+        );
+        const spy = spyOnFetch();
+
+        await fetcher("/__test/items/1", itemSchema, { credentials: given });
+        expect(sentCredentials(spy)).toBe(given);
+      },
+    );
+  });
+
   it("204 + z.undefined() 스키마면 undefined로 성공한다", async () => {
     server.use(
       http.delete(
@@ -326,5 +392,66 @@ describe("buildApiUrl", () => {
     vi.resetModules();
     const mod = await import("@/lib/fetcher");
     expect(mod.buildApiUrl("/a")).toBe("http://api.example.test/v1/a");
+  });
+});
+
+describe("기본 URL 없음(운영 빌드에서 NEXT_PUBLIC_API_BASE_URL 누락)", () => {
+  /** env의 기본 URL이 null인 새 모듈 상태로 fetcher·query-client를 불러온다. */
+  async function loadWithoutBaseUrl() {
+    vi.resetModules();
+    vi.doMock("@/lib/env", () => ({
+      env: {
+        NEXT_PUBLIC_API_BASE_URL: null,
+        NEXT_PUBLIC_API_MOCKING: "disabled",
+        NEXT_PUBLIC_AUTH_PROVIDERS: ["x", "discord", "google", "kakao"],
+      },
+    }));
+    const fetcherModule = await import("@/lib/fetcher");
+    const queryClientModule = await import("@/lib/query-client");
+    return { ...fetcherModule, shouldRetry: queryClientModule.shouldRetry };
+  }
+
+  afterEach(() => {
+    vi.doUnmock("@/lib/env");
+    vi.resetModules();
+  });
+
+  it("buildApiUrl이 변수 이름을 담은 FetcherUsageError를 던진다", async () => {
+    const mod = await loadWithoutBaseUrl();
+
+    const error = (() => {
+      try {
+        mod.buildApiUrl("/a");
+        return null;
+      } catch (e) {
+        return e;
+      }
+    })();
+
+    expect(error).toBeInstanceOf(mod.FetcherUsageError);
+    expect((error as Error).message).toContain("NEXT_PUBLIC_API_BASE_URL");
+    // 조용히 localhost로 붙지 않는다.
+    expect((error as Error).message).not.toContain("localhost");
+  });
+
+  it("fetcher는 요청을 보내지 않고 FetcherUsageError로 reject되며, 재시도 대상이 아니다", async () => {
+    let requested = false;
+    server.use(
+      http.all(/\/__test\/items\/1$/, () => {
+        requested = true;
+        return HttpResponse.json({ id: "1", title: "t" });
+      }),
+    );
+    const mod = await loadWithoutBaseUrl();
+
+    const error = await mod
+      .fetcher("/__test/items/1", itemSchema)
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(mod.FetcherUsageError);
+    expect(error).not.toBeInstanceOf(TypeError);
+    expect((error as Error).message).toContain("NEXT_PUBLIC_API_BASE_URL");
+    expect(requested).toBe(false);
+    expect(mod.shouldRetry(0, error)).toBe(false);
   });
 });

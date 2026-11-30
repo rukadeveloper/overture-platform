@@ -17,7 +17,7 @@ const COLOR_SWATCHES = [
   { token: "--surface-raised", className: "bg-surface-raised", usage: "모달, 팝오버" },
   { token: "--foreground", className: "bg-foreground", usage: "본문 글자" },
   { token: "--muted-foreground", className: "bg-muted-foreground", usage: "보조 글자, 캡션" },
-  { token: "--border", className: "bg-border", usage: "구분선" },
+  { token: "--border", className: "bg-border", usage: "구분선, 스켈레톤 채움" },
   { token: "--primary", className: "bg-primary", usage: "주요 버튼 배경" },
   { token: "--primary-foreground", className: "bg-primary-foreground", usage: "주요 버튼 글자" },
   { token: "--accent-cyan", className: "bg-accent-cyan", usage: "합작소 강조, 완성" },
