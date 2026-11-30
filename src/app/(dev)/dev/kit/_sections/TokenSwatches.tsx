@@ -8,6 +8,7 @@
  * 그래서 견본 클래스는 아래 정적 배열에 통째로 적고 문자열을 조합하지 않는다.
  * 강조색·컷 색 위에는 글자를 올리지 않는다(DESIGN 1-1 색 사용 규칙) — 색 칩 옆에 라벨을 둔다.
  */
+import { CUT_STATUS_BG, CUT_STATUS_LABEL, CUT_STATUSES } from "@/components/kit/cut-status";
 import { cn } from "@/lib/utils";
 
 const COLOR_SWATCHES = [
@@ -27,17 +28,12 @@ const COLOR_SWATCHES = [
   { token: "--focus-ring", className: "bg-ring", usage: "포커스 윤곽선 (outline-ring)" },
 ] as const;
 
-const CUT_STATUS_SWATCHES = [
-  { token: "--cut-open", className: "bg-cut-open", label: "모집 중" },
-  { token: "--cut-assigned", className: "bg-cut-assigned", label: "배정됨" },
-  { token: "--cut-rough", className: "bg-cut-rough", label: "러프" },
-  { token: "--cut-lineart", className: "bg-cut-lineart", label: "선화" },
-  { token: "--cut-color", className: "bg-cut-color", label: "채색" },
-  { token: "--cut-done", className: "bg-cut-done", label: "완성" },
-  { token: "--cut-approved", className: "bg-cut-approved", label: "검수 완료" },
-  { token: "--cut-empty", className: "bg-cut-empty", label: "빈 구간" },
-  { token: "--cut-alert", className: "bg-cut-alert", label: "규격 확인" },
-] as const;
+/** 컷 상태 9종 — 라벨·클래스는 kit `cut-status.ts`(DESIGN 1-2의 코드 쪽 기준)에서 가져온다(사본을 두지 않는다). */
+const CUT_STATUS_SWATCHES = CUT_STATUSES.map((status) => ({
+  token: `--cut-${status}`,
+  className: CUT_STATUS_BG[status],
+  label: CUT_STATUS_LABEL[status],
+}));
 
 const TYPE_SCALE = [
   { className: "text-display", spec: "36/44px · 800", sample: "막이 오르기 직전" },

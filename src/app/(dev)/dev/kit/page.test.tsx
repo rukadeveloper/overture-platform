@@ -20,6 +20,7 @@ const SECTION_IDS = [
   "chip",
   "card",
   "cut-motif",
+  "states",
 ];
 
 const CUT_STATUS_LABELS = [
@@ -140,5 +141,27 @@ describe("KitGalleryPage (/dev/kit)", () => {
 
     const info = within(motif).getByRole("img", { name: /^컷 6개 · / });
     expect(within(motif).getByText(info.getAttribute("aria-label")!)).toBeInTheDocument();
+  });
+
+  it("상태 섹션에 D-day 6종(같은 today), 빈 상태·오류(행동 있음·없음), 로딩 3·6줄이 있다", () => {
+    render(<KitGalleryPage />);
+
+    const states = screen.getByRole("region", { name: "상태" });
+    const ddays = within(states).getByRole("list", { name: "D-day 배지" });
+    const texts = [...ddays.querySelectorAll("time")].map((t) => t.textContent);
+    expect(texts).toEqual(["마감 D+2", "마감 D-DAY", "마감 D-1", "마감 D-3", "마감 D-5", "공개 D-14"]);
+    const tones = [...ddays.querySelectorAll("[data-tone]")].map((b) => b.getAttribute("data-tone"));
+    expect(tones).toEqual(["past", "urgent", "urgent", "urgent", "soon", "calm"]);
+
+    const empties = states.querySelectorAll('[data-variant="empty"]');
+    const errors = within(states).getAllByRole("alert");
+    expect(empties).toHaveLength(2);
+    expect(errors).toHaveLength(2);
+    expect(within(states).getByRole("link", { name: "모집 둘러보기" })).toBeInTheDocument();
+    expect(within(states).getByRole("link", { name: "다시 불러오기" })).toBeInTheDocument();
+    expect([...empties, ...errors].some((e) => e.querySelector("a") === null)).toBe(true);
+
+    const statuses = within(states).getAllByRole("status");
+    expect(statuses.map((s) => s.querySelectorAll("[data-loading-row]").length)).toEqual([3, 6]);
   });
 });

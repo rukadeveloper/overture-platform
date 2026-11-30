@@ -236,6 +236,11 @@ const COLOR_PROPERTIES =
 const COLOR_ATTRIBUTES =
   "color|fill|stroke|bgcolor|stop-?color|flood-?color|lighting-?color";
 
+/** 속성 중괄호 식의 앞부분: 바깥 `}` 전까지, 짝 맞는 중괄호 묶음은 두 단계까지 통째로 건너뛴다(게으른 반복). */
+const BRACE_GROUP_1 = "\\{[^{}]*\\}";
+const BRACE_GROUP_2 = `\\{(?:[^{}]|${BRACE_GROUP_1})*\\}`;
+const ATTRIBUTE_EXPRESSION_BODY = `(?:[^{}]|${BRACE_GROUP_2})*?`;
+
 const COLOR_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
   { label: "16진수 색", re: /#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi },
   // color-mix()는 토큰끼리 섞을 때만 쓰이고, 안에 리터럴이 있으면 다른 패턴이 잡으므로 넣지 않는다.
@@ -264,11 +269,13 @@ const COLOR_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
   },
   {
     // JSX·SVG 속성: color="red", fill="white", stroke={"black"}, stopColor='gold' (PR #12 권고 1 — 미탐).
-    // 중괄호 식 안의 따옴표 이름 색도 잡는다: fill={on ? "white" : "none"} (PR #13 권고 1). 식은 중괄호에서 끝난다.
+    // 중괄호 식 안의 따옴표 이름 색도 잡는다: fill={on ? "white" : "none"} (PR #13 권고 1). 식은 바깥 중괄호에서 끝난다.
+    // 식 안의 짝 맞는 중괄호는 두 단계까지 건너뛴다: fill={cn({ a: b }, "white")}, fill={f({ a: { b } }, "white")}
+    // (PR #13 이월). 각 단계의 두 갈래(중괄호 아닌 글자 / 짝 맞는 중괄호 묶음)는 첫 글자로 갈려 역추적이 겹치지 않는다.
     // currentColor·none·var(--…)는 이름 색 목록에 없으므로 통과한다.
     label: "속성 이름 색",
     re: new RegExp(
-      `(?<![\\w-])(?:${COLOR_ATTRIBUTES})\\s*=\\s*(?:\\{[^{}]*?)?["'\`]\\s*(?:${CSS_NAMED_COLORS})\\s*["'\`]`,
+      `(?<![\\w-])(?:${COLOR_ATTRIBUTES})\\s*=\\s*(?:\\{${ATTRIBUTE_EXPRESSION_BODY})?["'\`]\\s*(?:${CSS_NAMED_COLORS})\\s*["'\`]`,
       "gi",
     ),
   },
@@ -801,6 +808,11 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
       'fill={on ? "white" : "none"}',
       "color={dark ? 'black' : \"currentColor\"}",
       "stroke={selected ? `navy` : undefined}",
+      // PR #13 이월 — 식 안의 짝 맞는 중괄호(두 단계까지)
+      'fill={cn({ a: b }, "white")}',
+      "stroke={pick({ on: { x: 1 } }, 'black')}",
+      'color={tone({ a }) ?? "navy"}',
+      'fill={on ? { a: 1 }.a && "white" : "none"}',
     ];
     for (const bad of bads) {
       expect(findColorLiterals(`x ${bad} y`), bad).not.toEqual([]);
@@ -825,6 +837,10 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
       "[--x:var(--cut-done)]",
       'fill={on ? "currentColor" : "none"}',
       "fill={dot} stroke={line}",
+      'fill={cn({ a: b }, "currentColor")}',
+      "fill={cn({ white: on })}",
+      'fill={x}><p title="white" />',
+      'fill={f({ a: { b } })} title="white"',
     ];
     for (const ok of oks) {
       expect(findColorLiterals(`x ${ok} y`), ok).toEqual([]);
@@ -833,6 +849,18 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
     expect(findColorLiterals('{ color: "white", tone: "cyan" }')).not.toEqual([]);
     expect(findColorLiterals("box-shadow: 0 0 0 2px red, inset 0 0 0 1px white")).not.toEqual([]);
     expect(findColorLiterals('{ color: on ? "white" : x }')).not.toEqual([]);
+    // 짝 없는·깊은 중괄호 입력에서도 정규식이 오래 걸리지 않는다(역추적 폭주 없음)
+    const heavy = [
+      "fill={" + "{a}".repeat(5000),
+      "fill={" + "{".repeat(5000),
+      "fill={" + "{ {a} }".repeat(3000) + " x",
+      "fill={".repeat(3000),
+    ];
+    for (const line of heavy) {
+      const start = performance.now();
+      findColorLiterals(line);
+      expect(performance.now() - start, line.slice(0, 20)).toBeLessThan(500);
+    }
   });
 
   it("PR #12 권고 1 오탐 — 주석 안 문구는 건너뛰고, 주석 밖 코드와 문자열 속 //·/*는 그대로 검사한다", () => {
