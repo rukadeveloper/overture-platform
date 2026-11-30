@@ -63,7 +63,7 @@ describe("ThemeSync", () => {
     render(<ThemeSync />);
     act(() => {
       window.dispatchEvent(
-        new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light" }),
+        new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light", storageArea: localStorage }),
       );
     });
     expect(html().classList.contains("dark")).toBe(false);

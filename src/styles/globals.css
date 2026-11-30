@@ -220,6 +220,17 @@
     @apply border-border outline-ring;
   }
 
+  /*
+   * kit 밖 요소(셸·본문 링크 등)의 키보드 포커스 선 모양도 kit FOCUS_RING과 같게: 불투명 2px 실선, 2px 띄움.
+   * 색은 위의 outline-ring(= --focus-ring, DESIGN 1-3 「글자 외 요소」 3:1). 브라우저 기본(auto·두께 제각각)에 맡기지 않는다.
+   * kit 컴포넌트는 utilities 레이어의 FOCUS_RING이 이 규칙보다 우선한다(PR #12 권고 3).
+   */
+  :focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
   html {
     @apply font-sans;
   }

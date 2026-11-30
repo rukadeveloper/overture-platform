@@ -79,6 +79,26 @@ describe("kit Button", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("asChild에는 disabled를 줄 수 없다(타입) — 우회해 넘겨도 링크에 disabled가 붙지 않는다 (PR #12 권고 2)", () => {
+    const typeCheck = (
+      // @ts-expect-error asChild 링크는 disabled를 받지 않는다
+      <Button asChild disabled>
+        <a href="/x">x</a>
+      </Button>
+    );
+    expect(typeCheck).toBeTruthy();
+
+    const bypass = { disabled: true } as Record<string, unknown>;
+    render(
+      <Button asChild {...bypass}>
+        <a href="/login">로그인</a>
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "로그인" });
+    expect(link).not.toHaveAttribute("disabled");
+    expect(link).toHaveAttribute("href", "/login");
+  });
+
   it('size="icon" + aria-label은 접근 가능한 이름을 가진다', () => {
     render(
       <Button size="icon" aria-label="알림">

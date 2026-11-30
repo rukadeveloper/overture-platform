@@ -57,6 +57,9 @@ function notifyThemeListeners(): void {
 }
 
 function handleStorage(event: StorageEvent): void {
+  // localStorage가 아닌 저장소(sessionStorage 등)의 이벤트는 테마와 무관하다(PR #16 권고 1).
+  // 같은 키 이름을 sessionStorage에 쓰는 코드가 생겨도 다른 탭의 테마가 바뀌지 않게 한다.
+  if (event.storageArea === null || event.storageArea !== safeLocalStorage()) return;
   // key가 null이면 다른 탭에서 localStorage.clear() → 저장값 없음 → 다크.
   if (event.key !== null && event.key !== THEME_STORAGE_KEY) return;
   // 이벤트가 알려 준 새 값을 기준으로 한다(이 탭의 저장소는 이미 같은 값이다).

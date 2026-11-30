@@ -56,7 +56,7 @@ describe("useTheme", () => {
     render(<Probe />);
     act(() => {
       window.dispatchEvent(
-        new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light" }),
+        new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light", storageArea: localStorage }),
       );
     });
     expect(screen.getByRole("button")).toHaveTextContent("light");
@@ -66,7 +66,7 @@ describe("useTheme", () => {
   it("언마운트하면 storage 이벤트 구독을 푼다", () => {
     const { unmount } = render(<Probe />);
     unmount();
-    window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light" }));
+    window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light", storageArea: localStorage }));
     expect(html().classList.contains("dark")).toBe(true);
   });
 });

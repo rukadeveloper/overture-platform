@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Providers } from "@/app/Providers";
 import { ThemeSync } from "@/components/kit/ThemeSync";
@@ -10,6 +10,17 @@ import "@/styles/globals.css";
 export const metadata: Metadata = {
   title: "오버추어",
   description: "함께 만드는 합작을 모집하고 진행하는 곳",
+};
+
+/**
+ * viewport-fit=cover: iOS 홈 표시줄 영역까지 그리고, 하단 탭(AppNav)이 env(safe-area-inset-bottom)만큼 띄운다.
+ * Next 16 문서(generate-viewport.md): viewport 객체는 서버 컴포넌트 layout·page에서 export한다.
+ * 정적 객체라 요청 시점 렌더로 바뀌지 않는다. width·initialScale은 Next 기본값과 같게 명시한다.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export type RootLayoutProps = Readonly<{

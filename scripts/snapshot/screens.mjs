@@ -22,5 +22,28 @@ export const SCREENS = [
       },
     ],
   },
-  // 기능 9·10에서 "p1_app-shell" 추가
+  {
+    // 셸 화면은 내용이 한 화면보다 짧아 iframe 높이가 곧 뷰포트다(하단 고정 탭이 iframe 아래 끝에 붙는다).
+    // 2026-11-30 실측(P1 기능 9, headless Chrome): / 와 /home 모두 1280·360에서 내용이 800px 뷰포트 안에 든다
+    // (공개 홈 본문 끝 약 300px, 앱 홈 빈 상태 끝 약 380px). 기능 10에서 상태 미리보기를 더한다.
+    id: "p1_app-shell",
+    title: "P1 앱 셸",
+    variants: [
+      {
+        label: "공개 홈",
+        path: "/",
+        themes: ["dark", "light"],
+        widths: [1280, 360],
+        height: { 1280: 900, 360: 900 },
+      },
+      {
+        label: "앱 홈(빈 상태)",
+        path: "/home",
+        themes: ["dark", "light"],
+        widths: [1280, 360],
+        height: { 1280: 900, 360: 800 },
+      },
+    ],
+  },
+  // 기능 10에서 "p1_app-shell"에 셸 상태(로딩·오류·없는 화면) 변형 추가
 ];
