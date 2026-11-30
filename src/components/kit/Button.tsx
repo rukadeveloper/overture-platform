@@ -18,8 +18,12 @@ type BaseButtonProps = Omit<UiButtonProps, "variant" | "size" | "asChild"> & {
 
 export type ButtonProps =
   | (BaseButtonProps & { asChild?: false; loading?: boolean })
-  /** asChild(Link·a 등)에서는 loading을 쓸 수 없다(자식 하나만 받으므로 회전 아이콘을 넣을 수 없다). */
-  | (BaseButtonProps & { asChild: true; loading?: never });
+  /**
+   * asChild(Link·a 등)에서는 loading을 쓸 수 없다(자식 하나만 받으므로 회전 아이콘을 넣을 수 없다).
+   * disabled도 받지 않는다: 링크에는 disabled 속성이 없어 계속 눌린다(PR #12 권고 2).
+   * 갈 수 없는 링크는 링크로 그리지 말고 버튼(asChild 없이 disabled)이나 글자로 바꾼다.
+   */
+  | (Omit<BaseButtonProps, "disabled"> & { asChild: true; loading?: never; disabled?: never });
 
 /** kit 이름 → shadcn(radix-nova) 이름. 설치본에서 확인: default·outline·secondary·ghost·destructive·link */
 const UI_VARIANT = {
@@ -91,8 +95,9 @@ export function Button({
   };
 
   if (asChild) {
+    // 타입이 disabled를 막지만, 타입을 우회해 들어와도 링크에 disabled를 넘기지 않는다.
     return (
-      <UiButton asChild type={type} disabled={disabled} {...shared} {...props}>
+      <UiButton asChild type={type} {...shared} {...props}>
         {children}
       </UiButton>
     );

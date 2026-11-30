@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- 임시 아이콘: DESIGN 5절 모티프(남보라 무대 + 폭이 다른 컷 칩 3개 + 흰 플레이헤드).
+       브라우저 탭 아이콘은 페이지 CSS 변수를 읽을 수 없어 DESIGN 1-1·1-2 값을 이 파일 안에만 적는다. -->
+  <rect width="32" height="32" rx="7" fill="#1A1433"/>
+  <rect x="4" y="13" width="10" height="6" rx="3" fill="#22B8CF"/>
+  <rect x="15.5" y="13" width="5" height="6" rx="3" fill="#FF8FB8"/>
+  <rect x="22" y="13" width="6" height="6" rx="3" fill="#7C5CFF"/>
+  <rect x="17" y="8" width="2" height="16" rx="1" fill="#FFFFFF"/>
+</svg>

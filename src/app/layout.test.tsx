@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import RootLayout from "@/app/layout";
+import RootLayout, { viewport } from "@/app/layout";
 import { THEME_STORAGE_KEY, themeInitScript } from "@/lib/theme";
 
 // next/font/local은 Next 컴파일러 변환이 있어야 실행된다. Vitest에서는 결과 객체만 흉내 낸다.
@@ -45,6 +45,28 @@ describe("RootLayout", () => {
   it("<html>에 suppressHydrationWarning(테마 스크립트가 클래스를 바꾸므로)", () => {
     const source = readFileSync(path.resolve(process.cwd(), "src/app/layout.tsx"), "utf8");
     expect(source).toMatch(/suppressHydrationWarning/);
+  });
+});
+
+describe("RootLayout viewport (기능 9)", () => {
+  it("viewport-fit=cover — 하단 탭이 안전 영역(env(safe-area-inset-bottom))을 쓴다", () => {
+    expect(viewport).toEqual({ width: "device-width", initialScale: 1, viewportFit: "cover" });
+  });
+});
+
+describe("앱 아이콘 (기능 9)", () => {
+  const appDir = path.resolve(process.cwd(), "src/app");
+
+  it("create-next-app 기본 favicon.ico가 없고 icon.svg가 있다", () => {
+    const files = readdirSync(appDir);
+    expect(files).not.toContain("favicon.ico");
+    expect(files).toContain("icon.svg");
+  });
+
+  it("icon.svg는 32px 정사각 SVG이고 스크립트·외부 참조가 없다", () => {
+    const svg = readFileSync(path.join(appDir, "icon.svg"), "utf8");
+    expect(svg).toMatch(/^<svg\b[^>]*viewBox="0 0 32 32"/);
+    expect(svg).not.toMatch(/<script|href=|url\(/i);
   });
 });
 

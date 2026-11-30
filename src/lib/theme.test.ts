@@ -17,8 +17,9 @@ import {
 
 const html = () => document.documentElement;
 
+/** 다른 탭의 localStorage 변경 이벤트. 실제 브라우저처럼 storageArea는 이 창의 localStorage다. */
 function storageEvent(init: StorageEventInit): StorageEvent {
-  return new StorageEvent("storage", init);
+  return new StorageEvent("storage", { storageArea: localStorage, ...init });
 }
 
 beforeEach(() => {
@@ -218,6 +219,27 @@ describe("subscribeTheme (다른 탭 storage 이벤트)", () => {
     unsubscribe();
   });
 
+  it("localStorage가 아닌 저장소(sessionStorage)·저장소 없음(storageArea null) 이벤트는 무시한다 (PR #16 권고 1)", () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeTheme(listener);
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light", storageArea: sessionStorage }),
+    );
+    window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "light" }));
+    window.dispatchEvent(new StorageEvent("storage", { key: null, newValue: null, storageArea: sessionStorage }));
+    html().className = "";
+    window.dispatchEvent(new StorageEvent("storage", { key: null, newValue: null, storageArea: sessionStorage }));
+    expect(html().classList.contains("dark")).toBe(false); // sessionStorage.clear()가 다크로 되돌리지 않는다
+    html().className = "dark";
+    expect(listener).not.toHaveBeenCalled();
+
+    // 같은 이벤트라도 localStorage면 반영한다
+    window.dispatchEvent(storageEvent({ key: THEME_STORAGE_KEY, newValue: "light" }));
+    expect(html().classList.contains("dark")).toBe(false);
+    expect(listener).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+
   it("마지막 구독자가 빠지면 storage 이벤트를 더 듣지 않는다", () => {
     const a = vi.fn();
     const b = vi.fn();
@@ -282,5 +304,45 @@ describe("theme.ts 소스", () => {
   it('서버 컴포넌트(layout)가 가져가므로 react를 import하지 않고 "use client"도 없다', () => {
     expect(source).not.toMatch(/from\s+["']react["']/);
     expect(source).not.toMatch(/^\s*["']use client["']/m);
+  });
+
+  /**
+   * PR #16 권고 3: react 하위 경로·require·동적 import, 그리고 훅·컴포넌트를 끌어오는 경로도 막는다.
+   * (`@/lib/use-theme`·`@/components/*`는 react를 import하므로 거쳐서 들어와도 같은 문제다.)
+   */
+  const FORBIDDEN_IMPORTS: ReadonlyArray<[label: string, re: RegExp]> = [
+    ["react / react/* / react-dom", /from\s+["']react(?:-dom)?(?:\/[^"']*)?["']/],
+    ["require(react…)", /require\s*\(\s*["']react(?:-dom)?(?:\/[^"']*)?["']\s*\)/],
+    ["import(react…)", /import\s*\(\s*["']react(?:-dom)?(?:\/[^"']*)?["']\s*\)/],
+    ["부수 효과 import react…", /import\s+["']react(?:-dom)?(?:\/[^"']*)?["']/],
+    ["@/lib/use-theme", /["']@\/lib\/use-theme["']|["']\.\/use-theme["']/],
+    ["@/components/*", /["']@\/components\/[^"']*["']/],
+  ];
+
+  it("검사 패턴이 금지 import를 잡고 허용 import는 통과시킨다", () => {
+    const bads = [
+      'import { useState } from "react";',
+      'import { jsx } from "react/jsx-runtime";',
+      "import { createPortal } from 'react-dom';",
+      'const React = require("react");',
+      "const r = require( 'react/compiler-runtime' );",
+      'await import("react");',
+      'import "react";',
+      'import { useTheme } from "@/lib/use-theme";',
+      "import { useTheme } from './use-theme';",
+      'import { ThemeToggle } from "@/components/kit/ThemeToggle";',
+      'export { Button } from "@/components/ui/button";',
+    ];
+    for (const bad of bads) {
+      expect(FORBIDDEN_IMPORTS.some(([, re]) => re.test(bad)), bad).toBe(true);
+    }
+    const oks = ['import { cn } from "@/lib/utils";', 'import { x } from "./theme-helpers";', "// reactive"];
+    for (const ok of oks) {
+      expect(FORBIDDEN_IMPORTS.some(([, re]) => re.test(ok)), ok).toBe(false);
+    }
+  });
+
+  it.each(FORBIDDEN_IMPORTS)("%s를 가져오지 않는다", (_label, re) => {
+    expect(source).not.toMatch(re);
   });
 });

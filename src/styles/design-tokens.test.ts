@@ -714,6 +714,18 @@ describe("글자 외 요소 대비 (DESIGN 1-3 「글자 외 요소」, WCAG 1.4
     expect(base).toMatch(/@apply[^;]*\boutline-ring(?![\w/-])/);
     expect(css).not.toMatch(/\b(?:outline|ring)-ring\/\d+/);
   });
+
+  it("kit 밖 요소의 키보드 포커스 선도 2px 실선·2px 띄움이다(kit FOCUS_RING과 같은 모양, PR #12 권고 3)", () => {
+    const base = blockBody("@layer base");
+    const rule = base.match(/(?:^|\n)\s*:focus-visible\s*\{([^}]*)\}/)?.[1];
+    expect(rule, ":focus-visible 규칙이 base 레이어에 있어야 한다").toBeDefined();
+    const decls = new Map(
+      [...rule!.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()] as const),
+    );
+    expect(decls.get("outline-style")).toBe("solid");
+    expect(decls.get("outline-width")).toBe("2px");
+    expect(decls.get("outline-offset")).toBe("2px");
+  });
 });
 
 describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {

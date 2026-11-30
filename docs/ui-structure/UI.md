@@ -14,7 +14,7 @@
 
 | Phase | 라우트 | 화면 | 주 사용자 | 스냅샷 | 상태 |
 |-------|--------|------|-----------|--------|------|
-| P1 | `/`, `/home` | 앱 셸 (헤더, 하단 탭·사이드 내비) | 전체 | — | 미착수 |
+| P1 | `/`, `/home` | 앱 셸 (헤더, 하단 탭·사이드 내비) | 전체 | [`snapshots/p1_app-shell.html`](snapshots/p1_app-shell.html) | 진행 중 |
 | P1 | `/dev/kit` (개발 전용) | kit 기본 컴포넌트 모음 | 개발 | [`snapshots/p1_kit.html`](snapshots/p1_kit.html) | 완료 |
 | P2 | `/login` | 소셜 로그인 | 전체 | — | 미착수 |
 | P2 | `/onboarding` | 닉네임·생년 확인 | 신규 | — | 미착수 |

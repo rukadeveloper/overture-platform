@@ -67,7 +67,7 @@ describe("kit ThemeToggle", () => {
     expect(screen.getByRole("button", { name: "다크 모드로 전환" })).toBeInTheDocument();
 
     act(() => {
-      window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "dark" }));
+      window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "dark", storageArea: localStorage }));
     });
 
     expect(isDark()).toBe(true);
