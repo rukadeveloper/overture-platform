@@ -37,3 +37,41 @@
 
 - Vercel 배포 관련 오류: 없음
 - 단계 범위 규칙: 앱 코드가 없는 하네스 정비 PR이라 적용하지 않음
+
+## 리뷰 2 — 2026-11-30
+
+<!-- REVIEWED_SHA: 69941b6d94f22c0edb51e529ff7bfda4ac840582 -->
+<!-- REVIEW_STATUS: FAIL -->
+
+### 이전 차단 이슈 해결 여부
+
+| # | 상태 | 근거 |
+|---|------|------|
+| 1 경로 지정 커밋 | 일부 해결 | 보고된 6가지 형태는 차단. 약어 옵션·xargs 우회 잔존 (아래 2) |
+| 2 GitHub 설정·push 정규식 | 해결 | `gh api`로 확인: 기본 브랜치 develop, main·develop 보호(PR 필수, enforce_admins, 강제 push·삭제 금지), develop 필수 체크 `verify (tsc, test, build)`. `HEAD:refs/heads/main`·`+main`·`--all` 등 차단 |
+| 3 CI 결제 잠금 | 미해결 | 69941b6에서도 "account is locked due to a billing issue" |
+
+### 차단 이슈 (FAIL 사유)
+
+| # | 파일:줄 | 분류 | 내용 | 수정 방향 |
+|---|---------|------|------|-----------|
+| 1 | `guard-bash.mjs:59-67, 126-129` | 하네스 약화(퇴행) | 토큰 기반 `parseGit`이 정확히 `git` 토큰만 인식해 `bash -c '…'`, `powershell -Command "…"`, `(git …)`, `$(git …)`, `eval`, `cmd /c`, 백틱, `xargs git`으로 감싼 git 명령의 규칙 1~5절을 모두 건너뜀. 1차 버전은 차단했음. pending 상태 정비 브랜치에서 `bash -c 'git commit … src/app.ts'`로 코드 커밋 실증 | 해석하지 못한 git 명령은 차단(fail-closed), `git.exe` 인식 |
+| 2 | `guard-bash.mjs:105` | 규칙 우회 | git 긴 옵션 약어(`--pathspec-from=…`)와 xargs가 경로 지정 커밋 검사를 우회 | commit 옵션 허용 목록 방식 |
+| 3 | CI | CI | 결제 잠금으로 미실행 (리뷰 1과 동일) | 사용자 결제 해결 |
+
+### 권고
+
+| # | 파일:줄 | 내용 |
+|---|---------|------|
+| 1 | `guard-bash.mjs:74-81` | `checkout -bNAME`, `switch -cNAME`, `switch --create=NAME` 붙여 쓰기 형태와 `git update-ref refs/heads/…` 미검사 |
+| 2 | `guard-bash.mjs:214-219` | `refs/heads/*:refs/heads/*`, 맨 `:` refspec push 통과 (원격 보호가 막음) |
+| 3 | `guard-bash.mjs:213,218` | develop 대상 `--force-with-lease` 미차단 |
+| 4 | `guard-bash.mjs:64,157` | `git -C <다른 작업 트리>`·`worktree add <dir> develop`으로 보호 브랜치 커밋 가능 |
+| 5 | `guard-bash.mjs:61` | `git -c alias.ci=commit ci`, 설정된 alias로 검사 우회 |
+| 6 | `guard-bash.mjs:253` | `gh pr merge <URL|브랜치>` 시 다른 PR을 검사, `gh api …/pulls/N/merge -X PUT`으로 머지 Hook 우회 |
+| 7 | `ci.yml:25,49` | 액션 SHA 고정 미반영 |
+
+### 제외한 항목
+
+- CI 결제 잠금: 차단 이슈 3으로 기록 (Vercel 아님)
+- 단계 범위 규칙: 하네스 정비 PR이라 적용하지 않음
