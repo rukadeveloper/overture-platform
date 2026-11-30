@@ -72,6 +72,27 @@ describe("parsePublicEnv — 비정상 입력", () => {
     ).toThrow(ZodError);
   });
 
+  it.each([
+    ["인증정보(username·password)", "http://u:p@api.example.test"],
+    ["인증정보(username만)", "http://u@api.example.test"],
+    ["query", "http://api.example.test/v1?x=1"],
+    ["빈 query", "http://api.example.test/v1?"],
+    ["hash", "http://api.example.test/v1#top"],
+    ["빈 hash", "http://api.example.test/v1#"],
+  ])("URL에 %s가 있으면 ZodError를 던진다", (_label, url) => {
+    const result = (() => {
+      try {
+        parsePublicEnv({ NEXT_PUBLIC_API_BASE_URL: url });
+        return null;
+      } catch (e) {
+        return e;
+      }
+    })();
+    expect(result).toBeInstanceOf(ZodError);
+    // z.url() 형식 오류가 아니라 이 규칙(refine)에 걸렸는지 메시지로 확인한다.
+    expect((result as ZodError).issues[0].message).toContain("인증정보");
+  });
+
   it("MOCKING이 enabled·disabled가 아니면 ZodError를 던진다", () => {
     expect(() => parsePublicEnv({ NEXT_PUBLIC_API_MOCKING: "yes" })).toThrow(
       ZodError,
