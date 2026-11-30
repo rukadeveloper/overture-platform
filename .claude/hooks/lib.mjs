@@ -52,7 +52,7 @@ export function isHarnessPath(rel) {
   return (
     rel === "CLAUDE.md" || rel === ".gitignore" || rel === ".gitattributes" ||
     rel.startsWith("docs/") || rel.startsWith(".claude/") || rel.startsWith(".github/") ||
-    rel.startsWith("_workspace")
+    rel.startsWith("_workspace/") || /^_workspace_[^/]+\//.test(rel)
   );
 }
 export const isExempt = isHarnessPath;

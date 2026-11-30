@@ -23,22 +23,34 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # P0 이전(문서·하네스만 있는 상태)에는 앱이 없으므로 검증을 건너뛰고 통과시킨다.
+      # 단, 앱 코드(src/)가 있는데 package.json이 없으면 설정이 깨진 것이므로 실패시킨다.
       - name: 앱 코드 확인
         id: app
         run: |
           if [ -f package.json ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
+            if [ ! -f package-lock.json ]; then
+              echo "::error::package-lock.json이 없습니다. npm ci를 위해 lockfile을 커밋하세요."
+              exit 1
+            fi
+          elif [ -d src ]; then
+            echo "::error::src/가 있는데 package.json이 없습니다."
+            exit 1
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "::notice::package.json이 없어 검증을 건너뜁니다 (P0 프로젝트 셋업 이전)."
           fi
 
+      # Node 버전은 P0에서 만드는 .nvmrc를 따른다. 없으면 24(로컬 개발 환경과 동일).
       - uses: actions/setup-node@v4
         if: steps.app.outputs.exists == 'true'
         with:
-          node-version: 24
+          node-version-file: ${{ hashFiles('.nvmrc') != '' && '.nvmrc' || '' }}
+          node-version: ${{ hashFiles('.nvmrc') == '' && '24' || '' }}
           cache: npm
 
       - name: 의존성 설치

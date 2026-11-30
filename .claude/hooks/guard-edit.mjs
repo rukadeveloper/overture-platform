@@ -6,6 +6,7 @@ import path from "node:path";
 import {
   readInput, block, projectDir, relPath, isOutside, isExempt, isRepo, currentBranch,
   PROTECTED_BRANCHES, readPhase, pendingMessage, findSecret, isEnvFile, gitignoreMissingEnvRules,
+  isMaintenanceBranch,
 } from "./lib.mjs";
 
 const input = await readInput();
@@ -56,6 +57,9 @@ if (!isRepo(dir)) {
 }
 
 const branch = currentBranch(dir);
+if (isMaintenanceBranch(branch)) {
+  block(`'${branch}'는 하네스·문서 정비 브랜치라 코드 파일(${rel})을 편집할 수 없습니다. 코드는 단계 승인 후 feature/p{단계}- 브랜치에서 작업하세요.`);
+}
 if (!branch || PROTECTED_BRANCHES.includes(branch)) {
   block(`'${branch || "detached HEAD"}' 브랜치에서는 작업할 수 없습니다. develop에서 'feature/p{단계}-{기능}' 브랜치를 새로 만든 뒤 작업하세요.`);
 }
