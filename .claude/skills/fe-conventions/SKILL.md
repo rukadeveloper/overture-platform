@@ -42,9 +42,9 @@ description: 오버추어 프런트엔드(Next.js App Router + TypeScript + TanS
 - 모든 비동기 화면은 로딩·빈 상태·오류 상태를 갖는다.
 - 색상·간격은 디자인 토큰(Tailwind 클래스, CSS 변수)만 쓴다. 16진수 색상을 직접 쓰지 않는다.
 - Next 16 cacheComponents 제약은 ARCHITECTURE 「Next.js 설정 제약」을 따른다. 렌더 중에 현재 시각을 직접 읽지 않는다(기준일은 호출자가 넘긴다).
-- 클래스 병합은 `@/lib/utils`의 `cn`만 쓴다(DESIGN 토큰이 등록되어 있다). Tailwind 기본 팔레트 클래스(`bg-zinc-900`, `text-white` 등)를 쓰지 않는다. 테스트가 막는다.
-- 개발 전용 화면은 `src/app/(dev)/`에 두고, 페이지 첫 줄에서 `assertDevOnly()`를 호출한다.
-- 화면을 만들거나 바꾸면 `npm run snapshot`으로 스냅샷을 갱신한다(UI.md 1절).
+- 클래스 병합은 `@/lib/utils`의 `cn`만 쓴다(P1 기능 1부터 DESIGN 토큰이 등록된다). Tailwind 기본 팔레트 클래스(`bg-zinc-900`, `text-white` 등)를 쓰지 않는다(P1 기능 1부터 테스트가 막는다).
+- 개발 전용 화면은 `src/app/(dev)/dev/` 아래에 두고(URL `/dev/*`), 페이지 첫 줄에서 `assertDevOnly()`를 호출한다.
+- 화면을 만들거나 바꾸면 `npm run snapshot`으로 스냅샷을 갱신한다(UI.md 1절, P1 기능 4부터).
 
 ## 7. 서비스 고유 규칙 (PRD-A에서 온 제약)
 

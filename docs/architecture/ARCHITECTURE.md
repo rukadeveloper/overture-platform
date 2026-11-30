@@ -35,7 +35,8 @@
 ```
 src/
 ├─ app/                      라우트 (그룹: (public), (app), (admin))
-│  └─ (dev)/                 개발 전용 화면(kit 모음, 셸 상태 미리보기). production에서는 404
+│  └─ (dev)/dev/             개발 전용 화면(`/dev/kit`, `/dev/shell/*`). production에서는 404.
+│                            괄호 그룹은 URL에 안 들어가므로 안쪽 `dev/` 세그먼트가 필요하다(없으면 `/kit`이 되어 P12 `/kit/[token]`과 충돌)
 ├─ features/
 │  └─ <domain>/              collab, recruit, board, progress, upload, credit, auth, report ...
 │     ├─ api/                fetcher + query key
@@ -59,11 +60,11 @@ scripts/                     ← 저장소 루트
 
 `next.config.ts`에 `cacheComponents: true`와 `partialPrefetching: true`가 켜져 있다(Next 16.4.6). 이 설정에서 코드를 쓸 때 지킬 것을 적는다. 근거는 설치된 Next 문서(`node_modules/next/dist/docs/`)와 PR 리뷰 기록이다.
 
-1. **두 옵션을 함께 켜 둔다.** `cacheComponents`를 켜고 `partialPrefetching` 값을 비워 두면 경고가 난다. `partialPrefetching: false`는 예전 방식에서 옮겨 오는 중인 앱을 위한 값이다. 다음 메이저에서는 두 기능이 기본으로 켜지고 옵션이 없어진다. — 근거: `01-app/01-getting-started/08-caching.md` 22~45줄, `01-app/02-guides/adopting-partial-prefetching.md` 69줄, PR #3 리뷰 권고 2
-2. **`cookies()`·`headers()` 같은 요청 API는 Suspense 경계 안에서, 또는 `"use cache"`와 함께 쓴다. root layout에서는 읽지 않는다.** root layout에서 읽으면 그 아래 전체가 요청 시점 렌더로 바뀐다. 테마처럼 `<html>` 속성으로 정하는 값은 `<head>` 인라인 스크립트로 처리하고 `<html suppressHydrationWarning>`을 붙인다. dev의 Strict Mode 재마운트가 `<html>` 속성을 JSX 값으로 되돌리므로, 클라이언트 컴포넌트가 `useLayoutEffect`로 다시 적용한다. — 근거: `01-app/02-guides/migrating-to-cache-components.md` 823줄, `01-app/02-guides/preventing-flash-before-hydration.md` 246~302줄·486~513줄, PR #3 리뷰 권고 2
+1. **두 옵션을 함께 켜 둔다.** `cacheComponents`를 켜고 `partialPrefetching` 값을 비워 두면 경고가 난다. `partialPrefetching: false`는 예전 방식에서 옮겨 오는 중인 앱을 위한 값이다. 다음 메이저에서는 두 기능이 기본으로 켜지고 옵션이 없어진다. — 근거: `01-app/01-getting-started/08-caching.md` 22~45줄, `01-app/02-guides/adopting-partial-prefetching.md` 69줄
+2. **`cookies()`·`headers()`·`searchParams` 같은 요청 API는 Suspense 경계 안에서 읽는다. `"use cache"` 범위 안에서는 읽을 수 없다** — 캐시하려면 캐시 범위 **밖에서** 읽어 인자로 넘기거나 `"use cache: private"`를 쓴다(이를 어기면 `next-request-in-use-cache` 오류. 동적 라우트에서는 `next build`를 통과하고 실행 때 실패할 수 있어 로컬 검증으로 잡히지 않는다). **root layout에서는 읽지 않는다.** root layout에서 읽으면 그 아래 전체가 요청 시점 렌더로 바뀐다. 테마처럼 `<html>` 속성으로 정하는 값은 `<head>` 인라인 스크립트로 처리하고 `<html suppressHydrationWarning>`을 붙인다. dev의 Strict Mode 재마운트가 `<html>` 속성을 JSX 값으로 되돌리므로, 클라이언트 컴포넌트가 `useLayoutEffect`로 다시 적용한다. — 근거: `01-app/03-api-reference/01-directives/use-cache.md` 241·271·706줄, `01-app/01-getting-started/08-caching.md` 206줄, `01-app/02-guides/migrating-to-cache-components.md` 823줄, `01-app/02-guides/preventing-flash-before-hydration.md` 246~302줄·486~513줄, PR #7 리뷰 차단 이슈 1
 3. **라우트 세그먼트 `runtime` export를 쓰지 않는다**(`'nodejs'`도 지운다). `dynamic = "force-dynamic"` 같은 다른 세그먼트 설정도 Cache Components 방식으로 바꿔야 한다. — 근거: `01-app/02-guides/migrating-to-cache-components.md` 136~138줄·942~944줄, PR #3 리뷰 권고 2
 4. **렌더 중 `new Date()`·`Date.now()`·`Math.random()`을 그대로 읽지 않는다.** 서버 컴포넌트는 `await io()` + Suspense 또는 `"use cache"`가 필요하고, 클라이언트 컴포넌트도 SSR 프리렌더에서 같은 규칙을 따른다(`use(io())`). kit 컴포넌트는 현재 시각을 스스로 읽지 않고 호출자에게서 기준일(`today`)을 받는다. — 근거: `01-app/03-api-reference/04-functions/io.md` 6~16줄·56줄
-5. **뒤로 가기 때 이전 라우트가 `<Activity hidden>`으로 상태를 유지한다.** 화면을 벗어나도 컴포넌트가 언마운트되지 않고, 돌아오면 상태가 그대로다(effect는 숨길 때 정리되고 다시 보일 때 다시 실행된다). 위저드·시트 상태가 저절로 초기화된다고 가정하지 않는다. — 근거: `01-app/03-api-reference/05-config/01-next-config-js/cacheComponents.md` 47~61줄, PR #3 리뷰 권고 2
+5. **최근 방문한 몇 개 라우트는 `<Activity hidden>`으로 상태를 유지한다.** 그 라우트들은 화면을 벗어나도 언마운트되지 않고, 돌아오면 상태가 그대로다(effect는 숨길 때 정리되고 다시 보일 때 다시 실행된다. 오래된 라우트는 DOM에서 제거된다). 위저드·시트 상태가 저절로 초기화된다고 가정하지 않는다. — 근거: `01-app/03-api-reference/05-config/01-next-config-js/cacheComponents.md` 47~61줄, PR #3 리뷰 권고 2
 6. **`error.tsx`는 `retry`를 쓴다.** `retry`는 오류 경계의 자식을 다시 가져와 렌더한다(16.2에 `unstable_retry`로 추가, 16.3에서 안정화). `reset`은 다시 가져오지 않고 다시 렌더만 할 때 쓴다. — 근거: `01-app/03-api-reference/03-file-conventions/error.md` 117~157줄·331~332줄
 
 ## 2. 단계 (Phase)
