@@ -35,6 +35,13 @@ describe("kit StatusBadge", () => {
     expect(screen.getByText("검수 완료")).toHaveAttribute("data-status", "approved");
   });
 
+  it("공백뿐인 label이면 기본 라벨을 쓴다(글자 없는 배지를 만들지 않는다)", () => {
+    const { container } = render(<StatusBadge status="lineart" label={"  \t "} />);
+
+    const badge = container.querySelector('[data-status="lineart"]');
+    expect(badge?.textContent).toBe("선화");
+  });
+
   it("기본 size는 md이고 sm을 받을 수 있다", () => {
     render(
       <>

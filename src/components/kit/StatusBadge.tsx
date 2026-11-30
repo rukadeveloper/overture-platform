@@ -5,7 +5,7 @@ export type StatusBadgeSize = "sm" | "md";
 
 export type StatusBadgeProps = {
   status: CutStatus;
-  /** 기본 `CUT_STATUS_LABEL[status]`. 빈 문자열이면 기본 라벨을 쓴다(라벨 없는 배지를 만들지 않는다). */
+  /** 기본 `CUT_STATUS_LABEL[status]`. 비었거나 공백뿐이면 기본 라벨을 쓴다(라벨 없는 배지를 만들지 않는다). 앞뒤 공백은 지운다. */
   label?: string;
   /** 기본 md */
   size?: StatusBadgeSize;
@@ -22,7 +22,7 @@ const SIZE_CLASS: Record<StatusBadgeSize, { badge: string; dot: string }> = {
  * 컷 색 위에 글자를 올리지 않고, 의미는 라벨 글자로 전한다(점은 aria-hidden 꾸밈).
  */
 export function StatusBadge({ status, label, size = "md", className }: StatusBadgeProps) {
-  const text = label || CUT_STATUS_LABEL[status];
+  const text = label?.trim() || CUT_STATUS_LABEL[status];
   const sizeClass = SIZE_CLASS[size];
 
   return (
