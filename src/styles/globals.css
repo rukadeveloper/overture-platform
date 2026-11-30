@@ -1,129 +1,232 @@
-/* 값은 shadcn 기본(neutral). P1에서 docs/design/DESIGN.md 토큰으로 교체한다. */
-/* 토큰 이름을 바꾸지 말 것. */
+/* 값의 기준은 docs/design/DESIGN.md. 값을 바꾸면 DESIGN.md도 같이 바꾼다(design-tokens.test.ts가 대조). */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* 정적 토큰: 값으로 유틸리티를 만든다 (DESIGN 2·3·4절) */
+@theme {
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--font-weight: 800;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--font-weight: 700;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.625rem;
+  --text-heading--font-weight: 700;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
+  --text-caption--font-weight: 500;
+  --text-tag: 0.6875rem;
+  --text-tag--line-height: 0.875rem;
+  --text-tag--font-weight: 700;
+  /* Tailwind 기본 ease-out을 DESIGN 값으로 덮어쓴다 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 라이트 전용. 다크에서는 kit이 dark:shadow-none을 붙인다 */
+  --shadow-card: 0 2px 8px rgb(10 6 30 / 0.12);
+}
+
+/* 테마에 따라 바뀌는 토큰: CSS 변수를 참조한다 */
 @theme inline {
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  /* shadcn 매핑 */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* DESIGN 1-1 표면·강조 */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-amber: var(--accent-amber);
+
+  /* DESIGN 1-2 컷 상태 9종 */
+  --color-cut-open: var(--cut-open);
+  --color-cut-assigned: var(--cut-assigned);
+  --color-cut-rough: var(--cut-rough);
+  --color-cut-lineart: var(--cut-lineart);
+  --color-cut-color: var(--cut-color);
+  --color-cut-done: var(--cut-done);
+  --color-cut-approved: var(--cut-approved);
+  --color-cut-empty: var(--cut-empty);
+  --color-cut-alert: var(--cut-alert);
+
+  /* DESIGN 3절 반경. xl~4xl은 shadcn 계산식 그대로 */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-glow: var(--glow-primary);
 }
 
+/* 라이트 */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
+
+  /* DESIGN 1-1 */
+  --background: #FFFFFF;
+  --surface: #F3F0FF;
+  --surface-raised: #FFFFFF;
+  --foreground: #1A1433;
+  --muted-foreground: #6E6890;
+  --border: #E2DCF7;
+  --primary: #7350F5;
+  --primary-foreground: #FFFFFF;
+  --accent-cyan: #0E8FA3;
+  --accent-pink: #E0336F;
+  --accent-amber: #C77F00;
+  --destructive: #D0282E;
+
+  /* DESIGN 1-2 */
+  --cut-open: #7C5CFF;
+  --cut-assigned: #5B6CFF;
+  --cut-rough: #FFB238;
+  --cut-lineart: #FFC970;
+  --cut-color: #FF8FB8;
+  --cut-done: #22B8CF;
+  --cut-approved: #2BD9A0;
+  --cut-empty: #6E6890;
+  --cut-alert: #FF4F8B;
+
+  /* DESIGN 6절: 모드마다 다른 shadcn 매핑 */
+  --secondary: var(--surface);
+  --accent: var(--surface);
+
+  /* 테마와 무관한 값 (DESIGN 3·4절) */
+  --radius: 12px;
+  --glow-primary: 0 0 0 3px rgb(124 92 255 / 0.35);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 360ms;
 }
 
+/* 다크 (기본) */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  /* DESIGN 1-1 */
+  --background: #1A1433;
+  --surface: #2B2350;
+  --surface-raised: #362C63;
+  --foreground: #FFFFFF;
+  --muted-foreground: #B9B2D9;
+  --border: #3E3570;
+  --primary: #7350F5;
+  --primary-foreground: #FFFFFF;
+  --accent-cyan: #22B8CF;
+  --accent-pink: #FF4F8B;
+  --accent-amber: #FFB238;
+  --destructive: #FF5A5F;
+
+  /* DESIGN 1-2 */
+  --cut-open: #7C5CFF;
+  --cut-assigned: #5B6CFF;
+  --cut-rough: #FFB238;
+  --cut-lineart: #FFC970;
+  --cut-color: #FF8FB8;
+  --cut-done: #22B8CF;
+  --cut-approved: #2BD9A0;
+  --cut-empty: #6E6890;
+  --cut-alert: #FF4F8B;
+
+  /* DESIGN 6절: 모드마다 다른 shadcn 매핑 */
+  --secondary: var(--surface-raised);
+  --accent: var(--surface-raised);
+}
+
+/*
+ * DESIGN 6절: 두 모드에서 같은 shadcn 매핑.
+ * var()는 선언된 요소에서 풀리므로 .dark에도 다시 선언해 .dark가 붙은 요소의 값을 따르게 한다.
+ */
+:root,
+.dark {
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --muted: var(--surface);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--cut-open);
+  --chart-2: var(--accent-cyan);
+  --chart-3: var(--accent-pink);
+  --chart-4: var(--accent-amber);
+  --chart-5: var(--cut-approved);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
+
   html {
     @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* DESIGN 2절: 한글 어절 단위 줄바꿈 */
+    word-break: keep-all;
+    /* 360px에서 긴 닉네임·URL이 넘치지 않게 */
+    overflow-wrap: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
     }
+  }
 }
