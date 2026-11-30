@@ -61,7 +61,7 @@ export const isExempt = isHarnessPath;
 export const MAINTENANCE_BRANCH = /^(chore\/harness-|docs\/)[a-z0-9][a-z0-9._-]*$/;
 export const isMaintenanceBranch = (name) => MAINTENANCE_BRANCH.test(name || "");
 
-// 루트 .gitignore는 .env 파일 무시 규칙(.env, .env.*)을 항상 포함해야 한다. (CLAUDE.md 코딩 컨벤션)
+// 루트 .gitignore는 .env 파일 무시 규칙(.env, .env.*)을 항상 포함해야 한다. (docs/harness/RULES.md 4절)
 export function gitignoreMissingEnvRules(content) {
   const lines = String(content).split(/\r?\n/).map((l) => l.trim());
   const missing = [];

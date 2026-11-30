@@ -28,7 +28,7 @@ const text = [ti.content, ti.new_string, ti.new_source, ...(ti.edits || []).map(
 if (!isEnvFile(rel)) {
   const hit = findSecret(text);
   if (hit) {
-    block(`API 키·비밀값으로 보이는 문자열(${hit})을 코드에 쓰려고 합니다. 값은 .env.local에 두고 process.env로 읽으세요. (CLAUDE.md 코딩 컨벤션)`);
+    block(`API 키·비밀값으로 보이는 문자열(${hit})을 코드에 쓰려고 합니다. 값은 .env.local에 두고 process.env로 읽으세요. (docs/harness/RULES.md 4절)`);
   }
 }
 
