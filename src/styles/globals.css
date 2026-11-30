@@ -95,6 +95,10 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   --shadow-glow: var(--glow-primary);
+
+  /* DESIGN 2절 글꼴. --font-pretendard는 next/font/local(src/styles/fonts.ts)이 <html>에 정의한다 */
+  --font-sans: var(--font-pretendard), "Malgun Gothic", system-ui, sans-serif;
+  --font-heading: var(--font-pretendard), "Malgun Gothic", system-ui, sans-serif;
 }
 
 /* 라이트 */

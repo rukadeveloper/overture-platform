@@ -81,8 +81,8 @@ P1 기능 1의 테스트가 다크·라이트에서 각각 아래 쌍을 검사�
 | `text-tag` | 11/14px, 700, 대문자 영문 (`CUT 03`) |
 
 - 한글 줄바꿈: 본문에 `word-break: keep-all`을 기본 적용한다.
-- 폰트 파일: Pretendard 공식 배포본의 가변 woff2 하나를 `next/font/local`로 쓴다. 서브셋판을 우선하며 실측 크기는 P1 기능 2에서 기록한다. 폰트 파일과 OFL 전문은 `src/styles/fonts/pretendard/`에 둔다. 배포본을 직접 잘라내거나 변환하지 않는다.
-- KS X 1001 서브셋판을 쓰면 그 범위 밖의 드문 음절은 대체 글꼴로 보인다(어떤 음절이 빠지는지는 기능 2에서 확인해 기록한다).
+- 폰트 파일: Pretendard 1.3.9 공식 배포본의 **전체 가변판** `PretendardVariable.woff2`(2,057,688 B, 굵기 45~920) 하나를 `next/font/local`로 쓴다. 폰트 파일과 OFL 전문(Reserved Font Name "Pretendard")은 `src/styles/fonts/pretendard/`에 둔다. 배포본을 직접 잘라내거나 변환하지 않는다.
+- 배포본에 가변 서브셋판이 없어(가변은 전체판·동적 서브셋만, 서브셋은 고정 굵기판만) 전체판을 택했다. 드문 음절도 빠지지 않는 대신 첫 방문 때 약 2MB를 내려받는다(preload는 `Link` 응답 헤더로 나간다). 성능 점검 때 고정 굵기 서브셋(약 1.08MB, 2,780음절) 전환을 다시 검토한다.
 - `text-*` 6종은 Tailwind 유틸리티(`text-display` 등)로 등록하고, `@/lib/utils`의 `cn` 병합 규칙에도 등록한다.
 
 ## 3. 형태·간격·그림자
