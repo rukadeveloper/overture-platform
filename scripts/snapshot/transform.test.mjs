@@ -11,11 +11,13 @@ import {
   classifyCssUrl,
   escapeHtml,
   findCssProblems,
+  findHostReference,
   isScriptUrl,
   parseCliArgs,
   replaceLinkWithStyle,
   resolveStylesheetHref,
   rewriteCssUrls,
+  stripCssComments,
   stripRuntime,
   stripSourceMapComments,
   toSrcdoc,
@@ -490,5 +492,96 @@ describe("PR #11 회귀: 스타일시트 처리(run.mjs)", () => {
       ["style", null, "s{}"],
       ["style", null, "y{}"],
     ]);
+  });
+});
+
+describe("PR #11 2차 권고 회귀 (기능 10)", () => {
+  const page = (body, head = "") => `<!DOCTYPE html><html><head>${head}</head><body>${body}</body></html>`;
+
+  describe("권고 1 — SVG 애니메이션 values의 `;` 목록", () => {
+    it.each([
+      ["#a;javascript:alert(1)", "values"],
+      ["#a; javascript:alert(1)", "values"],
+      ["#a;\u0001vbscript:x", "VALUES"],
+    ])("isScriptUrl(%j, %s) → 실행 URL", (value, name) => {
+      expect(isScriptUrl(value, name)).toBe(true);
+    });
+
+    it.each([
+      ['<svg><a href="#x"><animate attributeName="href" values="#x;javascript:alert(1)" dur="1s"></animate><text>x</text></a></svg>', "values 목록"],
+      ['<svg><a href="#x"><animate attributeName="href" from="#x" to="#y"></animate><text>x</text></a></svg>', "href를 바꾸는 animate(값이 안전해도)"],
+      ['<svg><a href="#x"><set attributeName="xlink:href" to="#y"></set><text>x</text></a></svg>', "xlink:href를 바꾸는 set"],
+    ])("%s → throw (%s)", (body) => {
+      expect(() => assertSelfContained(page(body))).toThrow(/실행·외부 참조/);
+    });
+
+    it("href가 아닌 속성을 바꾸는 애니메이션은 통과한다", () => {
+      const body = '<svg><rect width="1" height="1"><animate attributeName="opacity" values="0;1;0" dur="1s"></animate></rect></svg>';
+      expect(() => assertSelfContained(page(body))).not.toThrow();
+    });
+  });
+
+  describe("권고 2 — CSS 문자열·따옴표 없는 url() 안의 /* 는 주석이 아니다", () => {
+    it.each([
+      ['a::before{content:"/*"} b{background:url(https://example.com/x.png)} c::after{content:"*/"}', "큰따옴표 문자열"],
+      ["a::before{content:'/*'} b{background:url(https://example.com/x.png)} c{content:'*/'}", "작은따옴표 문자열"],
+      ['a{background:url(assets/a/*b.png)} b{background:url(https://example.com/x.png)} c{content:"*/"}', "따옴표 없는 url()"],
+      ['a::before{content:"\\"/*"} b{background:url(https://example.com/x.png)} /* 닫힘 */', "이스케이프된 따옴표 뒤"],
+    ])("%s → 외부 url()을 찾는다 (%s)", (css) => {
+      expect(findCssProblems(css)).toEqual(expect.arrayContaining([expect.stringMatching(/CSS url\(\) 대상 https:/)]));
+    });
+
+    it("진짜 주석은 지운다(라이선스 주석의 주소 등)", () => {
+      expect(stripCssComments('/* https://example.com */a{content:"x"}/* 끝')).toBe(' a{content:"x"} ');
+      expect(findCssProblems("/*! License https://example.com */ a{color:red}")).toEqual([]);
+    });
+  });
+
+  describe("권고 3 — 쉼표 분할은 srcset류 URL 속성만", () => {
+    it.each([
+      ['<img src="assets/a.png" alt="강의, JavaScript: 기초">', "alt"],
+      ['<p title="메모, javascript: 키워드">x</p>', "title"],
+      ['<button aria-label="이전, vbscript: 아님">x</button>', "aria-label"],
+    ])("%s → 통과 (%s 글자 속성)", (body) => {
+      expect(() => assertSelfContained(page(body))).not.toThrow();
+    });
+
+    it("srcset·imagesrcset의 쉼표 조각, 글자 속성 맨 앞 실행 URL은 여전히 잡는다", () => {
+      expect(isScriptUrl("a.png 1x, javascript:alert(1) 2x", "srcset")).toBe(true);
+      expect(isScriptUrl("a.png 1x, javascript:alert(1) 2x", "imagesrcset")).toBe(true);
+      expect(isScriptUrl("강의, JavaScript: 기초", "alt")).toBe(false);
+      expect(isScriptUrl("javascript:alert(1)", "title")).toBe(true);
+      expect(() => assertSelfContained(page('<p title="javascript:alert(1)">x</p>'))).toThrow(/실행 URL/);
+    });
+  });
+
+  describe("권고 6 — --base 호스트는 URL 단위로 검사", () => {
+    it.each([
+      ['<a href="http://dev:3000/x">x</a>', "dev"],
+      ['<img src="//dev/x.png" alt="">', "dev"],
+      ["<p>생성: dev:3000</p>", "dev:3000"],
+      ["<p>http://127.0.0.1:3001/a</p>", "127.0.0.1:3001"],
+      ["<p>//127.0.0.1/a</p>", "127.0.0.1"],
+    ])("%s 에 %s 참조가 있다", (html, host) => {
+      expect(findHostReference(html, host)).toBe(true);
+    });
+
+    it.each([
+      ["<p>dev 서버에서 만든 devkit 화면</p>", "dev"],
+      ["<p>dev:30001</p>", "dev:3000"],
+      ["<p>mydev:3000</p>", "dev:3000"],
+      ["<p>127.0.0.10</p>", "127.0.0.1"],
+      ["<p>//devkit/x</p>", "dev"],
+    ])("%s 에는 %s 참조가 없다(짧은 호스트명 오탐 제거)", (html, host) => {
+      expect(findHostReference(html, host)).toBe(false);
+    });
+
+    it("run.mjs가 넘기는 host·hostname 쌍으로 검사한다 — 글자 속 짧은 이름은 통과, URL은 throw", () => {
+      const hosts = ["dev:3000", "dev"];
+      expect(() => assertSelfContained(page("<p>dev 환경에서 생성</p>"), { hosts })).not.toThrow();
+      expect(() => assertSelfContained(page('<a href="http://dev:3000/">x</a>'), { hosts })).toThrow(/dev:3000 참조/);
+      // localhost는 언제나 단순 포함으로 엄격하게 본다
+      expect(() => assertSelfContained(page("<p>localhost</p>"))).toThrow(/localhost 참조/);
+    });
   });
 });

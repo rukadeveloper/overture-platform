@@ -986,4 +986,30 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
     }
     expect(violations, violations.join("\n")).toEqual([]);
   });
+
+  /*
+   * 예외 고정(PR #17 권고): `.svg`는 검사 확장자가 아니다. 브라우저 탭 아이콘은 페이지 CSS 변수를 읽을 수 없어
+   * `app/icon.svg`만 색 값을 파일 안에 둔다. 다른 SVG가 생기거나 아이콘 색이 DESIGN 밖으로 나가면 실패한다.
+   */
+  const listSvgFiles = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return listSvgFiles(full);
+      return /\.svg$/i.test(entry.name) ? [path.relative(ROOT, full).replace(/\\/g, "/")] : [];
+    });
+
+  it("src 아래 .svg는 app/icon.svg 하나뿐이다(색 검사 예외는 이 파일만)", () => {
+    expect(listSvgFiles(SRC_DIR)).toEqual(["src/app/icon.svg"]);
+  });
+
+  it("icon.svg의 색은 모두 DESIGN 1-1·1-2 표의 16진수 값이고, 다른 색 표기(이름 색·색 함수)는 없다", () => {
+    const svg = readFileSync(path.resolve(ROOT, "src/app/icon.svg"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    const allowed = new Set(readColorRows().flatMap((r) => [r.dark, r.light]).map((h) => h.toLowerCase()));
+    const hexes = [...svg.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase());
+    expect(hexes.length).toBeGreaterThan(0);
+    expect(hexes.filter((h) => !allowed.has(h))).toEqual([]);
+    // fill·stroke 값은 16진수만(이름 색·rgb() 등 금지, none·currentColor는 허용)
+    const paints = [...svg.matchAll(/\b(?:fill|stroke|stop-color|flood-color)="([^"]*)"/gi)].map((m) => m[1]);
+    expect(paints.filter((v) => !/^(?:#[0-9a-f]{3,8}|none|currentColor)$/i.test(v))).toEqual([]);
+  });
 });

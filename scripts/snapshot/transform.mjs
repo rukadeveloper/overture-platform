@@ -165,14 +165,32 @@ export function replaceLinkWithStyle(link, css) {
 /**
  * 브라우저 URL 파서처럼 값을 정리한 뒤 실행 URL(`javascript:`, `vbscript:`)인지 본다.
  * 탭·줄바꿈은 어디에 있든 무시되고(`java&#9;script:`), 앞뒤 C0 제어 문자·공백은 잘린다(`&#1;javascript:`).
- * srcset처럼 쉼표로 여러 URL을 담는 값도 조각마다 본다(PR #11 권고 2).
+ * 값 전체를 보고, 목록 속성은 조각마다도 본다:
+ * - `attributeName`이 srcset·imagesrcset → 쉼표 조각(PR #11 권고 2), `values`(SVG 애니메이션) → `;` 조각
+ *   (`values="#a;javascript:…"`, PR #11 2차 권고 1).
+ * - 그 밖의 속성(alt·title·aria-label 같은 글자)은 쉼표로 나누지 않는다 — "강의, JavaScript: 기초" 오탐 제거
+ *   (PR #11 2차 권고 3).
+ * - 속성 이름을 모르면(생략) 쉼표·`;` 모두로 나눠 보수적으로 본다.
+ * @param {string} value
+ * @param {string} [attributeName]
  */
-export function isScriptUrl(value) {
+export function isScriptUrl(value, attributeName) {
   const cleaned = String(value).replace(/[\t\n\r]/g, "");
-  return [cleaned, ...cleaned.split(",")].some((part) =>
-    /^(?:javascript|vbscript):/i.test(part.replace(/^[\x00-\x20]+/, "")),
-  );
+  const name = attributeName?.toLowerCase();
+  let separator = null;
+  if (name === undefined) separator = /[,;]/;
+  else if (COMMA_LIST_ATTRIBUTES.has(name)) separator = /,/;
+  else if (SEMICOLON_LIST_ATTRIBUTES.has(name)) separator = /;/;
+  const parts = separator ? [cleaned, ...cleaned.split(separator)] : [cleaned];
+  return parts.some((part) => /^(?:javascript|vbscript):/i.test(part.replace(/^[\x00-\x20]+/, "")));
 }
+
+/** 쉼표로 여러 URL 후보를 담는 속성(srcset류) */
+const COMMA_LIST_ATTRIBUTES = new Set(["srcset", "imagesrcset"]);
+/** `;`로 여러 값을 담는 SVG 애니메이션 속성 */
+const SEMICOLON_LIST_ATTRIBUTES = new Set(["values"]);
+/** SVG 애니메이션 요소. href를 바꾸는 애니메이션은 값과 상관없이 막는다(PR #11 2차 권고 1의 두 번째 방어). */
+const SVG_ANIMATION_ELEMENTS = new Set(["animate", "set", "animatemotion", "animatetransform"]);
 
 /** URL을 담는 속성. 이 값들은 자원을 불러오거나(리소스) 이동한다(내비게이션). */
 const URL_ATTRIBUTES = new Set([
@@ -224,6 +242,43 @@ function decodeCssEscapes(css) {
     .replace(/\\([^\n])/g, "$1");
 }
 
+/**
+ * CSS 주석을 지운다. 문자열(큰·작은따옴표)과 따옴표 없는 `url(…)` 안의 `/*`는 주석 시작이 아니므로 건너뛴다
+ * (PR #11 2차 권고 2: `content:"/*"` 뒤의 `url(https:…)`이 주석으로 숨던 경로). 닫히지 않은 주석은 끝까지 지운다.
+ * 문자열은 같은 따옴표나 줄바꿈에서 끝난다(CSS에서 줄바꿈은 잘못된 문자열을 끝낸다). 백슬래시 다음 글자는 건너뛴다.
+ */
+export function stripCssComments(css) {
+  const text = String(css);
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== ch && text[j] !== "\n") j += text[j] === "\\" ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if ((ch === "u" || ch === "U") && !/[\w-]/.test(text[i - 1] ?? "") && /^url\(\s*[^\s"')]/i.test(text.slice(i, i + 64))) {
+      const end = text.indexOf(")", i);
+      const stop = end < 0 ? text.length : end + 1;
+      out += text.slice(i, stop);
+      i = stop;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end < 0 ? text.length : end + 2;
+      out += " ";
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
 const CSS_URL_ANY = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
 const CSS_IMAGE_SET = /image-set\(([^;{}]*)\)/gi;
 const CSS_STRING = /"([^"]*)"|'([^']*)'/g;
@@ -236,7 +291,7 @@ const CSS_STRING = /"([^"]*)"|'([^']*)'/g;
  */
 export function findCssProblems(css) {
   const problems = [];
-  const text = decodeCssEscapes(String(css).replace(/\/\*[\s\S]*?\*\//g, ""));
+  const text = decodeCssEscapes(stripCssComments(css));
   if (/@import/i.test(text)) problems.push("CSS @import");
   const checkTarget = (target, kind) => {
     const url = target.trim();
@@ -254,13 +309,33 @@ export function findCssProblems(css) {
   return problems;
 }
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * `--base` 호스트가 URL로 남아 있는지 본다(PR #11 2차 권고 6 — 단순 포함 검사는 짧은 호스트명이면 오탐).
+ * - 포트가 있는 호스트(`127.0.0.1:3001`): 앞뒤가 호스트 글자(영숫자·`_`·`.`·`-`)가 아닌 토큰으로 나오면 참조.
+ * - 포트 없는 호스트명(`dev`, `127.0.0.1`): URL authority 자리(`//호스트`, `\\호스트`)에 나올 때만 참조.
+ * `localhost`는 collectProblems가 따로 늘 단순 포함으로 검사한다(긴 고유 이름이라 오탐이 없고, 엄격한 쪽이 안전).
+ * @param {string} html
+ * @param {string} host
+ */
+export function findHostReference(html, host) {
+  if (!host) return false;
+  const h = escapeRegExp(host.toLowerCase());
+  const pattern = host.includes(":")
+    ? `(?<![\\w.-])${h}(?!\\d)`
+    : `(?:\\/\\/|\\\\\\\\)${h}(?![\\w.-])`;
+  return new RegExp(pattern).test(html.toLowerCase());
+}
+
 function collectProblems(html, hosts, label) {
   const problems = [];
   const at = (text) => (label ? `${label}: ${text}` : text);
   if (/<script/i.test(html)) problems.push(at("<script"));
   if (html.includes("/_next/")) problems.push(at("/_next/ 참조"));
-  for (const host of ["localhost", ...hosts]) {
-    if (host && html.toLowerCase().includes(host.toLowerCase())) problems.push(at(`${host} 참조`));
+  if (html.toLowerCase().includes("localhost")) problems.push(at("localhost 참조"));
+  for (const host of hosts) {
+    if (host && host.toLowerCase() !== "localhost" && findHostReference(html, host)) problems.push(at(`${host} 참조`));
   }
   const dom = new JSDOM(html);
   // 변형 XSS(mXSS) 방어: 한 번 직렬화해 다시 읽은 결과가 달라지면, 이 검사가 본 트리와 브라우저가 만들 트리가
@@ -288,7 +363,10 @@ function collectProblems(html, hosts, label) {
           continue;
         }
         // URL 속성 밖도 본다(SVG <set to="javascript:…"> 같은 경로). 오탐이면 스냅샷 생성이 실패하는 안전한 쪽이다.
-        if (isScriptUrl(value)) problems.push(at(`실행 URL <${tag} ${name}>`));
+        if (isScriptUrl(value, lower)) problems.push(at(`실행 URL <${tag} ${name}>`));
+        if (SVG_ANIMATION_ELEMENTS.has(tag.toLowerCase()) && lower === "attributename" && /^(?:xlink:)?href$/i.test(value.trim())) {
+          problems.push(at(`href를 바꾸는 SVG 애니메이션 <${tag}>`));
+        }
         if (lower === "style") problems.push(...findCssProblems(value).map(at));
         if (URL_ATTRIBUTES.has(lower)) {
           for (const candidate of urlCandidates(lower, value)) {

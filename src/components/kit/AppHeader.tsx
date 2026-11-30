@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 import { Logo } from "./Logo";
+import { SHELL_GUTTER } from "./shell-layout";
 import { ThemeToggle } from "./ThemeToggle";
 
 export type AppHeaderVariant = "public" | "app";
@@ -23,7 +24,7 @@ export function AppHeader({ variant, className }: AppHeaderProps) {
       data-variant={variant}
       className={cn("sticky top-0 z-30 h-14 border-b border-border bg-background/90 backdrop-blur", className)}
     >
-      <div className="mx-auto flex h-full w-full max-w-6xl min-w-0 items-center gap-2 px-4 lg:px-8">
+      <div className={cn("mx-auto flex h-full w-full max-w-6xl min-w-0 items-center gap-2", SHELL_GUTTER)}>
         <Link href={LOGO_HREF[variant]} className="mr-auto min-w-0 rounded-sm">
           <Logo />
         </Link>

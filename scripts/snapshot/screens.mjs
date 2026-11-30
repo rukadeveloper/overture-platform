@@ -25,7 +25,7 @@ export const SCREENS = [
   {
     // 셸 화면은 내용이 한 화면보다 짧아 iframe 높이가 곧 뷰포트다(하단 고정 탭이 iframe 아래 끝에 붙는다).
     // 2026-11-30 실측(P1 기능 9, headless Chrome): / 와 /home 모두 1280·360에서 내용이 800px 뷰포트 안에 든다
-    // (공개 홈 본문 끝 약 300px, 앱 홈 빈 상태 끝 약 380px). 기능 10에서 상태 미리보기를 더한다.
+    // (공개 홈 본문 끝 약 300px, 앱 홈 빈 상태 끝 약 380px). 기능 10 상태 변형은 아래 실측 주석.
     id: "p1_app-shell",
     title: "P1 앱 셸",
     variants: [
@@ -43,7 +43,30 @@ export const SCREENS = [
         widths: [1280, 360],
         height: { 1280: 900, 360: 800 },
       },
+      // P1 기능 10: 셸 상태. 로딩·오류는 개발 전용 미리보기(/dev/shell/*)로 셸 안 상태를 그린다.
+      {
+        label: "로딩",
+        path: "/dev/shell/loading",
+        themes: ["dark"],
+        widths: [1280, 360],
+        height: { 1280: 700, 360: 700 },
+      },
+      {
+        label: "오류",
+        path: "/dev/shell/error",
+        themes: ["dark"],
+        widths: [1280, 360],
+        height: { 1280: 700, 360: 700 },
+      },
+      {
+        // 없는 주소 → root not-found. 응답 상태 404를 기대한다(run.mjs가 status를 확인).
+        label: "찾을 수 없음",
+        path: "/__snapshot-not-found",
+        status: 404,
+        themes: ["dark"],
+        widths: [360],
+        height: { 360: 700 },
+      },
     ],
   },
-  // 기능 10에서 "p1_app-shell"에 셸 상태(로딩·오류·없는 화면) 변형 추가
 ];
