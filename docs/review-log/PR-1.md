@@ -114,3 +114,53 @@
 
 - Vercel 배포 관련 오류: 없음
 - 단계 범위 규칙: 하네스 정비 PR이라 적용하지 않음
+
+## 리뷰 4 — 2026-11-30
+
+<!-- REVIEWED_SHA: 1673a90ccc67091335c34536503973c5c05bda15 -->
+<!-- LOCAL_VERIFY: N/A -->
+<!-- REVIEW_STATUS: PASS -->
+
+> 사용자 결정으로 GitHub Actions를 쓰지 않게 되어 `ci.yml`을 삭제하고, PR 검증을 `/review`의 로컬 검증으로 옮겼다. 3차의 유일한 FAIL 사유(CI 결제 잠금)가 해소되었다.
+
+### 로컬 검증
+
+| 명령 | 결과 |
+|------|------|
+| npm ci / tsc / test / build | 해당 없음 — `package.json` 없음 (P0 이전, 하네스·문서만 바뀐 PR) |
+
+### 이전 차단 이슈 해결 여부
+
+| 회차-# | 상태 | 근거 |
+|--------|------|------|
+| 3-1 CI 결제 잠금 | 해소 (사용자 결정) | `ci.yml` 삭제, develop 필수 체크 해제, 저장소 Actions 비활성화 — 리뷰어가 `gh api`로 확인. 검증은 `/review` 로컬 검증 + 커밋 단계 `verify.mjs` |
+| 1-1, 1-2, 2-1, 2-2 | 해결 유지 | 3차 이후 Hook 변경 없음 (`git diff 6bd51f3..HEAD -- .claude/hooks` 0바이트) |
+
+### 확인 사항
+
+- GitHub 설정: develop·main 필수 체크 없음, PR 필수(승인 0), enforce_admins, 강제 push·삭제 금지 유지, 기본 브랜치 develop, Actions 비활성
+- 체크가 없을 때 머지 Hook은 `gh pr checks` 실패(null)를 건너뛰어 오동작하지 않음
+- 검증 책임 이전이 스킬·에이전트·문서 간에 일치함 → 하네스 약화 아님
+
+### 차단 이슈
+
+없음
+
+### 권고 (머지는 막지 않음)
+
+| # | 파일:줄 | 내용 |
+|---|---------|------|
+| 1 | PR #1 제목·본문 | 아직 "CI 검증 추가"로 남아 squash 커밋 제목이 됨 → 머지 전 `gh pr edit`로 수정 (head 불변, 재리뷰 불필요) |
+| 2 | `review/SKILL.md:19` | PR head 체크아웃을 보장하는 명령 없음 → `gh pr checkout {번호}`와 `git rev-parse HEAD` = `headRefOid` 확인 추가 |
+| 3 | `review/SKILL.md:19-28` | 로컬 검증은 develop과 합친 결과가 아님 → `git merge-base --is-ancestor origin/develop HEAD` 실패 시 rebase 요구 |
+| 4 | `guard-bash.mjs:337-340` | 머지 Hook이 `LOCAL_VERIFY`를 읽지 않음 → 마지막 회차 `LOCAL_VERIFY`가 PASS(`package.json` 없을 때만 N/A)인지 확인 |
+| 5 | `review/SKILL.md:59` | 하네스 약화 대상에서 `.github/` 전체가 빠짐 → `.github/`와 저장소 설정 변경을 대상에 유지 |
+| 6 | `guard-bash.mjs:14, 314, 365-366`, `.gitattributes:1` | "CI" 문구를 "외부 체크"로 정리 |
+
+권고 2~6과 3차 권고 1~6은 다음 정비 PR 후보로 둔다.
+
+### 제외한 항목
+
+- Vercel 배포 관련 오류: 없음 (체크 자체가 없음)
+- 단계 범위 규칙: 하네스 정비 PR이라 적용하지 않음 (변경 파일 모두 하네스 경로)
+- `CLAUDE.md` 변경 이력의 과거 CI 언급: 이력 행이라 제외
