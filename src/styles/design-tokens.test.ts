@@ -374,6 +374,23 @@ describe("@theme inline 등록", () => {
     expect(resolve(MODES.dark, "--ring")).toBe(resolve(MODES.dark, "--primary"));
   });
 
+  it.each(["--font-sans", "--font-heading"])(
+    "%s는 next/font 변수(--font-pretendard)로 시작하고 DESIGN 2절 대체 글꼴이 뒤따른다",
+    (name) => {
+      const fallback = section("## 2.").match(/대체 `([^`]+)`/)?.[1];
+      expect(fallback, "DESIGN 2절 대체 글꼴").toBe('"Malgun Gothic", system-ui, sans-serif');
+      expect(themeInline.get(name)).toBe(`var(--font-pretendard), ${fallback}`);
+    },
+  );
+
+  it("글꼴 변수는 자기 자신이나 서로를 참조하지 않는다(순환 참조 금지, PR #4 권고 1)", () => {
+    const fontVars = [...themeInline.entries()].filter(([k]) => k.startsWith("--font-"));
+    expect(fontVars.map(([k]) => k).sort()).toEqual(["--font-heading", "--font-sans"]);
+    for (const [name, value] of fontVars) {
+      expect(value, name).not.toMatch(/var\(--font-(?:sans|heading)\b/);
+    }
+  });
+
   it("시스템 테마 설정(prefers-color-scheme)을 따르지 않는다", () => {
     expect(css).not.toMatch(/prefers-color-scheme/);
   });

@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import RootLayout from "@/app/layout";
+
+// next/font/local은 Next 컴파일러 변환이 있어야 실행된다. Vitest에서는 결과 객체만 흉내 낸다.
+vi.mock("@/styles/fonts", () => ({
+  pretendard: { variable: "font-pretendard-test", className: "x" },
+}));
 
 function renderHtmlTag(): string {
   const html = renderToStaticMarkup(
@@ -14,13 +19,19 @@ function renderHtmlTag(): string {
   return htmlTag;
 }
 
+const htmlClasses = () =>
+  (renderHtmlTag().match(/\bclass="([^"]*)"/)?.[1] ?? "").split(/\s+/);
+
 describe("RootLayout", () => {
   it("<html>의 언어는 한국어다", () => {
     expect(renderHtmlTag()).toContain('lang="ko"');
   });
 
   it("서버 HTML은 항상 다크다(<html>에 dark 클래스)", () => {
-    const classAttr = renderHtmlTag().match(/\bclass="([^"]*)"/)?.[1] ?? "";
-    expect(classAttr.split(/\s+/)).toContain("dark");
+    expect(htmlClasses()).toContain("dark");
+  });
+
+  it("<html>에 Pretendard 변수 클래스와 dark가 함께 붙는다", () => {
+    expect(htmlClasses()).toEqual(expect.arrayContaining(["font-pretendard-test", "dark"]));
   });
 });
