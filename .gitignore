@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────
-# 환경 변수 — API 키는 .env.local에만 두고 절대 Git에 올리지 않는다 (CLAUDE.md)
+# 환경 변수 — API 키는 .env.local에만 두고 절대 Git에 올리지 않는다 (docs/harness/RULES.md 4절)
 # 이 두 규칙은 Hook(.claude/hooks/guard-edit.mjs)이 지키므로 지울 수 없다.
 # ─────────────────────────────────────────────
 .env
