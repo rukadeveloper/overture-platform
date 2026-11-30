@@ -25,6 +25,8 @@ const TODAY = "2026-12-01";
 const today = vi.fn(() => TODAY);
 
 beforeEach(() => {
+  // 테스트 중간에 기준일을 바꾼 테스트가 실패해도 다음 테스트는 항상 고정 기준일로 시작한다(PR #23 권고 5).
+  today.mockImplementation(() => TODAY);
   server.use(...createAuthHandlers({ today }));
 });
 
@@ -93,7 +95,6 @@ describe("GET /auth/session", () => {
     expect((await fetchSession())!.user.protection.isMinor).toBe(true);
     today.mockReturnValue("2027-01-01"); // diff 20 → 성인
     expect((await fetchSession())!.user.protection.isMinor).toBe(false);
-    today.mockReturnValue(TODAY);
   });
 });
 
@@ -181,6 +182,18 @@ describe("POST /onboarding/birth-year", () => {
       expect(body.code).toBe("ONBOARDING_STATE_MISMATCH");
     },
   );
+
+  it("가입을 마친 계정(complete)이 2013을 보내면 409이고 계정은 그대로다(차단·폐기 판정을 하지 않음)", async () => {
+    await scenario({ scenario: "adult" });
+    const before = getSessionAccount();
+    const { status, body } = await expectAuthError(postBirthYear({ birthYear: 2013 }));
+    expect(status).toBe(409);
+    expect(body.code).toBe("ONBOARDING_STATE_MISMATCH");
+    expect(getSessionAccount()).toEqual(before);
+    expect(await fetchSession()).toMatchObject({
+      user: { onboarding: "complete", protection: { isMinor: false } },
+    });
+  });
 
   it("기준일을 요청마다 읽는다(모듈 상수가 아님)", async () => {
     await signInNew();
@@ -334,7 +347,6 @@ describe("POST /__mock/auth/scenario", () => {
     today.mockReturnValue("2040-06-01");
     expect((await scenario({ scenario: "minor" }))!.user.protection.isMinor).toBe(true);
     expect((await scenario({ scenario: "adult" }))!.user.protection.isMinor).toBe(false);
-    today.mockReturnValue(TODAY);
   });
 
   it("알 수 없는 시나리오는 400", async () => {

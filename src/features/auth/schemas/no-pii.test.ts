@@ -9,7 +9,7 @@ import { isPiiKey } from "@/features/auth/testing/assert-no-pii-inputs";
 
 /*
  * P2 완료 조건 ① "실명·전화번호 입력 필드가 없음"(FR-4)을 계약 단계에서 고정한다.
- * auth 도메인(src/features/auth 아래 전부, src/mocks/auth)의 모든 .ts 모듈이 export하는 zod 스키마를 재귀로 돌며
+ * auth 도메인(src/features/auth·src/mocks/auth 아래 전부)의 모든 .ts·.tsx 모듈이 export하는 zod 스키마를 재귀로 돌며
  * 객체 키를 모으고, 금지 키가 0개인지 본다. 새 파일·새 스키마를 만들면 자동으로 검사 대상이 된다(PR #22 권고 5).
  * 정의 밖 키를 받아들이는 스키마(catchall이 never가 아닌 객체, 문자열 키 record)는 키를 다 알 수 없으므로
  * 실패한다(권고 4).
@@ -137,7 +137,11 @@ function collectKeys(schema: z.ZodType, path: string, out: Map<string, string[]>
  * import.meta.glob은 Vite(Vitest)가 변환 때 펼친다 — 인자는 리터럴이어야 한다.
  */
 const authModules = import.meta.glob<Record<string, unknown>>(
-  ["/src/features/auth/**/*.ts", "/src/mocks/auth/*.ts", "!**/*.test.ts"],
+  [
+    "/src/features/auth/**/*.{ts,tsx}",
+    "/src/mocks/auth/**/*.{ts,tsx}",
+    "!**/*.test.{ts,tsx}",
+  ],
   { eager: true },
 );
 
@@ -343,19 +347,19 @@ describe("응답은 모르는 키를 버리고, 요청은 거부한다", () => {
 });
 
 describe("검사 대상 자동 수집(PR #22 권고 5)", () => {
-  /** 디스크의 auth 도메인 .ts(테스트 제외). glob과 같은 범위: features/auth는 하위 전부, mocks/auth는 한 단계 */
-  function diskFiles(dir: string, recursive: boolean): string[] {
+  /** 디스크의 auth 도메인 .ts·.tsx(테스트 제외, 하위 폴더 전부). glob과 독립적으로 세어 누락을 드러낸다 */
+  function diskFiles(dir: string): string[] {
     return readdirSync(path.resolve(process.cwd(), dir), { withFileTypes: true }).flatMap((entry) => {
       const rel = `${dir}/${entry.name}`;
-      if (entry.isDirectory()) return recursive ? diskFiles(rel, true) : [];
-      return entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts") ? [`/${rel}`] : [];
+      if (entry.isDirectory()) return diskFiles(rel);
+      return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [`/${rel}`] : [];
     });
   }
 
   it("glob이 디스크의 auth 도메인 .ts 파일을 모두 불러온다(새 파일이 생기면 자동 포함)", () => {
     const onDisk = [
-      ...diskFiles("src/features/auth", true),
-      ...diskFiles("src/mocks/auth", false),
+      ...diskFiles("src/features/auth"),
+      ...diskFiles("src/mocks/auth"),
     ].sort();
     expect(Object.keys(authModules).sort()).toEqual(onDisk);
     expect(onDisk).toEqual(
@@ -368,6 +372,6 @@ describe("검사 대상 자동 수집(PR #22 권고 5)", () => {
   });
 
   it("테스트 파일은 수집하지 않는다", () => {
-    expect(Object.keys(authModules).some((f) => f.endsWith(".test.ts"))).toBe(false);
+    expect(Object.keys(authModules).some((f) => /\.test\.tsx?$/.test(f))).toBe(false);
   });
 });
