@@ -124,6 +124,7 @@
   --accent-pink: #E0336F;
   --accent-amber: #C77F00;
   --destructive: #D0282E;
+  --focus-ring: #7350F5;
 
   /* DESIGN 1-2 */
   --cut-open: #7C5CFF;
@@ -165,6 +166,7 @@
   --accent-pink: #FF4F8B;
   --accent-amber: #FFB238;
   --destructive: #FF5A5F;
+  --focus-ring: #9B85FF;
 
   /* DESIGN 1-2 */
   --cut-open: #7C5CFF;
@@ -196,7 +198,7 @@
   --accent-foreground: var(--foreground);
   --muted: var(--surface);
   --input: var(--border);
-  --ring: var(--primary);
+  --ring: var(--focus-ring);
   --chart-1: var(--cut-open);
   --chart-2: var(--accent-cyan);
   --chart-3: var(--accent-pink);
@@ -213,8 +215,9 @@
 }
 
 @layer base {
+  /* 브라우저 기본 포커스 윤곽선도 불투명 --ring(= --focus-ring)으로 그린다. 반투명(/50)은 3:1 미달(DESIGN 1-3) */
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   html {

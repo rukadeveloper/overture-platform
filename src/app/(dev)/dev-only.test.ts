@@ -11,8 +11,7 @@ vi.mock("next/navigation", () => ({
 describe("assertDevOnly", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
-    // restoreMocks는 vi.fn의 호출 기록을 지우지 않으므로 직접 지운다.
-    vi.clearAllMocks();
+    // vi.fn의 호출 기록은 vitest.config의 clearMocks가 테스트마다 지운다.
   });
 
   it("production에서는 notFound를 1회 호출해 404로 끝낸다", () => {

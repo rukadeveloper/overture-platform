@@ -8,6 +8,19 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+/** 목차 순서대로의 섹션 id. 섹션을 추가하면 여기에 한 줄을 더한다(숫자 포함 id도 허용). */
+const SECTION_IDS = [
+  "color",
+  "cut-status",
+  "typography",
+  "radius",
+  "shadow",
+  "motion",
+  "button",
+  "chip",
+  "card",
+];
+
 const CUT_STATUS_LABELS = [
   "모집 중",
   "배정됨",
@@ -58,19 +71,49 @@ describe("KitGalleryPage (/dev/kit)", () => {
     expect(within(section).getByText("--cut-alert")).toBeInTheDocument();
   });
 
-  it("토큰 견본 6묶음이 목차 링크와 같은 id의 섹션으로 있다", () => {
+  it("목차 링크가 기대한 섹션 id를 순서대로 가리키고, 섹션 수와 링크 수가 같다", () => {
     const { container } = render(<KitGalleryPage />);
 
     const toc = screen.getByRole("navigation", { name: "목차" });
-    const links = within(toc).getAllByRole("link");
-    expect(links).toHaveLength(6);
+    const hrefs = within(toc)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(SECTION_IDS.map((id) => `#${id}`));
 
-    for (const link of links) {
-      const hash = link.getAttribute("href");
-      expect(hash).toMatch(/^#[a-z-]+$/);
-      const section = container.querySelector(`section${hash}`);
-      expect(section).not.toBeNull();
-      expect(section).toHaveAttribute("aria-labelledby", `${hash?.slice(1)}-title`);
+    const sections = container.querySelectorAll("section[id]");
+    expect(sections).toHaveLength(hrefs.length);
+    for (const id of SECTION_IDS) {
+      const section = container.querySelector(`section[id="${id}"]`);
+      expect(section, id).not.toBeNull();
+      expect(section).toHaveAttribute("aria-labelledby", `${id}-title`);
     }
+  });
+
+  it("kit 섹션(버튼·칩·카드)에 기능 5 컴포넌트 견본이 있다", () => {
+    render(<KitGalleryPage />);
+
+    const buttons = screen.getByRole("region", { name: "버튼" });
+    for (const variant of ["primary", "secondary", "outline", "ghost", "destructive"]) {
+      // 변형마다 sm·md·lg·icon 4개
+      expect(buttons.querySelectorAll(`[data-variant="${variant}"]`).length, variant).toBeGreaterThanOrEqual(4);
+    }
+    expect(within(buttons).getByText("임시 저장", { selector: "[aria-busy='true']" })).toBeDisabled();
+    expect(within(buttons).getByRole("link", { name: "카드 견본으로 이동" })).toHaveAttribute(
+      "href",
+      "#card",
+    );
+
+    const chips = screen.getByRole("region", { name: "칩" });
+    expect(chips.querySelectorAll("[data-tone]:not(button)")).toHaveLength(8); // 정적 칩 4톤 × 2크기
+    const toggles = within(chips).getAllByRole("button");
+    expect(toggles.some((t) => t.getAttribute("aria-pressed") === "true")).toBe(true);
+    expect(toggles.some((t) => t.getAttribute("aria-pressed") === "false")).toBe(true);
+    expect(toggles.some((t) => t.hasAttribute("disabled"))).toBe(true);
+
+    const cards = screen.getByRole("region", { name: "카드" });
+    for (const variant of ["surface", "raised", "outline"]) {
+      expect(cards.querySelector(`[data-slot="card"][data-variant="${variant}"]`), variant).not.toBeNull();
+    }
+    expect(cards.querySelector('[data-interactive="true"]')).not.toBeNull();
   });
 });

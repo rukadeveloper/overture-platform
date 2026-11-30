@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export type GallerySectionProps = {
-  /** 목차 앵커 (예: "tokens", "button") */
+  /** 목차 앵커. 소문자·숫자·하이픈 (예: "color", "cut-status", "button") */
   id: string;
   /** h2 제목 */
   title: string;

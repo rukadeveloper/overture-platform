@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import { assertDevOnly } from "../../dev-only";
+import { ButtonSamples, ChipSamples } from "./_sections/ActionsSection";
+import { CardSamples } from "./_sections/CardSection";
 import { GallerySection } from "./_sections/GallerySection";
 import {
   ColorSwatches,
@@ -69,6 +71,25 @@ const SECTIONS: readonly KitSection[] = [
     title: "모션",
     description: "DESIGN 4절. 값만 적어 둡니다. 동작 줄이기 설정에서는 1ms로 줄어요.",
     Content: MotionTokens,
+  },
+  {
+    id: "button",
+    title: "버튼",
+    description:
+      "kit Button. 5가지 변형 × 4가지 크기와 상태. 포커스 표시는 2px 띄운 불투명 윤곽선이에요(Tab으로 확인).",
+    Content: ButtonSamples,
+  },
+  {
+    id: "chip",
+    title: "칩",
+    description: "kit Chip(정적)과 ToggleChip(선택형). 색 점은 꾸밈이고 의미는 라벨로 전합니다.",
+    Content: ChipSamples,
+  },
+  {
+    id: "card",
+    title: "카드",
+    description: "kit Card. 3가지 변형과 눌리는 카드(interactive).",
+    Content: CardSamples,
   },
 ];
 

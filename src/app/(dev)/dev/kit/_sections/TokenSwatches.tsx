@@ -1,6 +1,8 @@
 /**
- * DESIGN.md 토큰 견본. 색 값은 적지 않고 토큰 이름과 Tailwind 클래스만 보여준다
- * (값의 기준은 DESIGN.md·globals.css 한곳).
+ * DESIGN.md 토큰 견본. 색은 값을 적지 않고 토큰 이름과 Tailwind 클래스만 보여준다
+ * (색 값의 기준은 DESIGN.md·globals.css 한곳).
+ * 타이포·반경·모션의 `spec`·`value` 글자는 화면 표기용 사본이다. DESIGN 2~4절 값을 바꾸면 여기도 함께 고친다
+ * (실제 스타일은 클래스가 globals.css 값을 쓰므로 사본이 틀려도 견본 모양은 맞게 나온다).
  *
  * Tailwind는 소스에 완성된 클래스 문자열이 있어야 CSS를 만든다.
  * 그래서 견본 클래스는 아래 정적 배열에 통째로 적고 문자열을 조합하지 않는다.
@@ -21,6 +23,8 @@ const COLOR_SWATCHES = [
   { token: "--accent-pink", className: "bg-accent-pink", usage: "리퀘스트 강조, 확인 필요" },
   { token: "--accent-amber", className: "bg-accent-amber", usage: "페스타 강조, 진행 중" },
   { token: "--destructive", className: "bg-destructive", usage: "삭제, 무산" },
+  // --focus-ring은 Tailwind 색으로 따로 등록하지 않고 shadcn --ring(= var(--focus-ring))으로 쓴다
+  { token: "--focus-ring", className: "bg-ring", usage: "포커스 윤곽선 (outline-ring)" },
 ] as const;
 
 const CUT_STATUS_SWATCHES = [
@@ -60,7 +64,7 @@ const SHADOW_SWATCHES = [
   {
     className: "shadow-glow",
     name: "shadow-glow",
-    usage: "kit 자체 포커스 요소 (--glow-primary)",
+    usage: "장식용 글로 (--glow-primary). 대비가 낮아 포커스 표시로 쓰지 않는다",
   },
 ] as const;
 
