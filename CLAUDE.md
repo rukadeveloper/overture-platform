@@ -88,3 +88,6 @@
 | --- | --- | --- | --- |
 | 2026-11-30 | Harness v2로 처음 구성 (에이전트 5, 스킬 6, Hook 3종, 참조 문서 4) | 전체 | CLAUDE.md 5~7절 규칙 구현 |
 | 2026-11-30 | 루트 `.gitignore` 추가, `.gitignore`를 브랜치 규칙 예외로 두고 `.env`·`.env.*` 무시 규칙 삭제를 차단 | `.gitignore`, `hooks/lib.mjs`, `hooks/guard-edit.mjs` | ".env.local은 Git 등록 금지 (Hooks로 추가)" 규칙 |
+| 2026-11-30 | 저장소 첫 커밋과 원격 main 최초 push만 main 규칙의 예외로 허용 | `hooks/guard-bash.mjs` | 첫 push가 "src refspec main does not match any"로 실패, 초기화 경로 부재 |
+| 2026-11-30 | 하네스·문서 정비 브랜치(`chore/harness-*`, `docs/*`) 추가: 단계 승인 없이 생성, 코드 파일 커밋 차단, 검증 생략 | `hooks/lib.mjs`, `hooks/guard-bash.mjs`, `commit`·`pr-merge`·`overture-dev` 스킬 | main 보호 이후 하네스·문서 수정을 올릴 경로가 없음 |
+| 2026-11-30 | CI(`verify (tsc, test, build)`), PR 템플릿, `.gitattributes` 추가, GitHub main·develop 브랜치 보호와 기본 브랜치 develop 설정 | `.github/`, `.gitattributes`, GitHub 저장소 설정 | 머지 Hook과 `/review`가 확인할 CI 체크 부재, 로컬 Hook을 거치지 않는 경로 차단 |

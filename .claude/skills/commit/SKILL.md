@@ -41,8 +41,22 @@ Hook(`.claude/hooks/guard-bash.mjs`)이 아래 조건을 강제한다. 우회하
    - 커밋 메시지 끝에 사용자가 정한 공동 작성자 표기가 있으면 따른다.
 7. **보고** — 브랜치명, 커밋 해시, 검증 결과(각 단계 소요 시간)를 보고하고, 다음은 `/pr-merge`임을 알린다.
 
+## 하네스·문서 정비 브랜치
+
+코드가 아닌 변경(`.claude/`, `docs/`, `CLAUDE.md`, `.github/`, `.gitignore`, `.gitattributes`)은 단계 승인과 무관하게 정비 브랜치에서 커밋한다. 하네스 자체를 고치거나(`harness:evolve`), PRD·참조 문서를 갱신할 때 쓴다.
+
+```bash
+git checkout develop && git pull --ff-only
+git checkout -b chore/harness-{내용}   # 하네스 설정·Hook·스킬·CI
+git checkout -b docs/{내용}            # 기획·참조 문서
+```
+
+- Hook이 이 브랜치에서 코드 파일 커밋을 막는다. 코드가 섞이면 빼고 기능 브랜치로 옮긴다.
+- 검증(`verify.mjs`) 없이 커밋된다. 대신 PR·`/review`·CI는 기능 브랜치와 똑같이 거친다.
+- 커밋 타입은 `chore`, `docs`, `ci`를 쓴다. 예) `ci(검증 워크플로) : develop PR 검증 추가`
+
 ## 예외
 
-- **저장소 첫 커밋(P0):** `git init -b main` 직후 `git commit --allow-empty -m "chore(초기화) : 저장소 생성"`만 main에서 허용된다. 이어서 `git branch develop`, `git checkout -b feature/p0-setup develop`.
-- **문서만 바뀐 커밋**(`docs/` 아래만 스테이징): 검증 기록 없이 커밋할 수 있다. 리뷰 기록 커밋이 여기에 해당한다.
+- **저장소 첫 커밋:** 커밋이 하나도 없는 저장소에서는 main에 첫 커밋을 할 수 있다(메시지 형식은 검사). 원격에 main이 없을 때의 최초 push도 허용된다. 그 뒤로 main 커밋·push는 막힌다. (이 저장소는 2026-11-30에 이미 초기화됨)
+- **코드가 없는 커밋**(위 정비 경로만 스테이징): 기능 브랜치에서도 검증 기록 없이 커밋할 수 있다. 리뷰 기록 커밋이 여기에 해당한다.
 - **package.json이 아직 없을 때**(P0 도중): 검증이 실패하므로, P0에서는 스크립트(`tsc`, `test`, `build`)부터 만든 뒤 첫 기능 커밋을 한다.

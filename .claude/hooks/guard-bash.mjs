@@ -1,5 +1,6 @@
 // PreToolUse(Bash|PowerShell) — git/gh 명령 규칙
-//  - 상태 파일 우회 금지, 승인 대기 중 새 브랜치 금지
+//  - 상태 파일 우회 금지, 승인 대기 중 새 기능 브랜치 금지
+//    (예외: chore/harness-*·docs/* 정비 브랜치는 언제나 가능하지만 하네스·문서 경로만 커밋 가능)
 //  - git add: .env 파일 스테이징 금지
 //  - git commit: 보호 브랜치 금지, -a 금지, 메시지 형식, .env 금지, 검증 기록(verify.json) 필수
 //  - git push / merge: main·master 대상 금지, 로컬 merge 금지(PR로만)
@@ -10,6 +11,7 @@ import path from "node:path";
 import {
   readInput, block, projectDir, git, run, isRepo, currentBranch, hasCommits,
   PROTECTED_BRANCHES, MERGE_BASE, readPhase, pendingMessage, isEnvFile,
+  isHarnessPath, isMaintenanceBranch,
 } from "./lib.mjs";
 
 const input = await readInput();
@@ -51,13 +53,15 @@ if (/phase\.mjs\s+(approve|start|set|reset)/.test(cmd)) {
 const st = readPhase(dir);
 
 for (const p of parts) {
-  // ---- 1. 새 브랜치: 승인된 단계에서만 ----
+  // ---- 1. 새 브랜치: 기능 브랜치는 승인된 단계에서만, 하네스 정비 브랜치는 언제나 ----
   if (isGit(p, String.raw`(?:checkout\s+-b|switch\s+(?:-c|--create))`)) {
-    if (st.status !== "in_progress") block(pendingMessage(dir, st));
     const m = p.match(/(?:-b|-c|--create)\s+(\S+)/);
     const name = m ? m[1].replace(/["']/g, "") : "";
-    if (name && !new RegExp(`^feature/p${st.current}-`).test(name)) {
-      block(`브랜치 이름은 현재 단계에 맞춰 'feature/p${st.current}-{기능}' 형식이어야 합니다. (입력: ${name})`);
+    if (!isMaintenanceBranch(name)) {
+      if (st.status !== "in_progress") block(pendingMessage(dir, st) + " (하네스·문서만 고칠 때는 'chore/harness-{내용}' 또는 'docs/{내용}' 브랜치를 쓰세요.)");
+      if (name && !new RegExp(`^feature/p${st.current}-`).test(name)) {
+        block(`브랜치 이름은 현재 단계에 맞춰 'feature/p${st.current}-{기능}' 형식이어야 합니다. 하네스·문서 작업이면 'chore/harness-{내용}' 또는 'docs/{내용}'. (입력: ${name})`);
+      }
     }
   }
 
@@ -80,11 +84,12 @@ for (const p of parts) {
     const branch = currentBranch(dir);
     // 저장소 첫 커밋(초기 구성)만 main에서 허용한다. 메시지 형식 검사는 그대로 적용한다.
     const bootstrap = !hasCommits(dir);
+    const maintenance = isMaintenanceBranch(branch);
     if (!bootstrap) {
       if (!branch || PROTECTED_BRANCHES.includes(branch)) {
-        block(`'${branch || "detached HEAD"}' 브랜치에는 커밋할 수 없습니다. feature 브랜치에서 /commit 스킬로 커밋하세요.`);
+        block(`'${branch || "detached HEAD"}' 브랜치에는 커밋할 수 없습니다. feature 브랜치(코드) 또는 chore/harness-·docs/ 브랜치(하네스·문서)에서 커밋하세요.`);
       }
-      if (st.status !== "in_progress") block(pendingMessage(dir, st));
+      if (!maintenance && st.status !== "in_progress") block(pendingMessage(dir, st));
     }
     if (/\s(-a|--all|-[a-zA-Z]*a[a-zA-Z]*)\b/.test(p.replace(/(-m|--message)\s+(".*?"|'.*?')/g, ""))) {
       block("git commit -a 는 쓰지 않습니다. git add로 파일을 고른 뒤 검증(verify.mjs)을 거쳐 커밋하세요.");
@@ -99,8 +104,12 @@ for (const p of parts) {
       const env = staged.filter((f) => isEnvFile(f));
       if (env.length) block(`.env 파일(${env.join(", ")})이 스테이징되어 있습니다. git restore --staged 로 빼세요.`);
       if (!staged.length) block("스테이징된 변경이 없습니다.");
-      const docsOnly = staged.every((f) => f.startsWith("docs/"));
-      if (!docsOnly) {
+      const nonCode = staged.filter((f) => !isHarnessPath(f));
+      if (maintenance && nonCode.length) {
+        block(`'${branch}'는 하네스·문서 정비 브랜치라 코드 파일을 커밋할 수 없습니다: ${nonCode.slice(0, 5).join(", ")}. 코드는 단계 승인 후 feature/p{단계}- 브랜치에서 작업하세요.`);
+      }
+      // 코드가 없는 커밋(문서·하네스 설정)은 tsc·test·build 검증 대상이 아니다.
+      if (nonCode.length) {
         let stamp = null;
         try { stamp = JSON.parse(fs.readFileSync(path.join(dir, ".claude", "state", "verify.json"), "utf8")); } catch {}
         const tree = git(["write-tree"], dir);
