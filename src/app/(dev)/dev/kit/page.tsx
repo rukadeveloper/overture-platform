@@ -5,6 +5,7 @@ import { ButtonSamples, ChipSamples } from "./_sections/ActionsSection";
 import { CardSamples } from "./_sections/CardSection";
 import { CutMotifSamples } from "./_sections/CutMotifSection";
 import { GallerySection } from "./_sections/GallerySection";
+import { StateSamples } from "./_sections/StatesSection";
 import {
   ColorSwatches,
   CutStatusSwatches,
@@ -98,6 +99,13 @@ const SECTIONS: readonly KitSection[] = [
     description:
       "kit StatusBadge·CutTag·CutTimeline. 상태는 언제나 라벨로 전하고, 타임라인 칩 위에는 글자를 올리지 않아요.",
     Content: CutMotifSamples,
+  },
+  {
+    id: "states",
+    title: "상태",
+    description:
+      "kit DdayBadge·EmptyState·LoadingState. 마감은 점 색과 글자로, 빈 화면은 컷 칩 모티프로, 기다림은 문구로 알려요.",
+    Content: StateSamples,
   },
 ];
 
