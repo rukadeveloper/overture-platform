@@ -1,0 +1,4619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>P1 kit 기본 컴포넌트 모음 — UI 스냅샷</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 24px; background: Canvas; color: CanvasText; font-family: system-ui, sans-serif; }
+header { margin-bottom: 24px; }
+h1 { margin: 0 0 8px; font-size: 20px; }
+header p, header ul { margin: 4px 0; color: GrayText; font-size: 14px; }
+.figures { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+figure { margin: 0; }
+figcaption { margin-bottom: 8px; color: GrayText; font-size: 14px; }
+iframe { display: block; border: 1px solid GrayText; }
+</style>
+</head>
+<body>
+<header>
+<h1>P1 kit 기본 컴포넌트 모음</h1>
+<p>생성: <code>npm run dev</code>를 켠 상태에서 <code>npm run snapshot</code> (scripts/snapshot). 직접 고치지 않는다.</p>
+<p>원본 라우트</p><ul><li><code>/dev/kit</code></li></ul>
+</header>
+<div class="figures">
+<figure><figcaption>kit 모음 · 다크 · 1280px</figcaption><iframe title="kit 모음 · 다크 · 1280px" width="1280" height="3000" srcdoc="<!DOCTYPE html><html lang=&quot;ko&quot; class=&quot;dark h-full antialiased pretendard_bebc5292-module__CakR4a__variable&quot;><head><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;><style>/* [project]/src/styles/pretendard_bebc5292.module.css [app-client] (css) */
+@font-face {
+  font-family: pretendard;
+  src: url(&quot;assets/PretendardVariable.woff2&quot;) format(&quot;woff2&quot;);
+  font-display: swap;
+  font-weight: 45 920;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: pretendard Fallback;
+  src: local(Arial);
+  ascent-override: 93.76%;
+  descent-override: 23.75%;
+  line-gap-override: 0.0%;
+  size-adjust: 101.55%;
+}
+
+.pretendard_bebc5292-module__CakR4a__className {
+  font-family: pretendard, pretendard Fallback, Malgun Gothic, system-ui, sans-serif;
+  font-style: normal;
+}
+
+.pretendard_bebc5292-module__CakR4a__variable {
+  --font-pretendard: &quot;pretendard&quot;, &quot;pretendard Fallback&quot;, Malgun Gothic, system-ui, sans-serif;
+}
+
+/* [project]/src/styles/globals.css.css [app-client] (css) */
+@layer properties {
+  @supports (((-webkit-hyphens: none)) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
+    :root, :host {
+      --shimmer-angle: 20deg;
+    }
+
+    *, :before, :after, ::backdrop {
+      --tw-border-style: solid;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-duration: initial;
+      --tw-ease: initial;
+      --tw-animation-delay: 0s;
+      --tw-animation-direction: normal;
+      --tw-animation-duration: initial;
+      --tw-animation-fill-mode: none;
+      --tw-animation-iteration-count: 1;
+      --tw-enter-blur: 0;
+      --tw-enter-opacity: 1;
+      --tw-enter-rotate: 0;
+      --tw-enter-scale: 1;
+      --tw-enter-translate-x: 0;
+      --tw-enter-translate-y: 0;
+      --tw-exit-blur: 0;
+      --tw-exit-opacity: 1;
+      --tw-exit-rotate: 0;
+      --tw-exit-scale: 1;
+      --tw-exit-translate-x: 0;
+      --tw-exit-translate-y: 0;
+      --scroll-fade-t: 0px;
+      --scroll-fade-b: 0px;
+      --scroll-fade-s: 0px;
+      --scroll-fade-e: 0px;
+      --scroll-fade-mask: initial;
+      --shimmer-image: initial;
+      --shimmer-text-fill: initial;
+    }
+  }
+}
+
+@layer theme {
+  :root, :host {
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;,
+      &quot;Courier New&quot;, monospace;
+    --spacing: .25rem;
+    --container-5xl: 64rem;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --default-font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+    --default-mono-font-family: var(--font-mono);
+    --text-display: 2.25rem;
+    --text-display--line-height: 2.75rem;
+    --text-display--font-weight: 800;
+    --text-title: 1.5rem;
+    --text-title--line-height: 2rem;
+    --text-title--font-weight: 700;
+    --text-heading: 1.125rem;
+    --text-heading--line-height: 1.625rem;
+    --text-heading--font-weight: 700;
+    --text-body: .9375rem;
+    --text-body--line-height: 1.5rem;
+    --text-body--font-weight: 400;
+    --text-caption: .75rem;
+    --text-caption--line-height: 1.125rem;
+    --text-caption--font-weight: 500;
+    --text-tag: .6875rem;
+    --text-tag--line-height: .875rem;
+    --text-tag--font-weight: 700;
+  }
+}
+
+@layer base {
+  *, :after, :before, ::backdrop {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, :host {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    line-height: 1.5;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, &quot;Noto Sans&quot;, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;);
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  b, strong {
+    font-weight: bolder;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Courier New&quot;, monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub, sup {
+    vertical-align: baseline;
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+  }
+
+  sub {
+    bottom: -.25em;
+  }
+
+  sup {
+    top: -.5em;
+  }
+
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+
+  progress {
+    vertical-align: baseline;
+  }
+
+  summary {
+    display: list-item;
+  }
+
+  ol, ul, menu {
+    list-style: none;
+  }
+
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: middle;
+    display: block;
+  }
+
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button, input, select, optgroup, textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  ::placeholder {
+    opacity: 1;
+  }
+
+  @supports (not ((-webkit-appearance: -apple-pay-button))) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentColor;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      ::placeholder {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  ::-webkit-datetime-edit {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-year-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-month-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-day-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-hour-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-minute-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-second-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-millisecond-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  button, input:where([type=&quot;button&quot;], [type=&quot;reset&quot;], [type=&quot;submit&quot;]) {
+    appearance: button;
+  }
+
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  ::-webkit-inner-spin-button {
+    height: auto;
+  }
+
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+
+  [hidden]:where(:not([hidden=&quot;until-found&quot;])) {
+    display: none !important;
+  }
+
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    * {
+      outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+
+  html {
+    font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, :before, :after {
+      scroll-behavior: auto !important;
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components;
+
+@layer utilities {
+  .mx-auto {
+    margin-inline: auto;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .grid {
+    display: grid;
+  }
+
+  .size-10 {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-full {
+    height: 100%;
+  }
+
+  .min-h-full {
+    min-height: 100%;
+  }
+
+  .w-16 {
+    width: calc(var(--spacing) * 16);
+  }
+
+  .w-full {
+    width: 100%;
+  }
+
+  .max-w-5xl {
+    max-width: var(--container-5xl);
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+
+  .scroll-mt-6 {
+    scroll-margin-top: calc(var(--spacing) * 6);
+  }
+
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .flex-col {
+    flex-direction: column;
+  }
+
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .gap-1 {
+    gap: var(--spacing);
+  }
+
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
+  }
+
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
+  }
+
+  .rounded-lg {
+    border-radius: 20px;
+  }
+
+  .rounded-md {
+    border-radius: 12px;
+  }
+
+  .rounded-pill {
+    border-radius: 999px;
+  }
+
+  .rounded-sm {
+    border-radius: 6px;
+  }
+
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+
+  .border-2 {
+    border-style: var(--tw-border-style);
+    border-width: 2px;
+  }
+
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+
+  .border-border {
+    border-color: var(--border);
+  }
+
+  .border-muted-foreground {
+    border-color: var(--muted-foreground);
+  }
+
+  .bg-accent-amber {
+    background-color: var(--accent-amber);
+  }
+
+  .bg-accent-cyan {
+    background-color: var(--accent-cyan);
+  }
+
+  .bg-accent-pink {
+    background-color: var(--accent-pink);
+  }
+
+  .bg-background {
+    background-color: var(--background);
+  }
+
+  .bg-border {
+    background-color: var(--border);
+  }
+
+  .bg-cut-alert {
+    background-color: var(--cut-alert);
+  }
+
+  .bg-cut-approved {
+    background-color: var(--cut-approved);
+  }
+
+  .bg-cut-assigned {
+    background-color: var(--cut-assigned);
+  }
+
+  .bg-cut-color {
+    background-color: var(--cut-color);
+  }
+
+  .bg-cut-done {
+    background-color: var(--cut-done);
+  }
+
+  .bg-cut-empty {
+    background-color: var(--cut-empty);
+  }
+
+  .bg-cut-lineart {
+    background-color: var(--cut-lineart);
+  }
+
+  .bg-cut-open {
+    background-color: var(--cut-open);
+  }
+
+  .bg-cut-rough {
+    background-color: var(--cut-rough);
+  }
+
+  .bg-destructive {
+    background-color: var(--destructive);
+  }
+
+  .bg-foreground {
+    background-color: var(--foreground);
+  }
+
+  .bg-muted-foreground {
+    background-color: var(--muted-foreground);
+  }
+
+  .bg-primary {
+    background-color: var(--primary);
+  }
+
+  .bg-primary-foreground {
+    background-color: var(--primary-foreground);
+  }
+
+  .bg-surface {
+    background-color: var(--surface);
+  }
+
+  .bg-surface-raised {
+    background-color: var(--surface-raised);
+  }
+
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+
+  .py-8 {
+    padding-block: calc(var(--spacing) * 8);
+  }
+
+  .pt-8 {
+    padding-top: calc(var(--spacing) * 8);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .text-body {
+    font-size: var(--text-body);
+    line-height: var(--tw-leading, var(--text-body--line-height));
+    font-weight: var(--tw-font-weight, var(--text-body--font-weight));
+  }
+
+  .text-caption {
+    font-size: var(--text-caption);
+    line-height: var(--tw-leading, var(--text-caption--line-height));
+    font-weight: var(--tw-font-weight, var(--text-caption--font-weight));
+  }
+
+  .text-display {
+    font-size: var(--text-display);
+    line-height: var(--tw-leading, var(--text-display--line-height));
+    font-weight: var(--tw-font-weight, var(--text-display--font-weight));
+  }
+
+  .text-heading {
+    font-size: var(--text-heading);
+    line-height: var(--tw-leading, var(--text-heading--line-height));
+    font-weight: var(--tw-font-weight, var(--text-heading--font-weight));
+  }
+
+  .text-tag {
+    font-size: var(--text-tag);
+    line-height: var(--tw-leading, var(--text-tag--line-height));
+    font-weight: var(--tw-font-weight, var(--text-tag--font-weight));
+  }
+
+  .text-title {
+    font-size: var(--text-title);
+    line-height: var(--tw-leading, var(--text-title--line-height));
+    font-weight: var(--tw-font-weight, var(--text-title--font-weight));
+  }
+
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+
+  .text-foreground {
+    color: var(--foreground);
+  }
+
+  .text-muted-foreground {
+    color: var(--muted-foreground);
+  }
+
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+
+  .underline {
+    text-decoration-line: underline;
+  }
+
+  .underline-offset-4 {
+    text-underline-offset: 4px;
+  }
+
+  .antialiased {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .shadow {
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-card {
+    --tw-shadow: 0 2px 8px var(--tw-shadow-color, #0a061e1f);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-glow {
+    --tw-shadow: var(--glow-primary);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-1 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-foreground\/10 {
+    --tw-ring-color: var(--foreground);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-foreground\/10 {
+      --tw-ring-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+  }
+
+  .duration-\(--dur-base\) {
+    --tw-duration: var(--dur-base);
+    transition-duration: var(--dur-base);
+  }
+
+  .duration-\(--dur-fast\) {
+    --tw-duration: var(--dur-fast);
+    transition-duration: var(--dur-fast);
+  }
+
+  .duration-\(--dur-slow\) {
+    --tw-duration: var(--dur-slow);
+    transition-duration: var(--dur-slow);
+  }
+
+  .ease-out {
+    --tw-ease: var(--ease-out);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ring-inset {
+    --tw-ring-inset: inset;
+  }
+
+  @media (min-width: 40rem) {
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sm\:px-6 {
+      padding-inline: calc(var(--spacing) * 6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lg\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .dark\:shadow-none:is(.dark *) {
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+}
+
+@property --tw-animation-delay {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0s;
+}
+
+@property --tw-animation-direction {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: normal;
+}
+
+@property --tw-animation-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-animation-fill-mode {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: none;
+}
+
+@property --tw-animation-iteration-count {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-t {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-b {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-s {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-e {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-mask {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-angle {
+  syntax: &quot;<angle>&quot;;
+  inherits: true;
+  initial-value: 20deg;
+}
+
+@property --shimmer-image {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-text-fill {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+    animation: none;
+  }
+}
+
+:root {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  color-scheme: light;
+  --background: #fff;
+  --surface: #f3f0ff;
+  --surface-raised: #fff;
+  --foreground: #1a1433;
+  --muted-foreground: #6e6890;
+  --border: #e2dcf7;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #0e8fa3;
+  --accent-pink: #e0336f;
+  --accent-amber: #c77f00;
+  --destructive: #d0282e;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface);
+  --accent: var(--surface);
+  --radius: 12px;
+  --glow-primary: 0 0 0 3px #7c5cff59;
+  --dur-fast: .12s;
+  --dur-base: .2s;
+  --dur-slow: .36s;
+}
+
+.dark {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+  --background: #1a1433;
+  --surface: #2b2350;
+  --surface-raised: #362c63;
+  --foreground: #fff;
+  --muted-foreground: #b9b2d9;
+  --border: #3e3570;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #22b8cf;
+  --accent-pink: #ff4f8b;
+  --accent-amber: #ffb238;
+  --destructive: #ff5a5f;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface-raised);
+  --accent: var(--surface-raised);
+}
+
+:root, .dark {
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --muted: var(--surface);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--cut-open);
+  --chart-2: var(--accent-cyan);
+  --chart-3: var(--accent-pink);
+  --chart-4: var(--accent-amber);
+  --chart-5: var(--cut-approved);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@property --tw-border-style {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --tw-ordinal {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-slashed-zero {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-figure {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-spacing {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-fraction {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-inset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-ring-inset {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-offset-width {
+  syntax: &quot;<length>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-ring-offset-color {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: #fff;
+}
+
+@property --tw-ring-offset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ease {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+</style><title>kit 모음 (개발)</title><meta name=&quot;description&quot; content=&quot;함께 만드는 합작을 모집하고 진행하는 곳&quot;><meta name=&quot;robots&quot; content=&quot;noindex&quot;><meta name=&quot;next-size-adjust&quot; content=&quot;&quot;></head><body class=&quot;min-h-full flex flex-col&quot;><div hidden=&quot;&quot;><!--$--><!--/$--></div><!--&amp;--><!--&amp;--><!--&amp;--><!--&amp;--><main class=&quot;mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6&quot;><header class=&quot;flex flex-col gap-2&quot;><p class=&quot;text-tag text-muted-foreground&quot;>DEV ONLY</p><h1 class=&quot;text-display&quot;>kit 모음</h1><p class=&quot;text-body text-muted-foreground&quot;>디자인 토큰과 kit 컴포넌트를 한곳에서 확인하는 개발 전용 화면이에요. 배포 빌드에서는 열리지 않습니다.</p></header><nav aria-label=&quot;목차&quot;><ol class=&quot;flex flex-wrap gap-2&quot;><li><a href=&quot;#color&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>01</span>기본 색</a></li><li><a href=&quot;#cut-status&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>02</span>컷 상태</a></li><li><a href=&quot;#typography&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>03</span>타이포그래피</a></li><li><a href=&quot;#radius&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>04</span>반경</a></li><li><a href=&quot;#shadow&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>05</span>그림자</a></li><li><a href=&quot;#motion&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>06</span>모션</a></li></ol></nav><section id=&quot;color&quot; aria-labelledby=&quot;color-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;color-title&quot; class=&quot;text-title&quot;>기본 색</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-1. 강조색 위에는 글자를 올리지 않아요. 색 칩 옆에 이름을 둡니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-background&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페이지 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--background</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-background</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 패널</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface-raised&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 팝오버</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface-raised</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface-raised</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>본문 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-muted-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>보조 글자, 캡션</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--muted-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-muted-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-border&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>구분선</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--border</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-border</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-cyan&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>합작소 강조, 완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-cyan</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-cyan</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-pink&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>리퀘스트 강조, 확인 필요</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-pink</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-pink</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-amber&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페스타 강조, 진행 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-amber</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-amber</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-destructive&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>삭제, 무산</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--destructive</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-destructive</code></div></li></ul></section><section id=&quot;cut-status&quot; aria-labelledby=&quot;cut-status-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;cut-status-title&quot; class=&quot;text-title&quot;>컷 상태</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-2. 색만으로 구분하지 않도록 언제나 라벨과 함께 보여줍니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-open&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모집 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-open</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-open</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-assigned&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>배정됨</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-assigned</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-assigned</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-rough&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>러프</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-rough</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-rough</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-lineart&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>선화</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-lineart</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-lineart</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-color&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>채색</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-color</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-color</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-done&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-done</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-done</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-approved&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>검수 완료</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-approved</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-approved</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-empty&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>빈 구간</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-empty</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-empty</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-alert&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>규격 확인</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-alert</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-alert</code></div></li></ul></section><section id=&quot;typography&quot; aria-labelledby=&quot;typography-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;typography-title&quot; class=&quot;text-title&quot;>타이포그래피</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 2절. Pretendard, 한글은 어절 단위로 줄바꿈합니다.</p></div><ul class=&quot;flex flex-col gap-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-display&quot;>막이 오르기 직전</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-display<!-- --> · <!-- -->36/44px · 800</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-title&quot;>봄맞이 합작 모집</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-title<!-- --> · <!-- -->24/32px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-heading&quot;>구간 나누기</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-heading<!-- --> · <!-- -->18/26px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body&quot;>마감 사흘 전에 러프를 올려 주세요.</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-body<!-- --> · <!-- -->15/24px · 400</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-caption&quot;>참가 12명 · 크레딧 공개 예정</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-caption<!-- --> · <!-- -->12/18px · 500</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-tag&quot;>CUT 03</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-tag<!-- --> · <!-- -->11/14px · 700, 대문자 영문</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body tabular-nums&quot;>0:12–0:18 · 1:04–1:10</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>tabular-nums · 숫자·타임코드 정렬</code></li></ul></section><section id=&quot;radius&quot; aria-labelledby=&quot;radius-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;radius-title&quot; class=&quot;text-title&quot;>반경</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절. kit은 sm·md·lg·pill 네 가지만 씁니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-sm&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>칩, 입력</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-sm<!-- --> · <!-- -->6px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-md&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 버튼</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-md<!-- --> · <!-- -->12px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-lg&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 시트</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-lg<!-- --> · <!-- -->20px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-pill&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>상태 배지, CUT 태그</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-pill<!-- --> · <!-- -->999px</code></div></li></ul></section><section id=&quot;shadow&quot; aria-labelledby=&quot;shadow-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;shadow-title&quot; class=&quot;text-title&quot;>그림자</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절.</p></div><ul class=&quot;grid grid-cols-1 gap-6 sm:grid-cols-2&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-card dark:shadow-none&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-card</code><span class=&quot;text-caption text-muted-foreground&quot;>라이트 카드. 다크에서는 dark:shadow-none으로 끈다</span></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-glow&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-glow</code><span class=&quot;text-caption text-muted-foreground&quot;>kit 자체 포커스 요소 (--glow-primary)</span></li></ul></section><section id=&quot;motion&quot; aria-labelledby=&quot;motion-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;motion-title&quot; class=&quot;text-title&quot;>모션</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 4절. 값만 적어 둡니다. 동작 줄이기 설정에서는 1ms로 줄어요.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>호버, 토글</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-fast<!-- --> · <!-- -->120ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-fast)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>패널, 칩 이동</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-base<!-- --> · <!-- -->200ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-base)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>공개 완료 축하 연출</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-slow<!-- --> · <!-- -->360ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-slow)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>진입</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--ease-out<!-- --> · <!-- -->cubic-bezier(0.22, 1, 0.36, 1)</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>ease-out</code></li></ul></section></main><!--$--><!--/$--><!--/&amp;--><!--/&amp;--><!--/&amp;--><!--/&amp;--><div class=&quot;tsqd-parent-container&quot;></div></body></html>"></iframe></figure>
+<figure><figcaption>kit 모음 · 다크 · 360px</figcaption><iframe title="kit 모음 · 다크 · 360px" width="360" height="5200" srcdoc="<!DOCTYPE html><html lang=&quot;ko&quot; class=&quot;dark h-full antialiased pretendard_bebc5292-module__CakR4a__variable&quot;><head><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;><style>/* [project]/src/styles/pretendard_bebc5292.module.css [app-client] (css) */
+@font-face {
+  font-family: pretendard;
+  src: url(&quot;assets/PretendardVariable.woff2&quot;) format(&quot;woff2&quot;);
+  font-display: swap;
+  font-weight: 45 920;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: pretendard Fallback;
+  src: local(Arial);
+  ascent-override: 93.76%;
+  descent-override: 23.75%;
+  line-gap-override: 0.0%;
+  size-adjust: 101.55%;
+}
+
+.pretendard_bebc5292-module__CakR4a__className {
+  font-family: pretendard, pretendard Fallback, Malgun Gothic, system-ui, sans-serif;
+  font-style: normal;
+}
+
+.pretendard_bebc5292-module__CakR4a__variable {
+  --font-pretendard: &quot;pretendard&quot;, &quot;pretendard Fallback&quot;, Malgun Gothic, system-ui, sans-serif;
+}
+
+/* [project]/src/styles/globals.css.css [app-client] (css) */
+@layer properties {
+  @supports (((-webkit-hyphens: none)) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
+    :root, :host {
+      --shimmer-angle: 20deg;
+    }
+
+    *, :before, :after, ::backdrop {
+      --tw-border-style: solid;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-duration: initial;
+      --tw-ease: initial;
+      --tw-animation-delay: 0s;
+      --tw-animation-direction: normal;
+      --tw-animation-duration: initial;
+      --tw-animation-fill-mode: none;
+      --tw-animation-iteration-count: 1;
+      --tw-enter-blur: 0;
+      --tw-enter-opacity: 1;
+      --tw-enter-rotate: 0;
+      --tw-enter-scale: 1;
+      --tw-enter-translate-x: 0;
+      --tw-enter-translate-y: 0;
+      --tw-exit-blur: 0;
+      --tw-exit-opacity: 1;
+      --tw-exit-rotate: 0;
+      --tw-exit-scale: 1;
+      --tw-exit-translate-x: 0;
+      --tw-exit-translate-y: 0;
+      --scroll-fade-t: 0px;
+      --scroll-fade-b: 0px;
+      --scroll-fade-s: 0px;
+      --scroll-fade-e: 0px;
+      --scroll-fade-mask: initial;
+      --shimmer-image: initial;
+      --shimmer-text-fill: initial;
+    }
+  }
+}
+
+@layer theme {
+  :root, :host {
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;,
+      &quot;Courier New&quot;, monospace;
+    --spacing: .25rem;
+    --container-5xl: 64rem;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --default-font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+    --default-mono-font-family: var(--font-mono);
+    --text-display: 2.25rem;
+    --text-display--line-height: 2.75rem;
+    --text-display--font-weight: 800;
+    --text-title: 1.5rem;
+    --text-title--line-height: 2rem;
+    --text-title--font-weight: 700;
+    --text-heading: 1.125rem;
+    --text-heading--line-height: 1.625rem;
+    --text-heading--font-weight: 700;
+    --text-body: .9375rem;
+    --text-body--line-height: 1.5rem;
+    --text-body--font-weight: 400;
+    --text-caption: .75rem;
+    --text-caption--line-height: 1.125rem;
+    --text-caption--font-weight: 500;
+    --text-tag: .6875rem;
+    --text-tag--line-height: .875rem;
+    --text-tag--font-weight: 700;
+  }
+}
+
+@layer base {
+  *, :after, :before, ::backdrop {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, :host {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    line-height: 1.5;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, &quot;Noto Sans&quot;, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;);
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  b, strong {
+    font-weight: bolder;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Courier New&quot;, monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub, sup {
+    vertical-align: baseline;
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+  }
+
+  sub {
+    bottom: -.25em;
+  }
+
+  sup {
+    top: -.5em;
+  }
+
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+
+  progress {
+    vertical-align: baseline;
+  }
+
+  summary {
+    display: list-item;
+  }
+
+  ol, ul, menu {
+    list-style: none;
+  }
+
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: middle;
+    display: block;
+  }
+
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button, input, select, optgroup, textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  ::placeholder {
+    opacity: 1;
+  }
+
+  @supports (not ((-webkit-appearance: -apple-pay-button))) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentColor;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      ::placeholder {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  ::-webkit-datetime-edit {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-year-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-month-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-day-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-hour-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-minute-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-second-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-millisecond-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  button, input:where([type=&quot;button&quot;], [type=&quot;reset&quot;], [type=&quot;submit&quot;]) {
+    appearance: button;
+  }
+
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  ::-webkit-inner-spin-button {
+    height: auto;
+  }
+
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+
+  [hidden]:where(:not([hidden=&quot;until-found&quot;])) {
+    display: none !important;
+  }
+
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    * {
+      outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+
+  html {
+    font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, :before, :after {
+      scroll-behavior: auto !important;
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components;
+
+@layer utilities {
+  .mx-auto {
+    margin-inline: auto;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .grid {
+    display: grid;
+  }
+
+  .size-10 {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-full {
+    height: 100%;
+  }
+
+  .min-h-full {
+    min-height: 100%;
+  }
+
+  .w-16 {
+    width: calc(var(--spacing) * 16);
+  }
+
+  .w-full {
+    width: 100%;
+  }
+
+  .max-w-5xl {
+    max-width: var(--container-5xl);
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+
+  .scroll-mt-6 {
+    scroll-margin-top: calc(var(--spacing) * 6);
+  }
+
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .flex-col {
+    flex-direction: column;
+  }
+
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .gap-1 {
+    gap: var(--spacing);
+  }
+
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
+  }
+
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
+  }
+
+  .rounded-lg {
+    border-radius: 20px;
+  }
+
+  .rounded-md {
+    border-radius: 12px;
+  }
+
+  .rounded-pill {
+    border-radius: 999px;
+  }
+
+  .rounded-sm {
+    border-radius: 6px;
+  }
+
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+
+  .border-2 {
+    border-style: var(--tw-border-style);
+    border-width: 2px;
+  }
+
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+
+  .border-border {
+    border-color: var(--border);
+  }
+
+  .border-muted-foreground {
+    border-color: var(--muted-foreground);
+  }
+
+  .bg-accent-amber {
+    background-color: var(--accent-amber);
+  }
+
+  .bg-accent-cyan {
+    background-color: var(--accent-cyan);
+  }
+
+  .bg-accent-pink {
+    background-color: var(--accent-pink);
+  }
+
+  .bg-background {
+    background-color: var(--background);
+  }
+
+  .bg-border {
+    background-color: var(--border);
+  }
+
+  .bg-cut-alert {
+    background-color: var(--cut-alert);
+  }
+
+  .bg-cut-approved {
+    background-color: var(--cut-approved);
+  }
+
+  .bg-cut-assigned {
+    background-color: var(--cut-assigned);
+  }
+
+  .bg-cut-color {
+    background-color: var(--cut-color);
+  }
+
+  .bg-cut-done {
+    background-color: var(--cut-done);
+  }
+
+  .bg-cut-empty {
+    background-color: var(--cut-empty);
+  }
+
+  .bg-cut-lineart {
+    background-color: var(--cut-lineart);
+  }
+
+  .bg-cut-open {
+    background-color: var(--cut-open);
+  }
+
+  .bg-cut-rough {
+    background-color: var(--cut-rough);
+  }
+
+  .bg-destructive {
+    background-color: var(--destructive);
+  }
+
+  .bg-foreground {
+    background-color: var(--foreground);
+  }
+
+  .bg-muted-foreground {
+    background-color: var(--muted-foreground);
+  }
+
+  .bg-primary {
+    background-color: var(--primary);
+  }
+
+  .bg-primary-foreground {
+    background-color: var(--primary-foreground);
+  }
+
+  .bg-surface {
+    background-color: var(--surface);
+  }
+
+  .bg-surface-raised {
+    background-color: var(--surface-raised);
+  }
+
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+
+  .py-8 {
+    padding-block: calc(var(--spacing) * 8);
+  }
+
+  .pt-8 {
+    padding-top: calc(var(--spacing) * 8);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .text-body {
+    font-size: var(--text-body);
+    line-height: var(--tw-leading, var(--text-body--line-height));
+    font-weight: var(--tw-font-weight, var(--text-body--font-weight));
+  }
+
+  .text-caption {
+    font-size: var(--text-caption);
+    line-height: var(--tw-leading, var(--text-caption--line-height));
+    font-weight: var(--tw-font-weight, var(--text-caption--font-weight));
+  }
+
+  .text-display {
+    font-size: var(--text-display);
+    line-height: var(--tw-leading, var(--text-display--line-height));
+    font-weight: var(--tw-font-weight, var(--text-display--font-weight));
+  }
+
+  .text-heading {
+    font-size: var(--text-heading);
+    line-height: var(--tw-leading, var(--text-heading--line-height));
+    font-weight: var(--tw-font-weight, var(--text-heading--font-weight));
+  }
+
+  .text-tag {
+    font-size: var(--text-tag);
+    line-height: var(--tw-leading, var(--text-tag--line-height));
+    font-weight: var(--tw-font-weight, var(--text-tag--font-weight));
+  }
+
+  .text-title {
+    font-size: var(--text-title);
+    line-height: var(--tw-leading, var(--text-title--line-height));
+    font-weight: var(--tw-font-weight, var(--text-title--font-weight));
+  }
+
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+
+  .text-foreground {
+    color: var(--foreground);
+  }
+
+  .text-muted-foreground {
+    color: var(--muted-foreground);
+  }
+
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+
+  .underline {
+    text-decoration-line: underline;
+  }
+
+  .underline-offset-4 {
+    text-underline-offset: 4px;
+  }
+
+  .antialiased {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .shadow {
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-card {
+    --tw-shadow: 0 2px 8px var(--tw-shadow-color, #0a061e1f);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-glow {
+    --tw-shadow: var(--glow-primary);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-1 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-foreground\/10 {
+    --tw-ring-color: var(--foreground);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-foreground\/10 {
+      --tw-ring-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+  }
+
+  .duration-\(--dur-base\) {
+    --tw-duration: var(--dur-base);
+    transition-duration: var(--dur-base);
+  }
+
+  .duration-\(--dur-fast\) {
+    --tw-duration: var(--dur-fast);
+    transition-duration: var(--dur-fast);
+  }
+
+  .duration-\(--dur-slow\) {
+    --tw-duration: var(--dur-slow);
+    transition-duration: var(--dur-slow);
+  }
+
+  .ease-out {
+    --tw-ease: var(--ease-out);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ring-inset {
+    --tw-ring-inset: inset;
+  }
+
+  @media (min-width: 40rem) {
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sm\:px-6 {
+      padding-inline: calc(var(--spacing) * 6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lg\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .dark\:shadow-none:is(.dark *) {
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+}
+
+@property --tw-animation-delay {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0s;
+}
+
+@property --tw-animation-direction {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: normal;
+}
+
+@property --tw-animation-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-animation-fill-mode {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: none;
+}
+
+@property --tw-animation-iteration-count {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-t {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-b {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-s {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-e {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-mask {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-angle {
+  syntax: &quot;<angle>&quot;;
+  inherits: true;
+  initial-value: 20deg;
+}
+
+@property --shimmer-image {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-text-fill {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+    animation: none;
+  }
+}
+
+:root {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  color-scheme: light;
+  --background: #fff;
+  --surface: #f3f0ff;
+  --surface-raised: #fff;
+  --foreground: #1a1433;
+  --muted-foreground: #6e6890;
+  --border: #e2dcf7;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #0e8fa3;
+  --accent-pink: #e0336f;
+  --accent-amber: #c77f00;
+  --destructive: #d0282e;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface);
+  --accent: var(--surface);
+  --radius: 12px;
+  --glow-primary: 0 0 0 3px #7c5cff59;
+  --dur-fast: .12s;
+  --dur-base: .2s;
+  --dur-slow: .36s;
+}
+
+.dark {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+  --background: #1a1433;
+  --surface: #2b2350;
+  --surface-raised: #362c63;
+  --foreground: #fff;
+  --muted-foreground: #b9b2d9;
+  --border: #3e3570;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #22b8cf;
+  --accent-pink: #ff4f8b;
+  --accent-amber: #ffb238;
+  --destructive: #ff5a5f;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface-raised);
+  --accent: var(--surface-raised);
+}
+
+:root, .dark {
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --muted: var(--surface);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--cut-open);
+  --chart-2: var(--accent-cyan);
+  --chart-3: var(--accent-pink);
+  --chart-4: var(--accent-amber);
+  --chart-5: var(--cut-approved);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@property --tw-border-style {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --tw-ordinal {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-slashed-zero {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-figure {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-spacing {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-fraction {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-inset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-ring-inset {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-offset-width {
+  syntax: &quot;<length>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-ring-offset-color {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: #fff;
+}
+
+@property --tw-ring-offset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ease {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+</style><title>kit 모음 (개발)</title><meta name=&quot;description&quot; content=&quot;함께 만드는 합작을 모집하고 진행하는 곳&quot;><meta name=&quot;robots&quot; content=&quot;noindex&quot;><meta name=&quot;next-size-adjust&quot; content=&quot;&quot;></head><body class=&quot;min-h-full flex flex-col&quot;><div hidden=&quot;&quot;><!--$--><!--/$--></div><!--&amp;--><!--&amp;--><!--&amp;--><!--&amp;--><main class=&quot;mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6&quot;><header class=&quot;flex flex-col gap-2&quot;><p class=&quot;text-tag text-muted-foreground&quot;>DEV ONLY</p><h1 class=&quot;text-display&quot;>kit 모음</h1><p class=&quot;text-body text-muted-foreground&quot;>디자인 토큰과 kit 컴포넌트를 한곳에서 확인하는 개발 전용 화면이에요. 배포 빌드에서는 열리지 않습니다.</p></header><nav aria-label=&quot;목차&quot;><ol class=&quot;flex flex-wrap gap-2&quot;><li><a href=&quot;#color&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>01</span>기본 색</a></li><li><a href=&quot;#cut-status&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>02</span>컷 상태</a></li><li><a href=&quot;#typography&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>03</span>타이포그래피</a></li><li><a href=&quot;#radius&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>04</span>반경</a></li><li><a href=&quot;#shadow&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>05</span>그림자</a></li><li><a href=&quot;#motion&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>06</span>모션</a></li></ol></nav><section id=&quot;color&quot; aria-labelledby=&quot;color-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;color-title&quot; class=&quot;text-title&quot;>기본 색</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-1. 강조색 위에는 글자를 올리지 않아요. 색 칩 옆에 이름을 둡니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-background&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페이지 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--background</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-background</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 패널</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface-raised&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 팝오버</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface-raised</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface-raised</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>본문 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-muted-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>보조 글자, 캡션</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--muted-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-muted-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-border&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>구분선</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--border</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-border</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-cyan&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>합작소 강조, 완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-cyan</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-cyan</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-pink&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>리퀘스트 강조, 확인 필요</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-pink</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-pink</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-amber&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페스타 강조, 진행 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-amber</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-amber</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-destructive&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>삭제, 무산</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--destructive</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-destructive</code></div></li></ul></section><section id=&quot;cut-status&quot; aria-labelledby=&quot;cut-status-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;cut-status-title&quot; class=&quot;text-title&quot;>컷 상태</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-2. 색만으로 구분하지 않도록 언제나 라벨과 함께 보여줍니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-open&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모집 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-open</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-open</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-assigned&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>배정됨</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-assigned</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-assigned</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-rough&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>러프</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-rough</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-rough</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-lineart&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>선화</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-lineart</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-lineart</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-color&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>채색</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-color</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-color</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-done&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-done</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-done</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-approved&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>검수 완료</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-approved</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-approved</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-empty&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>빈 구간</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-empty</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-empty</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-alert&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>규격 확인</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-alert</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-alert</code></div></li></ul></section><section id=&quot;typography&quot; aria-labelledby=&quot;typography-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;typography-title&quot; class=&quot;text-title&quot;>타이포그래피</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 2절. Pretendard, 한글은 어절 단위로 줄바꿈합니다.</p></div><ul class=&quot;flex flex-col gap-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-display&quot;>막이 오르기 직전</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-display<!-- --> · <!-- -->36/44px · 800</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-title&quot;>봄맞이 합작 모집</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-title<!-- --> · <!-- -->24/32px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-heading&quot;>구간 나누기</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-heading<!-- --> · <!-- -->18/26px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body&quot;>마감 사흘 전에 러프를 올려 주세요.</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-body<!-- --> · <!-- -->15/24px · 400</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-caption&quot;>참가 12명 · 크레딧 공개 예정</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-caption<!-- --> · <!-- -->12/18px · 500</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-tag&quot;>CUT 03</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-tag<!-- --> · <!-- -->11/14px · 700, 대문자 영문</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body tabular-nums&quot;>0:12–0:18 · 1:04–1:10</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>tabular-nums · 숫자·타임코드 정렬</code></li></ul></section><section id=&quot;radius&quot; aria-labelledby=&quot;radius-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;radius-title&quot; class=&quot;text-title&quot;>반경</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절. kit은 sm·md·lg·pill 네 가지만 씁니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-sm&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>칩, 입력</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-sm<!-- --> · <!-- -->6px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-md&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 버튼</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-md<!-- --> · <!-- -->12px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-lg&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 시트</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-lg<!-- --> · <!-- -->20px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-pill&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>상태 배지, CUT 태그</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-pill<!-- --> · <!-- -->999px</code></div></li></ul></section><section id=&quot;shadow&quot; aria-labelledby=&quot;shadow-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;shadow-title&quot; class=&quot;text-title&quot;>그림자</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절.</p></div><ul class=&quot;grid grid-cols-1 gap-6 sm:grid-cols-2&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-card dark:shadow-none&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-card</code><span class=&quot;text-caption text-muted-foreground&quot;>라이트 카드. 다크에서는 dark:shadow-none으로 끈다</span></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-glow&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-glow</code><span class=&quot;text-caption text-muted-foreground&quot;>kit 자체 포커스 요소 (--glow-primary)</span></li></ul></section><section id=&quot;motion&quot; aria-labelledby=&quot;motion-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;motion-title&quot; class=&quot;text-title&quot;>모션</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 4절. 값만 적어 둡니다. 동작 줄이기 설정에서는 1ms로 줄어요.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>호버, 토글</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-fast<!-- --> · <!-- -->120ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-fast)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>패널, 칩 이동</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-base<!-- --> · <!-- -->200ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-base)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>공개 완료 축하 연출</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-slow<!-- --> · <!-- -->360ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-slow)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>진입</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--ease-out<!-- --> · <!-- -->cubic-bezier(0.22, 1, 0.36, 1)</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>ease-out</code></li></ul></section></main><!--$--><!--/$--><!--/&amp;--><!--/&amp;--><!--/&amp;--><!--/&amp;--><div class=&quot;tsqd-parent-container&quot;></div></body></html>"></iframe></figure>
+<figure><figcaption>kit 모음 · 라이트 · 1280px</figcaption><iframe title="kit 모음 · 라이트 · 1280px" width="1280" height="3000" srcdoc="<!DOCTYPE html><html lang=&quot;ko&quot; class=&quot;h-full antialiased pretendard_bebc5292-module__CakR4a__variable&quot;><head><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;><style>/* [project]/src/styles/pretendard_bebc5292.module.css [app-client] (css) */
+@font-face {
+  font-family: pretendard;
+  src: url(&quot;assets/PretendardVariable.woff2&quot;) format(&quot;woff2&quot;);
+  font-display: swap;
+  font-weight: 45 920;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: pretendard Fallback;
+  src: local(Arial);
+  ascent-override: 93.76%;
+  descent-override: 23.75%;
+  line-gap-override: 0.0%;
+  size-adjust: 101.55%;
+}
+
+.pretendard_bebc5292-module__CakR4a__className {
+  font-family: pretendard, pretendard Fallback, Malgun Gothic, system-ui, sans-serif;
+  font-style: normal;
+}
+
+.pretendard_bebc5292-module__CakR4a__variable {
+  --font-pretendard: &quot;pretendard&quot;, &quot;pretendard Fallback&quot;, Malgun Gothic, system-ui, sans-serif;
+}
+
+/* [project]/src/styles/globals.css.css [app-client] (css) */
+@layer properties {
+  @supports (((-webkit-hyphens: none)) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
+    :root, :host {
+      --shimmer-angle: 20deg;
+    }
+
+    *, :before, :after, ::backdrop {
+      --tw-border-style: solid;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-duration: initial;
+      --tw-ease: initial;
+      --tw-animation-delay: 0s;
+      --tw-animation-direction: normal;
+      --tw-animation-duration: initial;
+      --tw-animation-fill-mode: none;
+      --tw-animation-iteration-count: 1;
+      --tw-enter-blur: 0;
+      --tw-enter-opacity: 1;
+      --tw-enter-rotate: 0;
+      --tw-enter-scale: 1;
+      --tw-enter-translate-x: 0;
+      --tw-enter-translate-y: 0;
+      --tw-exit-blur: 0;
+      --tw-exit-opacity: 1;
+      --tw-exit-rotate: 0;
+      --tw-exit-scale: 1;
+      --tw-exit-translate-x: 0;
+      --tw-exit-translate-y: 0;
+      --scroll-fade-t: 0px;
+      --scroll-fade-b: 0px;
+      --scroll-fade-s: 0px;
+      --scroll-fade-e: 0px;
+      --scroll-fade-mask: initial;
+      --shimmer-image: initial;
+      --shimmer-text-fill: initial;
+    }
+  }
+}
+
+@layer theme {
+  :root, :host {
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;,
+      &quot;Courier New&quot;, monospace;
+    --spacing: .25rem;
+    --container-5xl: 64rem;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --default-font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+    --default-mono-font-family: var(--font-mono);
+    --text-display: 2.25rem;
+    --text-display--line-height: 2.75rem;
+    --text-display--font-weight: 800;
+    --text-title: 1.5rem;
+    --text-title--line-height: 2rem;
+    --text-title--font-weight: 700;
+    --text-heading: 1.125rem;
+    --text-heading--line-height: 1.625rem;
+    --text-heading--font-weight: 700;
+    --text-body: .9375rem;
+    --text-body--line-height: 1.5rem;
+    --text-body--font-weight: 400;
+    --text-caption: .75rem;
+    --text-caption--line-height: 1.125rem;
+    --text-caption--font-weight: 500;
+    --text-tag: .6875rem;
+    --text-tag--line-height: .875rem;
+    --text-tag--font-weight: 700;
+  }
+}
+
+@layer base {
+  *, :after, :before, ::backdrop {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, :host {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    line-height: 1.5;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, &quot;Noto Sans&quot;, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;);
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  b, strong {
+    font-weight: bolder;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Courier New&quot;, monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub, sup {
+    vertical-align: baseline;
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+  }
+
+  sub {
+    bottom: -.25em;
+  }
+
+  sup {
+    top: -.5em;
+  }
+
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+
+  progress {
+    vertical-align: baseline;
+  }
+
+  summary {
+    display: list-item;
+  }
+
+  ol, ul, menu {
+    list-style: none;
+  }
+
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: middle;
+    display: block;
+  }
+
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button, input, select, optgroup, textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  ::placeholder {
+    opacity: 1;
+  }
+
+  @supports (not ((-webkit-appearance: -apple-pay-button))) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentColor;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      ::placeholder {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  ::-webkit-datetime-edit {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-year-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-month-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-day-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-hour-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-minute-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-second-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-millisecond-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  button, input:where([type=&quot;button&quot;], [type=&quot;reset&quot;], [type=&quot;submit&quot;]) {
+    appearance: button;
+  }
+
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  ::-webkit-inner-spin-button {
+    height: auto;
+  }
+
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+
+  [hidden]:where(:not([hidden=&quot;until-found&quot;])) {
+    display: none !important;
+  }
+
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    * {
+      outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+
+  html {
+    font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, :before, :after {
+      scroll-behavior: auto !important;
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components;
+
+@layer utilities {
+  .mx-auto {
+    margin-inline: auto;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .grid {
+    display: grid;
+  }
+
+  .size-10 {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-full {
+    height: 100%;
+  }
+
+  .min-h-full {
+    min-height: 100%;
+  }
+
+  .w-16 {
+    width: calc(var(--spacing) * 16);
+  }
+
+  .w-full {
+    width: 100%;
+  }
+
+  .max-w-5xl {
+    max-width: var(--container-5xl);
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+
+  .scroll-mt-6 {
+    scroll-margin-top: calc(var(--spacing) * 6);
+  }
+
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .flex-col {
+    flex-direction: column;
+  }
+
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .gap-1 {
+    gap: var(--spacing);
+  }
+
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
+  }
+
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
+  }
+
+  .rounded-lg {
+    border-radius: 20px;
+  }
+
+  .rounded-md {
+    border-radius: 12px;
+  }
+
+  .rounded-pill {
+    border-radius: 999px;
+  }
+
+  .rounded-sm {
+    border-radius: 6px;
+  }
+
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+
+  .border-2 {
+    border-style: var(--tw-border-style);
+    border-width: 2px;
+  }
+
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+
+  .border-border {
+    border-color: var(--border);
+  }
+
+  .border-muted-foreground {
+    border-color: var(--muted-foreground);
+  }
+
+  .bg-accent-amber {
+    background-color: var(--accent-amber);
+  }
+
+  .bg-accent-cyan {
+    background-color: var(--accent-cyan);
+  }
+
+  .bg-accent-pink {
+    background-color: var(--accent-pink);
+  }
+
+  .bg-background {
+    background-color: var(--background);
+  }
+
+  .bg-border {
+    background-color: var(--border);
+  }
+
+  .bg-cut-alert {
+    background-color: var(--cut-alert);
+  }
+
+  .bg-cut-approved {
+    background-color: var(--cut-approved);
+  }
+
+  .bg-cut-assigned {
+    background-color: var(--cut-assigned);
+  }
+
+  .bg-cut-color {
+    background-color: var(--cut-color);
+  }
+
+  .bg-cut-done {
+    background-color: var(--cut-done);
+  }
+
+  .bg-cut-empty {
+    background-color: var(--cut-empty);
+  }
+
+  .bg-cut-lineart {
+    background-color: var(--cut-lineart);
+  }
+
+  .bg-cut-open {
+    background-color: var(--cut-open);
+  }
+
+  .bg-cut-rough {
+    background-color: var(--cut-rough);
+  }
+
+  .bg-destructive {
+    background-color: var(--destructive);
+  }
+
+  .bg-foreground {
+    background-color: var(--foreground);
+  }
+
+  .bg-muted-foreground {
+    background-color: var(--muted-foreground);
+  }
+
+  .bg-primary {
+    background-color: var(--primary);
+  }
+
+  .bg-primary-foreground {
+    background-color: var(--primary-foreground);
+  }
+
+  .bg-surface {
+    background-color: var(--surface);
+  }
+
+  .bg-surface-raised {
+    background-color: var(--surface-raised);
+  }
+
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+
+  .py-8 {
+    padding-block: calc(var(--spacing) * 8);
+  }
+
+  .pt-8 {
+    padding-top: calc(var(--spacing) * 8);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .text-body {
+    font-size: var(--text-body);
+    line-height: var(--tw-leading, var(--text-body--line-height));
+    font-weight: var(--tw-font-weight, var(--text-body--font-weight));
+  }
+
+  .text-caption {
+    font-size: var(--text-caption);
+    line-height: var(--tw-leading, var(--text-caption--line-height));
+    font-weight: var(--tw-font-weight, var(--text-caption--font-weight));
+  }
+
+  .text-display {
+    font-size: var(--text-display);
+    line-height: var(--tw-leading, var(--text-display--line-height));
+    font-weight: var(--tw-font-weight, var(--text-display--font-weight));
+  }
+
+  .text-heading {
+    font-size: var(--text-heading);
+    line-height: var(--tw-leading, var(--text-heading--line-height));
+    font-weight: var(--tw-font-weight, var(--text-heading--font-weight));
+  }
+
+  .text-tag {
+    font-size: var(--text-tag);
+    line-height: var(--tw-leading, var(--text-tag--line-height));
+    font-weight: var(--tw-font-weight, var(--text-tag--font-weight));
+  }
+
+  .text-title {
+    font-size: var(--text-title);
+    line-height: var(--tw-leading, var(--text-title--line-height));
+    font-weight: var(--tw-font-weight, var(--text-title--font-weight));
+  }
+
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+
+  .text-foreground {
+    color: var(--foreground);
+  }
+
+  .text-muted-foreground {
+    color: var(--muted-foreground);
+  }
+
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+
+  .underline {
+    text-decoration-line: underline;
+  }
+
+  .underline-offset-4 {
+    text-underline-offset: 4px;
+  }
+
+  .antialiased {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .shadow {
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-card {
+    --tw-shadow: 0 2px 8px var(--tw-shadow-color, #0a061e1f);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-glow {
+    --tw-shadow: var(--glow-primary);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-1 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-foreground\/10 {
+    --tw-ring-color: var(--foreground);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-foreground\/10 {
+      --tw-ring-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+  }
+
+  .duration-\(--dur-base\) {
+    --tw-duration: var(--dur-base);
+    transition-duration: var(--dur-base);
+  }
+
+  .duration-\(--dur-fast\) {
+    --tw-duration: var(--dur-fast);
+    transition-duration: var(--dur-fast);
+  }
+
+  .duration-\(--dur-slow\) {
+    --tw-duration: var(--dur-slow);
+    transition-duration: var(--dur-slow);
+  }
+
+  .ease-out {
+    --tw-ease: var(--ease-out);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ring-inset {
+    --tw-ring-inset: inset;
+  }
+
+  @media (min-width: 40rem) {
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sm\:px-6 {
+      padding-inline: calc(var(--spacing) * 6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lg\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .dark\:shadow-none:is(.dark *) {
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+}
+
+@property --tw-animation-delay {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0s;
+}
+
+@property --tw-animation-direction {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: normal;
+}
+
+@property --tw-animation-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-animation-fill-mode {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: none;
+}
+
+@property --tw-animation-iteration-count {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-t {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-b {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-s {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-e {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-mask {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-angle {
+  syntax: &quot;<angle>&quot;;
+  inherits: true;
+  initial-value: 20deg;
+}
+
+@property --shimmer-image {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-text-fill {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+    animation: none;
+  }
+}
+
+:root {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  color-scheme: light;
+  --background: #fff;
+  --surface: #f3f0ff;
+  --surface-raised: #fff;
+  --foreground: #1a1433;
+  --muted-foreground: #6e6890;
+  --border: #e2dcf7;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #0e8fa3;
+  --accent-pink: #e0336f;
+  --accent-amber: #c77f00;
+  --destructive: #d0282e;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface);
+  --accent: var(--surface);
+  --radius: 12px;
+  --glow-primary: 0 0 0 3px #7c5cff59;
+  --dur-fast: .12s;
+  --dur-base: .2s;
+  --dur-slow: .36s;
+}
+
+.dark {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+  --background: #1a1433;
+  --surface: #2b2350;
+  --surface-raised: #362c63;
+  --foreground: #fff;
+  --muted-foreground: #b9b2d9;
+  --border: #3e3570;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #22b8cf;
+  --accent-pink: #ff4f8b;
+  --accent-amber: #ffb238;
+  --destructive: #ff5a5f;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface-raised);
+  --accent: var(--surface-raised);
+}
+
+:root, .dark {
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --muted: var(--surface);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--cut-open);
+  --chart-2: var(--accent-cyan);
+  --chart-3: var(--accent-pink);
+  --chart-4: var(--accent-amber);
+  --chart-5: var(--cut-approved);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@property --tw-border-style {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --tw-ordinal {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-slashed-zero {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-figure {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-spacing {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-fraction {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-inset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-ring-inset {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-offset-width {
+  syntax: &quot;<length>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-ring-offset-color {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: #fff;
+}
+
+@property --tw-ring-offset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ease {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+</style><title>kit 모음 (개발)</title><meta name=&quot;description&quot; content=&quot;함께 만드는 합작을 모집하고 진행하는 곳&quot;><meta name=&quot;robots&quot; content=&quot;noindex&quot;><meta name=&quot;next-size-adjust&quot; content=&quot;&quot;></head><body class=&quot;min-h-full flex flex-col&quot;><div hidden=&quot;&quot;><!--$--><!--/$--></div><!--&amp;--><!--&amp;--><!--&amp;--><!--&amp;--><main class=&quot;mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6&quot;><header class=&quot;flex flex-col gap-2&quot;><p class=&quot;text-tag text-muted-foreground&quot;>DEV ONLY</p><h1 class=&quot;text-display&quot;>kit 모음</h1><p class=&quot;text-body text-muted-foreground&quot;>디자인 토큰과 kit 컴포넌트를 한곳에서 확인하는 개발 전용 화면이에요. 배포 빌드에서는 열리지 않습니다.</p></header><nav aria-label=&quot;목차&quot;><ol class=&quot;flex flex-wrap gap-2&quot;><li><a href=&quot;#color&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>01</span>기본 색</a></li><li><a href=&quot;#cut-status&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>02</span>컷 상태</a></li><li><a href=&quot;#typography&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>03</span>타이포그래피</a></li><li><a href=&quot;#radius&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>04</span>반경</a></li><li><a href=&quot;#shadow&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>05</span>그림자</a></li><li><a href=&quot;#motion&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>06</span>모션</a></li></ol></nav><section id=&quot;color&quot; aria-labelledby=&quot;color-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;color-title&quot; class=&quot;text-title&quot;>기본 색</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-1. 강조색 위에는 글자를 올리지 않아요. 색 칩 옆에 이름을 둡니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-background&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페이지 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--background</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-background</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 패널</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface-raised&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 팝오버</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface-raised</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface-raised</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>본문 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-muted-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>보조 글자, 캡션</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--muted-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-muted-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-border&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>구분선</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--border</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-border</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-cyan&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>합작소 강조, 완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-cyan</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-cyan</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-pink&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>리퀘스트 강조, 확인 필요</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-pink</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-pink</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-amber&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페스타 강조, 진행 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-amber</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-amber</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-destructive&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>삭제, 무산</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--destructive</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-destructive</code></div></li></ul></section><section id=&quot;cut-status&quot; aria-labelledby=&quot;cut-status-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;cut-status-title&quot; class=&quot;text-title&quot;>컷 상태</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-2. 색만으로 구분하지 않도록 언제나 라벨과 함께 보여줍니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-open&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모집 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-open</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-open</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-assigned&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>배정됨</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-assigned</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-assigned</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-rough&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>러프</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-rough</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-rough</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-lineart&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>선화</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-lineart</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-lineart</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-color&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>채색</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-color</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-color</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-done&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-done</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-done</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-approved&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>검수 완료</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-approved</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-approved</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-empty&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>빈 구간</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-empty</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-empty</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-alert&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>규격 확인</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-alert</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-alert</code></div></li></ul></section><section id=&quot;typography&quot; aria-labelledby=&quot;typography-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;typography-title&quot; class=&quot;text-title&quot;>타이포그래피</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 2절. Pretendard, 한글은 어절 단위로 줄바꿈합니다.</p></div><ul class=&quot;flex flex-col gap-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-display&quot;>막이 오르기 직전</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-display<!-- --> · <!-- -->36/44px · 800</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-title&quot;>봄맞이 합작 모집</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-title<!-- --> · <!-- -->24/32px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-heading&quot;>구간 나누기</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-heading<!-- --> · <!-- -->18/26px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body&quot;>마감 사흘 전에 러프를 올려 주세요.</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-body<!-- --> · <!-- -->15/24px · 400</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-caption&quot;>참가 12명 · 크레딧 공개 예정</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-caption<!-- --> · <!-- -->12/18px · 500</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-tag&quot;>CUT 03</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-tag<!-- --> · <!-- -->11/14px · 700, 대문자 영문</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body tabular-nums&quot;>0:12–0:18 · 1:04–1:10</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>tabular-nums · 숫자·타임코드 정렬</code></li></ul></section><section id=&quot;radius&quot; aria-labelledby=&quot;radius-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;radius-title&quot; class=&quot;text-title&quot;>반경</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절. kit은 sm·md·lg·pill 네 가지만 씁니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-sm&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>칩, 입력</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-sm<!-- --> · <!-- -->6px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-md&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 버튼</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-md<!-- --> · <!-- -->12px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-lg&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 시트</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-lg<!-- --> · <!-- -->20px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-pill&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>상태 배지, CUT 태그</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-pill<!-- --> · <!-- -->999px</code></div></li></ul></section><section id=&quot;shadow&quot; aria-labelledby=&quot;shadow-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;shadow-title&quot; class=&quot;text-title&quot;>그림자</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절.</p></div><ul class=&quot;grid grid-cols-1 gap-6 sm:grid-cols-2&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-card dark:shadow-none&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-card</code><span class=&quot;text-caption text-muted-foreground&quot;>라이트 카드. 다크에서는 dark:shadow-none으로 끈다</span></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-glow&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-glow</code><span class=&quot;text-caption text-muted-foreground&quot;>kit 자체 포커스 요소 (--glow-primary)</span></li></ul></section><section id=&quot;motion&quot; aria-labelledby=&quot;motion-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;motion-title&quot; class=&quot;text-title&quot;>모션</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 4절. 값만 적어 둡니다. 동작 줄이기 설정에서는 1ms로 줄어요.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>호버, 토글</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-fast<!-- --> · <!-- -->120ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-fast)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>패널, 칩 이동</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-base<!-- --> · <!-- -->200ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-base)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>공개 완료 축하 연출</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-slow<!-- --> · <!-- -->360ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-slow)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>진입</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--ease-out<!-- --> · <!-- -->cubic-bezier(0.22, 1, 0.36, 1)</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>ease-out</code></li></ul></section></main><!--$--><!--/$--><!--/&amp;--><!--/&amp;--><!--/&amp;--><!--/&amp;--><div class=&quot;tsqd-parent-container&quot;></div></body></html>"></iframe></figure>
+<figure><figcaption>kit 모음 · 라이트 · 360px</figcaption><iframe title="kit 모음 · 라이트 · 360px" width="360" height="5200" srcdoc="<!DOCTYPE html><html lang=&quot;ko&quot; class=&quot;h-full antialiased pretendard_bebc5292-module__CakR4a__variable&quot;><head><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;><style>/* [project]/src/styles/pretendard_bebc5292.module.css [app-client] (css) */
+@font-face {
+  font-family: pretendard;
+  src: url(&quot;assets/PretendardVariable.woff2&quot;) format(&quot;woff2&quot;);
+  font-display: swap;
+  font-weight: 45 920;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: pretendard Fallback;
+  src: local(Arial);
+  ascent-override: 93.76%;
+  descent-override: 23.75%;
+  line-gap-override: 0.0%;
+  size-adjust: 101.55%;
+}
+
+.pretendard_bebc5292-module__CakR4a__className {
+  font-family: pretendard, pretendard Fallback, Malgun Gothic, system-ui, sans-serif;
+  font-style: normal;
+}
+
+.pretendard_bebc5292-module__CakR4a__variable {
+  --font-pretendard: &quot;pretendard&quot;, &quot;pretendard Fallback&quot;, Malgun Gothic, system-ui, sans-serif;
+}
+
+/* [project]/src/styles/globals.css.css [app-client] (css) */
+@layer properties {
+  @supports (((-webkit-hyphens: none)) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
+    :root, :host {
+      --shimmer-angle: 20deg;
+    }
+
+    *, :before, :after, ::backdrop {
+      --tw-border-style: solid;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-duration: initial;
+      --tw-ease: initial;
+      --tw-animation-delay: 0s;
+      --tw-animation-direction: normal;
+      --tw-animation-duration: initial;
+      --tw-animation-fill-mode: none;
+      --tw-animation-iteration-count: 1;
+      --tw-enter-blur: 0;
+      --tw-enter-opacity: 1;
+      --tw-enter-rotate: 0;
+      --tw-enter-scale: 1;
+      --tw-enter-translate-x: 0;
+      --tw-enter-translate-y: 0;
+      --tw-exit-blur: 0;
+      --tw-exit-opacity: 1;
+      --tw-exit-rotate: 0;
+      --tw-exit-scale: 1;
+      --tw-exit-translate-x: 0;
+      --tw-exit-translate-y: 0;
+      --scroll-fade-t: 0px;
+      --scroll-fade-b: 0px;
+      --scroll-fade-s: 0px;
+      --scroll-fade-e: 0px;
+      --scroll-fade-mask: initial;
+      --shimmer-image: initial;
+      --shimmer-text-fill: initial;
+    }
+  }
+}
+
+@layer theme {
+  :root, :host {
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;,
+      &quot;Courier New&quot;, monospace;
+    --spacing: .25rem;
+    --container-5xl: 64rem;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --default-font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+    --default-mono-font-family: var(--font-mono);
+    --text-display: 2.25rem;
+    --text-display--line-height: 2.75rem;
+    --text-display--font-weight: 800;
+    --text-title: 1.5rem;
+    --text-title--line-height: 2rem;
+    --text-title--font-weight: 700;
+    --text-heading: 1.125rem;
+    --text-heading--line-height: 1.625rem;
+    --text-heading--font-weight: 700;
+    --text-body: .9375rem;
+    --text-body--line-height: 1.5rem;
+    --text-body--font-weight: 400;
+    --text-caption: .75rem;
+    --text-caption--line-height: 1.125rem;
+    --text-caption--font-weight: 500;
+    --text-tag: .6875rem;
+    --text-tag--line-height: .875rem;
+    --text-tag--font-weight: 700;
+  }
+}
+
+@layer base {
+  *, :after, :before, ::backdrop {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, :host {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    line-height: 1.5;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, &quot;Noto Sans&quot;, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;);
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  b, strong {
+    font-weight: bolder;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Courier New&quot;, monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub, sup {
+    vertical-align: baseline;
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+  }
+
+  sub {
+    bottom: -.25em;
+  }
+
+  sup {
+    top: -.5em;
+  }
+
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+
+  progress {
+    vertical-align: baseline;
+  }
+
+  summary {
+    display: list-item;
+  }
+
+  ol, ul, menu {
+    list-style: none;
+  }
+
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: middle;
+    display: block;
+  }
+
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button, input, select, optgroup, textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  ::placeholder {
+    opacity: 1;
+  }
+
+  @supports (not ((-webkit-appearance: -apple-pay-button))) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentColor;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      ::placeholder {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  ::-webkit-datetime-edit {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-year-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-month-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-day-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-hour-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-minute-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-second-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-millisecond-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  button, input:where([type=&quot;button&quot;], [type=&quot;reset&quot;], [type=&quot;submit&quot;]) {
+    appearance: button;
+  }
+
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  ::-webkit-inner-spin-button {
+    height: auto;
+  }
+
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+
+  [hidden]:where(:not([hidden=&quot;until-found&quot;])) {
+    display: none !important;
+  }
+
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    * {
+      outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+
+  html {
+    font-family: var(--font-pretendard), &quot;Malgun Gothic&quot;, system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, :before, :after {
+      scroll-behavior: auto !important;
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components;
+
+@layer utilities {
+  .mx-auto {
+    margin-inline: auto;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .grid {
+    display: grid;
+  }
+
+  .size-10 {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-full {
+    height: 100%;
+  }
+
+  .min-h-full {
+    min-height: 100%;
+  }
+
+  .w-16 {
+    width: calc(var(--spacing) * 16);
+  }
+
+  .w-full {
+    width: 100%;
+  }
+
+  .max-w-5xl {
+    max-width: var(--container-5xl);
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+
+  .scroll-mt-6 {
+    scroll-margin-top: calc(var(--spacing) * 6);
+  }
+
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .flex-col {
+    flex-direction: column;
+  }
+
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .gap-1 {
+    gap: var(--spacing);
+  }
+
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
+  }
+
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
+  }
+
+  .rounded-lg {
+    border-radius: 20px;
+  }
+
+  .rounded-md {
+    border-radius: 12px;
+  }
+
+  .rounded-pill {
+    border-radius: 999px;
+  }
+
+  .rounded-sm {
+    border-radius: 6px;
+  }
+
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+
+  .border-2 {
+    border-style: var(--tw-border-style);
+    border-width: 2px;
+  }
+
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+
+  .border-border {
+    border-color: var(--border);
+  }
+
+  .border-muted-foreground {
+    border-color: var(--muted-foreground);
+  }
+
+  .bg-accent-amber {
+    background-color: var(--accent-amber);
+  }
+
+  .bg-accent-cyan {
+    background-color: var(--accent-cyan);
+  }
+
+  .bg-accent-pink {
+    background-color: var(--accent-pink);
+  }
+
+  .bg-background {
+    background-color: var(--background);
+  }
+
+  .bg-border {
+    background-color: var(--border);
+  }
+
+  .bg-cut-alert {
+    background-color: var(--cut-alert);
+  }
+
+  .bg-cut-approved {
+    background-color: var(--cut-approved);
+  }
+
+  .bg-cut-assigned {
+    background-color: var(--cut-assigned);
+  }
+
+  .bg-cut-color {
+    background-color: var(--cut-color);
+  }
+
+  .bg-cut-done {
+    background-color: var(--cut-done);
+  }
+
+  .bg-cut-empty {
+    background-color: var(--cut-empty);
+  }
+
+  .bg-cut-lineart {
+    background-color: var(--cut-lineart);
+  }
+
+  .bg-cut-open {
+    background-color: var(--cut-open);
+  }
+
+  .bg-cut-rough {
+    background-color: var(--cut-rough);
+  }
+
+  .bg-destructive {
+    background-color: var(--destructive);
+  }
+
+  .bg-foreground {
+    background-color: var(--foreground);
+  }
+
+  .bg-muted-foreground {
+    background-color: var(--muted-foreground);
+  }
+
+  .bg-primary {
+    background-color: var(--primary);
+  }
+
+  .bg-primary-foreground {
+    background-color: var(--primary-foreground);
+  }
+
+  .bg-surface {
+    background-color: var(--surface);
+  }
+
+  .bg-surface-raised {
+    background-color: var(--surface-raised);
+  }
+
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+
+  .py-8 {
+    padding-block: calc(var(--spacing) * 8);
+  }
+
+  .pt-8 {
+    padding-top: calc(var(--spacing) * 8);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .text-body {
+    font-size: var(--text-body);
+    line-height: var(--tw-leading, var(--text-body--line-height));
+    font-weight: var(--tw-font-weight, var(--text-body--font-weight));
+  }
+
+  .text-caption {
+    font-size: var(--text-caption);
+    line-height: var(--tw-leading, var(--text-caption--line-height));
+    font-weight: var(--tw-font-weight, var(--text-caption--font-weight));
+  }
+
+  .text-display {
+    font-size: var(--text-display);
+    line-height: var(--tw-leading, var(--text-display--line-height));
+    font-weight: var(--tw-font-weight, var(--text-display--font-weight));
+  }
+
+  .text-heading {
+    font-size: var(--text-heading);
+    line-height: var(--tw-leading, var(--text-heading--line-height));
+    font-weight: var(--tw-font-weight, var(--text-heading--font-weight));
+  }
+
+  .text-tag {
+    font-size: var(--text-tag);
+    line-height: var(--tw-leading, var(--text-tag--line-height));
+    font-weight: var(--tw-font-weight, var(--text-tag--font-weight));
+  }
+
+  .text-title {
+    font-size: var(--text-title);
+    line-height: var(--tw-leading, var(--text-title--line-height));
+    font-weight: var(--tw-font-weight, var(--text-title--font-weight));
+  }
+
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+
+  .text-foreground {
+    color: var(--foreground);
+  }
+
+  .text-muted-foreground {
+    color: var(--muted-foreground);
+  }
+
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+
+  .underline {
+    text-decoration-line: underline;
+  }
+
+  .underline-offset-4 {
+    text-underline-offset: 4px;
+  }
+
+  .antialiased {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .shadow {
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-card {
+    --tw-shadow: 0 2px 8px var(--tw-shadow-color, #0a061e1f);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-glow {
+    --tw-shadow: var(--glow-primary);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-1 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-foreground\/10 {
+    --tw-ring-color: var(--foreground);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-foreground\/10 {
+      --tw-ring-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+  }
+
+  .duration-\(--dur-base\) {
+    --tw-duration: var(--dur-base);
+    transition-duration: var(--dur-base);
+  }
+
+  .duration-\(--dur-fast\) {
+    --tw-duration: var(--dur-fast);
+    transition-duration: var(--dur-fast);
+  }
+
+  .duration-\(--dur-slow\) {
+    --tw-duration: var(--dur-slow);
+    transition-duration: var(--dur-slow);
+  }
+
+  .ease-out {
+    --tw-ease: var(--ease-out);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ring-inset {
+    --tw-ring-inset: inset;
+  }
+
+  @media (min-width: 40rem) {
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sm\:px-6 {
+      padding-inline: calc(var(--spacing) * 6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lg\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .dark\:shadow-none:is(.dark *) {
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+}
+
+@property --tw-animation-delay {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0s;
+}
+
+@property --tw-animation-direction {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: normal;
+}
+
+@property --tw-animation-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-animation-fill-mode {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: none;
+}
+
+@property --tw-animation-iteration-count {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-enter-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-enter-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-blur {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-opacity {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-rotate {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-scale {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tw-exit-translate-x {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-exit-translate-y {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-t {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-b {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-s {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-e {
+  syntax: &quot;<length-percentage>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroll-fade-mask {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-angle {
+  syntax: &quot;<angle>&quot;;
+  inherits: true;
+  initial-value: 20deg;
+}
+
+@property --shimmer-image {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --shimmer-text-fill {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+    animation: none;
+  }
+}
+
+:root {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  color-scheme: light;
+  --background: #fff;
+  --surface: #f3f0ff;
+  --surface-raised: #fff;
+  --foreground: #1a1433;
+  --muted-foreground: #6e6890;
+  --border: #e2dcf7;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #0e8fa3;
+  --accent-pink: #e0336f;
+  --accent-amber: #c77f00;
+  --destructive: #d0282e;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface);
+  --accent: var(--surface);
+  --radius: 12px;
+  --glow-primary: 0 0 0 3px #7c5cff59;
+  --dur-fast: .12s;
+  --dur-base: .2s;
+  --dur-slow: .36s;
+}
+
+.dark {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+  --background: #1a1433;
+  --surface: #2b2350;
+  --surface-raised: #362c63;
+  --foreground: #fff;
+  --muted-foreground: #b9b2d9;
+  --border: #3e3570;
+  --primary: #7350f5;
+  --primary-foreground: #fff;
+  --accent-cyan: #22b8cf;
+  --accent-pink: #ff4f8b;
+  --accent-amber: #ffb238;
+  --destructive: #ff5a5f;
+  --cut-open: #7c5cff;
+  --cut-assigned: #5b6cff;
+  --cut-rough: #ffb238;
+  --cut-lineart: #ffc970;
+  --cut-color: #ff8fb8;
+  --cut-done: #22b8cf;
+  --cut-approved: #2bd9a0;
+  --cut-empty: #6e6890;
+  --cut-alert: #ff4f8b;
+  --secondary: var(--surface-raised);
+  --accent: var(--surface-raised);
+}
+
+:root, .dark {
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --muted: var(--surface);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--cut-open);
+  --chart-2: var(--accent-cyan);
+  --chart-3: var(--accent-pink);
+  --chart-4: var(--accent-amber);
+  --chart-5: var(--cut-approved);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@property --tw-border-style {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --tw-ordinal {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-slashed-zero {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-figure {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-spacing {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-numeric-fraction {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-inset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-shadow-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-shadow-alpha {
+  syntax: &quot;<percentage>&quot;;
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-ring-color {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-inset-ring-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-ring-inset {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ring-offset-width {
+  syntax: &quot;<length>&quot;;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-ring-offset-color {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: #fff;
+}
+
+@property --tw-ring-offset-shadow {
+  syntax: &quot;*&quot;;
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-duration {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+@property --tw-ease {
+  syntax: &quot;*&quot;;
+  inherits: false
+}
+
+</style><title>kit 모음 (개발)</title><meta name=&quot;description&quot; content=&quot;함께 만드는 합작을 모집하고 진행하는 곳&quot;><meta name=&quot;robots&quot; content=&quot;noindex&quot;><meta name=&quot;next-size-adjust&quot; content=&quot;&quot;></head><body class=&quot;min-h-full flex flex-col&quot;><div hidden=&quot;&quot;><!--$--><!--/$--></div><!--&amp;--><!--&amp;--><!--&amp;--><!--&amp;--><main class=&quot;mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6&quot;><header class=&quot;flex flex-col gap-2&quot;><p class=&quot;text-tag text-muted-foreground&quot;>DEV ONLY</p><h1 class=&quot;text-display&quot;>kit 모음</h1><p class=&quot;text-body text-muted-foreground&quot;>디자인 토큰과 kit 컴포넌트를 한곳에서 확인하는 개발 전용 화면이에요. 배포 빌드에서는 열리지 않습니다.</p></header><nav aria-label=&quot;목차&quot;><ol class=&quot;flex flex-wrap gap-2&quot;><li><a href=&quot;#color&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>01</span>기본 색</a></li><li><a href=&quot;#cut-status&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>02</span>컷 상태</a></li><li><a href=&quot;#typography&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>03</span>타이포그래피</a></li><li><a href=&quot;#radius&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>04</span>반경</a></li><li><a href=&quot;#shadow&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>05</span>그림자</a></li><li><a href=&quot;#motion&quot; class=&quot;flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-body text-foreground underline underline-offset-4&quot;><span class=&quot;text-tag text-muted-foreground tabular-nums&quot;>06</span>모션</a></li></ol></nav><section id=&quot;color&quot; aria-labelledby=&quot;color-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;color-title&quot; class=&quot;text-title&quot;>기본 색</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-1. 강조색 위에는 글자를 올리지 않아요. 색 칩 옆에 이름을 둡니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-background&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페이지 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--background</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-background</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 패널</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-surface-raised&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 팝오버</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--surface-raised</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-surface-raised</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>본문 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-muted-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>보조 글자, 캡션</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--muted-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-muted-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-border&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>구분선</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--border</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-border</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 배경</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-primary-foreground&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>주요 버튼 글자</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--primary-foreground</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-primary-foreground</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-cyan&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>합작소 강조, 완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-cyan</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-cyan</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-pink&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>리퀘스트 강조, 확인 필요</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-pink</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-pink</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-accent-amber&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>페스타 강조, 진행 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--accent-amber</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-accent-amber</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-destructive&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>삭제, 무산</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--destructive</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-destructive</code></div></li></ul></section><section id=&quot;cut-status&quot; aria-labelledby=&quot;cut-status-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;cut-status-title&quot; class=&quot;text-title&quot;>컷 상태</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 1-2. 색만으로 구분하지 않도록 언제나 라벨과 함께 보여줍니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-open&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모집 중</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-open</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-open</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-assigned&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>배정됨</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-assigned</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-assigned</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-rough&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>러프</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-rough</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-rough</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-lineart&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>선화</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-lineart</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-lineart</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-color&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>채색</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-color</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-color</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-done&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>완성</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-done</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-done</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-approved&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>검수 완료</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-approved</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-approved</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-empty&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>빈 구간</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-empty</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-empty</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;size-10 shrink-0 rounded-sm ring-1 ring-foreground/10 ring-inset bg-cut-alert&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>규격 확인</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--cut-alert</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>bg-cut-alert</code></div></li></ul></section><section id=&quot;typography&quot; aria-labelledby=&quot;typography-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;typography-title&quot; class=&quot;text-title&quot;>타이포그래피</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 2절. Pretendard, 한글은 어절 단위로 줄바꿈합니다.</p></div><ul class=&quot;flex flex-col gap-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-display&quot;>막이 오르기 직전</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-display<!-- --> · <!-- -->36/44px · 800</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-title&quot;>봄맞이 합작 모집</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-title<!-- --> · <!-- -->24/32px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-heading&quot;>구간 나누기</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-heading<!-- --> · <!-- -->18/26px · 700</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body&quot;>마감 사흘 전에 러프를 올려 주세요.</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-body<!-- --> · <!-- -->15/24px · 400</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-caption&quot;>참가 12명 · 크레딧 공개 예정</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-caption<!-- --> · <!-- -->12/18px · 500</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-tag&quot;>CUT 03</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>text-tag<!-- --> · <!-- -->11/14px · 700, 대문자 영문</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-4&quot;><p class=&quot;text-body tabular-nums&quot;>0:12–0:18 · 1:04–1:10</p><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>tabular-nums · 숫자·타임코드 정렬</code></li></ul></section><section id=&quot;radius&quot; aria-labelledby=&quot;radius-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;radius-title&quot; class=&quot;text-title&quot;>반경</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절. kit은 sm·md·lg·pill 네 가지만 씁니다.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-sm&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>칩, 입력</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-sm<!-- --> · <!-- -->6px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-md&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>카드, 버튼</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-md<!-- --> · <!-- -->12px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-lg&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>모달, 시트</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-lg<!-- --> · <!-- -->20px</code></div></li><li class=&quot;flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface p-3&quot;><span aria-hidden=&quot;true&quot; class=&quot;h-10 w-16 shrink-0 border-2 border-muted-foreground bg-surface-raised rounded-pill&quot;></span><div class=&quot;flex min-w-0 flex-col&quot;><span class=&quot;text-body&quot;>상태 배지, CUT 태그</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>rounded-pill<!-- --> · <!-- -->999px</code></div></li></ul></section><section id=&quot;shadow&quot; aria-labelledby=&quot;shadow-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;shadow-title&quot; class=&quot;text-title&quot;>그림자</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 3절.</p></div><ul class=&quot;grid grid-cols-1 gap-6 sm:grid-cols-2&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-card dark:shadow-none&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-card</code><span class=&quot;text-caption text-muted-foreground&quot;>라이트 카드. 다크에서는 dark:shadow-none으로 끈다</span></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md bg-surface-raised p-4 shadow-glow&quot;><code class=&quot;font-mono text-body wrap-anywhere&quot;>shadow-glow</code><span class=&quot;text-caption text-muted-foreground&quot;>kit 자체 포커스 요소 (--glow-primary)</span></li></ul></section><section id=&quot;motion&quot; aria-labelledby=&quot;motion-title&quot; class=&quot;flex scroll-mt-6 flex-col gap-4 border-t border-border pt-8&quot;><div class=&quot;flex flex-col gap-1&quot;><h2 id=&quot;motion-title&quot; class=&quot;text-title&quot;>모션</h2><p class=&quot;text-body text-muted-foreground&quot;>DESIGN 4절. 값만 적어 둡니다. 동작 줄이기 설정에서는 1ms로 줄어요.</p></div><ul class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3&quot;><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>호버, 토글</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-fast<!-- --> · <!-- -->120ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-fast)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>패널, 칩 이동</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-base<!-- --> · <!-- -->200ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-base)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>공개 완료 축하 연출</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--dur-slow<!-- --> · <!-- -->360ms</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>duration-(--dur-slow)</code></li><li class=&quot;flex min-w-0 flex-col gap-1 rounded-md border border-border bg-surface p-3&quot;><span class=&quot;text-body&quot;>진입</span><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>--ease-out<!-- --> · <!-- -->cubic-bezier(0.22, 1, 0.36, 1)</code><code class=&quot;font-mono text-caption text-muted-foreground wrap-anywhere&quot;>ease-out</code></li></ul></section></main><!--$--><!--/$--><!--/&amp;--><!--/&amp;--><!--/&amp;--><!--/&amp;--><div class=&quot;tsqd-parent-container&quot;></div></body></html>"></iframe></figure>
+</div>
+</body>
+</html>

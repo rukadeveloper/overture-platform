@@ -1,7 +1,13 @@
 /* 값의 기준은 docs/design/DESIGN.md. 값을 바꾸면 DESIGN.md도 같이 바꾼다(design-tokens.test.ts가 대조). */
-@import "tailwindcss";
+/* 클래스 검색 범위를 src/로 한정한다(이 파일 기준 ".."). docs·스냅샷 HTML(이 CSS 전체를 담음)·scripts의
+   단어로 규칙이 생기지 않게 한다. (P1 기능 4) */
+@import "tailwindcss" source("..");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+/* 테스트 파일(src 아래 모든 *.test.* 파일, 경로는 이 파일 기준)도 제외한다. 테스트가 금지 예시로 적은
+   Tailwind 기본 팔레트 클래스가 앱 CSS에 생기지 않게 한다. (PR #11 권고 4) */
+@source not "../**/*.test.*";
 
 @custom-variant dark (&:is(.dark *));
 
