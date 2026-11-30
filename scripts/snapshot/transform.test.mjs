@@ -681,3 +681,28 @@ describe("PR #18 리뷰 반영 (기능 10)", () => {
     });
   });
 });
+
+describe("P2 기능 5 — <form action> 실행 URL 안내 문구(생성 실패 동작은 그대로)", () => {
+  const page = (body) => `<!DOCTYPE html><html><head></head><body>${body}</body></html>`;
+
+  it("React form action이 남긴 action=\"javascript:throw…\"는 throw하고 onSubmit 안내가 붙는다", () => {
+    const html = page(`<form action="javascript:throw new Error('React form unexpectedly submitted.')"><button>x</button></form>`);
+    expect(() => assertSelfContained(html)).toThrow(/실행 URL <form action> — React form action\(action=\{함수\}\)은 쓰지 않는다: <form onSubmit> \+ mutation 훅/);
+  });
+
+  it("button formaction도 같은 안내가 붙는다", () => {
+    const html = page(`<form><button formaction="javascript:throw new Error('x')">x</button></form>`);
+    expect(() => assertSelfContained(html)).toThrow(/실행 URL <button formaction> — React form action/);
+  });
+
+  it("폼과 무관한 실행 URL에는 안내를 붙이지 않는다", () => {
+    let message = "";
+    try {
+      assertSelfContained(page(`<a href="javascript:void 0">x</a>`));
+    } catch (error) {
+      message = String(error);
+    }
+    expect(message).toContain("실행 URL <a href>");
+    expect(message).not.toContain("onSubmit");
+  });
+});

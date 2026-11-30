@@ -189,6 +189,10 @@ export function isScriptUrl(value, attributeName) {
 const COMMA_LIST_ATTRIBUTES = new Set(["srcset", "imagesrcset"]);
 /** `;`로 여러 값을 담는 SVG 애니메이션 속성 */
 const SEMICOLON_LIST_ATTRIBUTES = new Set(["values"]);
+/** `<form action>`·`formaction`에서 실행 URL을 찾았을 때 문제 문구 끝에 붙이는 안내 */
+export const FORM_ACTION_HINT =
+  "React form action(action={함수})은 쓰지 않는다: <form onSubmit> + mutation 훅(P2 계획 0-8)";
+
 /** `url(…)`로 다른 요소·문서를 가리킬 수 있는 SVG 프레젠테이션 속성(PR #18 리뷰 3) */
 const SVG_PAINT_URL_ATTRIBUTES = new Set([
   "fill", "stroke", "filter", "mask", "clip-path", "marker-start", "marker-mid", "marker-end",
@@ -401,7 +405,13 @@ function collectProblems(html, hosts, label) {
           continue;
         }
         // URL 속성 밖도 본다(SVG <set to="javascript:…"> 같은 경로). 오탐이면 스냅샷 생성이 실패하는 안전한 쪽이다.
-        if (isScriptUrl(value, lower)) problems.push(at(`실행 URL <${tag} ${name}>`));
+        if (isScriptUrl(value, lower)) {
+          // React form action(action={함수})은 SSR에서 action="javascript:throw…"로 남는다. 생성은 그대로 실패시키고
+          // 원인과 고칠 방법을 문구로 안내한다(P2 계획 0-8, PR #11 리뷰 9).
+          const formHint =
+            (tag === "form" && lower === "action") || lower === "formaction" ? ` — ${FORM_ACTION_HINT}` : "";
+          problems.push(at(`실행 URL <${tag} ${name}>${formHint}`));
+        }
         if (SVG_ANIMATION_ELEMENTS.has(tag.toLowerCase()) && lower === "attributename" && /^(?:xlink:)?href$/i.test(value.trim())) {
           problems.push(at(`href를 바꾸는 SVG 애니메이션 <${tag}>`));
         }

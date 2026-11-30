@@ -22,6 +22,7 @@ const SECTION_IDS = [
   "cut-motif",
   "states",
   "theme",
+  "form",
 ];
 
 const CUT_STATUS_LABELS = [
@@ -100,7 +101,11 @@ describe("KitGalleryPage (/dev/kit)", () => {
       // 변형마다 sm·md·lg·icon 4개
       expect(buttons.querySelectorAll(`[data-variant="${variant}"]`).length, variant).toBeGreaterThanOrEqual(4);
     }
-    expect(within(buttons).getByText("임시 저장", { selector: "[aria-busy='true']" })).toBeDisabled();
+    // P2 기능 5: loading은 진짜 disabled가 아니라 aria-disabled(포커스 유지)
+    expect(within(buttons).getByText("임시 저장", { selector: "[aria-busy='true']" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     expect(within(buttons).getByRole("link", { name: "카드 견본으로 이동" })).toHaveAttribute(
       "href",
       "#card",
@@ -164,6 +169,23 @@ describe("KitGalleryPage (/dev/kit)", () => {
 
     const statuses = within(states).getAllByRole("status");
     expect(statuses.map((s) => s.querySelectorAll("[data-loading-row]").length)).toEqual([3, 6]);
+  });
+
+  it("폼 섹션에 TextField 기본·설명·오류·비활성, FormAlert, 폼 안 loading 버튼(aria-disabled)이 있다", () => {
+    document.documentElement.classList.add("dark");
+    render(<KitGalleryPage />);
+
+    const form = screen.getByRole("region", { name: "폼" });
+    expect(within(form).getAllByRole("textbox", { name: "닉네임" }).length).toBeGreaterThanOrEqual(3);
+    expect(within(form).getByRole("textbox", { name: "태어난 해" })).toHaveAccessibleDescription("숫자 4자리로 적어 주세요. 예: 2001");
+    expect(form.querySelector("[aria-invalid='true']")).not.toBeNull();
+    expect(form.querySelector("input:disabled")).not.toBeNull();
+    expect(within(form).getByRole("alert")).toHaveTextContent("저장하지 못했어요");
+    const busy = within(form).getByRole("button", { name: "시작하기" });
+    expect(busy).toHaveAttribute("aria-disabled", "true");
+    expect(busy).not.toBeDisabled();
+    expect(within(form).getByRole("form", { name: "폼 견본" })).not.toHaveAttribute("action");
+    document.documentElement.classList.remove("dark");
   });
 
   it("테마 섹션에 ThemeToggle(아이콘 버튼, 다크 기준 이름)이 있다", () => {

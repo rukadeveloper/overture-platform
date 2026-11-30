@@ -30,6 +30,13 @@ describe("cn — DESIGN 토큰 등록", () => {
     expect(cn("text-sm", "text-tag")).toBe("text-tag");
   });
 
+  it("text-field(P2 기능 5)도 글자 크기 그룹이다 — 다른 크기와는 충돌, 글자색과는 공존", () => {
+    expect(cn("text-field", "text-body")).toBe("text-body");
+    expect(cn("text-base", "text-field")).toBe("text-field");
+    expect(cn("text-field", "text-foreground")).toBe("text-field text-foreground");
+    expect(cn("md:text-sm", "md:text-field")).toBe("md:text-field");
+  });
+
   it("rounded-pill은 다른 반경 클래스와 충돌한다", () => {
     expect(cn("rounded-md", "rounded-pill")).toBe("rounded-pill");
     expect(cn("rounded-pill", "rounded-lg")).toBe("rounded-lg");

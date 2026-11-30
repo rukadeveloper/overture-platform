@@ -40,6 +40,7 @@ const TYPE_SCALE = [
   { className: "text-title", spec: "24/32px · 700", sample: "봄맞이 합작 모집" },
   { className: "text-heading", spec: "18/26px · 700", sample: "구간 나누기" },
   { className: "text-body", spec: "15/24px · 400", sample: "마감 사흘 전에 러프를 올려 주세요." },
+  { className: "text-field", spec: "16/24px · 400, 입력란 전용", sample: "새벽별" },
   { className: "text-caption", spec: "12/18px · 500", sample: "참가 12명 · 크레딧 공개 예정" },
   { className: "text-tag", spec: "11/14px · 700, 대문자 영문", sample: "CUT 03" },
 ] as const;

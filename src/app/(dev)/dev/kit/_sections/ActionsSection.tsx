@@ -66,7 +66,7 @@ export function ButtonSamples() {
             <BellIcon aria-hidden="true" />
           </Button>
         </div>
-        <p className={CAPTION}>loading(aria-busy) · disabled · asChild 링크 · 아이콘 전용(aria-label)</p>
+        <p className={CAPTION}>loading(aria-disabled·aria-busy, 포커스 유지) · disabled · asChild 링크 · 아이콘 전용(aria-label)</p>
       </div>
     </div>
   );

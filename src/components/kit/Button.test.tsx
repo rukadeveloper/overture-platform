@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BellIcon } from "lucide-react";
+import type { FormEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button, type ButtonVariant } from "./Button";
 
@@ -34,7 +35,7 @@ describe("kit Button", () => {
     expect(screen.getByRole("button", { name: "라벨" })).toHaveAttribute("data-size", size);
   });
 
-  it("loading이면 비활성·aria-busy이고 라벨은 유지되며 클릭해도 핸들러가 불리지 않는다", async () => {
+  it("loading이면 aria-disabled·aria-busy(진짜 disabled 아님)이고 라벨은 유지되며 클릭해도 핸들러가 불리지 않는다", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -44,14 +45,87 @@ describe("kit Button", () => {
     );
 
     const button = screen.getByRole("button", { name: "임시 저장" });
-    expect(button).toBeDisabled();
+    // P2 기능 5(PR #12 권고 6): 포커스를 잃지 않게 disabled 대신 aria-disabled
+    expect(button).not.toBeDisabled();
+    expect(button).not.toHaveAttribute("disabled");
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("data-loading", "true");
     expect(button).toHaveTextContent("임시 저장");
     // 회전 아이콘은 보조기기에 읽히지 않는다
     expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
 
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("loading 버튼은 키보드 포커스를 받고, Enter·Space로도 핸들러가 불리지 않는다", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Button loading onClick={onClick}>
+        임시 저장
+      </Button>,
+    );
+
+    await user.tab();
+    const button = screen.getByRole("button", { name: "임시 저장" });
+    expect(button).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("폼 안 loading submit 버튼은 클릭·Enter로 제출되지 않는다(onSubmit 0회), loading이 끝나면 제출된다", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    const { rerender } = render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" loading>
+          다음
+        </Button>
+      </form>,
+    );
+
+    const button = screen.getByRole("button", { name: "다음" });
+    await user.click(button);
+    button.focus();
+    await user.keyboard("{Enter}");
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    rerender(
+      <form onSubmit={onSubmit}>
+        <Button type="submit">다음</Button>
+      </form>,
+    );
+    await user.click(screen.getByRole("button", { name: "다음" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("loading 상태 그대로 포커스가 유지된다(진짜 disabled로 바뀌면 포커스가 사라진다)", () => {
+    const { rerender } = render(<Button onClick={() => {}}>저장</Button>);
+    const button = screen.getByRole("button", { name: "저장" });
+    button.focus();
+
+    rerender(
+      <Button loading onClick={() => {}}>
+        저장
+      </Button>,
+    );
+    expect(screen.getByRole("button", { name: "저장" })).toHaveFocus();
+  });
+
+  it("loading 견본처럼 onClick·submit이 없으면 막는 핸들러를 만들지 않는다(서버 컴포넌트에서 그릴 수 있음)", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const html = renderToStaticMarkup(<Button loading>임시 저장</Button>);
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain("disabled=\"\"");
+  });
+
+  it("disabled는 기존대로 진짜 disabled(포커스 불가)다", () => {
+    render(<Button disabled>마감됨</Button>);
+
+    expect(screen.getByRole("button", { name: "마감됨" })).toBeDisabled();
   });
 
   it("loading이 아니면 aria-busy를 붙이지 않고 클릭이 전달된다", async () => {

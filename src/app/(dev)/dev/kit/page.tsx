@@ -4,6 +4,7 @@ import { assertDevOnly } from "../../dev-only";
 import { ButtonSamples, ChipSamples } from "./_sections/ActionsSection";
 import { CardSamples } from "./_sections/CardSection";
 import { CutMotifSamples } from "./_sections/CutMotifSection";
+import { FormSamples } from "./_sections/FormSection";
 import { GallerySection } from "./_sections/GallerySection";
 import { StateSamples } from "./_sections/StatesSection";
 import { ThemeSamples } from "./_sections/ThemeSection";
@@ -113,6 +114,13 @@ const SECTIONS: readonly KitSection[] = [
     title: "테마",
     description: "kit ThemeToggle. 다크가 기본이고, 라이트를 고르면 이 브라우저에 기억해요.",
     Content: ThemeSamples,
+  },
+  {
+    id: "form",
+    title: "폼",
+    description:
+      "kit TextField·FormAlert·StatusRegion과 제출 중 버튼. 입력 글자는 16px, 오류는 입력 아래 글자와 aria-invalid로 알려요.",
+    Content: FormSamples,
   },
 ];
 

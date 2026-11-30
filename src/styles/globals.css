@@ -25,6 +25,9 @@
   --text-body: 0.9375rem;
   --text-body--line-height: 1.5rem;
   --text-body--font-weight: 400;
+  --text-field: 1rem;
+  --text-field--line-height: 1.5rem;
+  --text-field--font-weight: 400;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.125rem;
   --text-caption--font-weight: 500;
