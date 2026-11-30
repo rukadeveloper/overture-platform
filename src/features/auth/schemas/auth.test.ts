@@ -241,6 +241,43 @@ describe("nicknameSchema — 보이는 글자 규칙(PR #23 리뷰 권고 1·2)"
     expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
   });
 
+  // PR #24 리뷰 권고 3 (a)(b)(d)
+  /** 검은 깃발 + 태그(ASCII 문자열을 태그 문자로) + 태그 끝 */
+  const subdivisionFlag = (tag: string) =>
+    cps(0x1f3f4, ...[...tag].map((c) => 0xe0000 + c.charCodeAt(0)), 0xe007f);
+
+  it.each([
+    ["음표 머리 없음(U+1D159) 두 개", cps(0x1d159, 0x1d159)],
+    ["사용자 정의 영역(U+E000·U+E001)", cps(0xe000, 0xe001)],
+    ["사용자 정의 영역 끝(U+F8FF) + 글자", `${cps(0xf8ff)}가나`],
+    ["보충 사용자 정의 영역(U+F0000) + 글자", `${cps(0xf0000)}가나`],
+    ["미할당(U+0378) 두 개", cps(0x0378, 0x0378)],
+    ["비문자(U+FFFE·U+FFFF)", cps(0xfffe, 0xffff)],
+    ["비문자(U+FDD0) + 글자", `가${cps(0xfdd0)}나`],
+    ["비문자(U+10FFFF) + 글자", `가나${cps(0x10ffff)}`],
+    ["검은 깃발 + 태그 HIDDEN + 태그 끝", `${subdivisionFlag("HIDDEN")}팬`],
+    ["RGI 아닌 하위 지역(uscas)", `${subdivisionFlag("uscas")}팬`],
+    ["대문자 태그(GBENG)", `${subdivisionFlag("GBENG")}팬`],
+    ["태그 공백 섞기(gb eng)", `${subdivisionFlag("gb eng")}팬`],
+    ["RGI 태그 + 긴 꼬리(gbengxyz)", `${subdivisionFlag("gbengxyz")}팬`],
+    ["결합 문자 18개 쌓기", `가${cps(...Array.from({ length: 18 }, () => 0x0301))}나`],
+    ["한 글자 뒤 결합 문자 3개", `x${cps(0x0301, 0x0302, 0x0303)}y`],
+  ])("%s → 금지 문자", (_label, value) => {
+    expect(msg(value)).toBe(FORBIDDEN);
+  });
+
+  it.each([
+    ["스코틀랜드 국기 + 글자", `${subdivisionFlag("gbsct")}팬`],
+    ["웨일스 국기 + 글자", `${subdivisionFlag("gbwls")}팬`],
+    ["검은 깃발 단독 + 글자", `${cps(0x1f3f4)}팬`],
+    ["해적 깃발(검은 깃발 + ZWJ + 해골 + VS16) + 글자", `${cps(0x1f3f4, 0x200d, 0x2620, 0xfe0f)}팬`],
+    ["한 글자 뒤 결합 문자 2개", `x${cps(0x0301, 0x0302)}y`],
+    ["태국어(자음 + 모음 부호 + 성조 부호)", cps(0x0e01, 0x0e34, 0x0e48, 0x0e07)],
+  ])("정상 입력 — %s는 통과", (_label, value) => {
+    const result = nicknameSchema.safeParse(value);
+    expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
+  });
+
   it("NFD 한글은 NFC 완성형으로 저장된다", () => {
     expect(nicknameSchema.parse(cps(0x1109, 0x1162, 0x1107, 0x1167, 0x11a8))).toBe("새벽");
   });

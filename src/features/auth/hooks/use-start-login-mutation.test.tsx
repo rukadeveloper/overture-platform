@@ -1,7 +1,10 @@
+import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NEXT_PATH_STORAGE_KEY } from "@/features/auth/lib/next-path";
 import { buildApiUrl } from "@/lib/fetcher";
+import type { AuthProvider } from "@/features/auth/schemas/auth";
 import { getSessionAccount } from "@/mocks/auth/db";
+import { server } from "@/mocks/node";
 
 /*
  * 목/실 모드는 env 값으로 갈린다. env·fetcher는 vitest.setup.ts가 이미 불러 두었으므로 vi.mock이 닿지 않는다 →
@@ -19,11 +22,14 @@ const ORIGIN = "http://localhost:3000";
 const originalLocation = window.location;
 let cleanupRendered: (() => void) | null = null;
 
-async function load(mocking: "enabled" | "disabled") {
+async function load(
+  mocking: "enabled" | "disabled",
+  baseUrl: string | null = "http://localhost:8080",
+) {
   vi.resetModules();
   vi.doMock("@/lib/env", () => ({
     env: {
-      NEXT_PUBLIC_API_BASE_URL: "http://localhost:8080",
+      NEXT_PUBLIC_API_BASE_URL: baseUrl,
       NEXT_PUBLIC_API_MOCKING: mocking,
       NEXT_PUBLIC_AUTH_PROVIDERS: ["x", "discord", "google", "kakao"],
     },
@@ -149,4 +155,57 @@ describe("useStartLoginMutation — 실 모드(NEXT_PUBLIC_API_MOCKING=disabled)
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
+});
+
+describe("useStartLoginMutation — 실패(PR #24 리뷰 권고 5·8)", () => {
+  it("목 모드: 목 로그인 500이면 isError, router.push 0회", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    server.use(
+      http.post(buildApiUrl("/__mock/auth/sign-in"), () => HttpResponse.text("down", { status: 500 })),
+    );
+    const { result, act, waitFor } = await load("enabled");
+
+    await act(async () => {
+      await result.current.mutateAsync("kakao").catch(() => {});
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect((result.current.error as { status?: number }).status).toBe(500);
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(getSessionAccount()).toBeNull();
+  });
+
+  it("실 모드: API 기본 URL이 없으면(운영 설정 누락) FetcherUsageError로 isError, assign 0회", async () => {
+    const assign = stubLocation("");
+    const { result, act, waitFor } = await load("disabled", null);
+
+    await act(async () => {
+      await result.current.mutateAsync("google").catch(() => {});
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    // 새 모듈 그래프의 클래스라 instanceof 대신 이름으로 확인한다.
+    expect((result.current.error as Error).name).toBe("FetcherUsageError");
+    expect((result.current.error as Error).message).toContain("NEXT_PUBLIC_API_BASE_URL");
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it.each(["enabled", "disabled"] as const)(
+    "%s 모드: 알 수 없는 제공자는 실행 시점에 거부(ZodError) — 이동·요청 없음",
+    async (mode) => {
+      const assign = stubLocation("");
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
+      const { result, act, waitFor } = await load(mode);
+
+      await act(async () => {
+        await result.current.mutateAsync("line" as AuthProvider).catch(() => {});
+      });
+
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect((result.current.error as Error).name).toBe("ZodError");
+      expect(assign).not.toHaveBeenCalled();
+      expect(mocks.push).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    },
+  );
 });

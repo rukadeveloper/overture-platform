@@ -36,7 +36,8 @@ const isSortedDisjoint = (ranges: Ranges) =>
 /*
  * 엔진 대조는 실행 Node의 유니코드 판이 표의 판과 같을 때만 한다(qa 권고 4).
  * package.json engines(>=24.15.0 <25)의 낮은 패치는 더 오래된 ICU를 담을 수 있다 — 그때는 대조만 건너뛰고,
- * 아래 "판 확인" 테스트가 건너뛴 사실을 이름으로 남긴다. 표 자체는 고정값이라 규칙은 환경과 무관하게 같다.
+ * 아래 "판 확인" 테스트가 건너뛴 사실을 이름으로 남긴다. 두 표는 고정값이지만, 닉네임 규칙의 일반 범주 판정은
+ * 실행 엔진의 유니코드 판을 따른다(nickname-rules.ts 머리 주석).
  */
 const sameUnicode = process.versions.unicode === UNICODE_VERSION;
 

@@ -2,7 +2,7 @@ import { useMutation, type UseMutationResult } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { loginStartUrl, mockSignIn } from "@/features/auth/api/auth-api";
 import { rememberNextPath } from "@/features/auth/lib/next-path";
-import type { AuthProvider } from "@/features/auth/schemas/auth";
+import { authProviderSchema, type AuthProvider } from "@/features/auth/schemas/auth";
 import { env } from "@/lib/env";
 
 /** 목 로그인 뒤 이동할 콜백 주소(실 API는 백엔드가 같은 주소로 돌려보낸다) */
@@ -33,7 +33,9 @@ function untilRestoredFromCache(): Promise<void> {
 export function useStartLoginMutation(): UseMutationResult<void, unknown, AuthProvider> {
   const router = useRouter();
   return useMutation({
-    mutationFn: async (provider: AuthProvider) => {
+    mutationFn: async (requested: AuthProvider) => {
+      // 타입 밖 값(설정 실수·any 경유)이 외부 이동 URL에 들어가지 않게 실행 시점에도 검사한다(PR #24 리뷰 권고 8).
+      const provider = authProviderSchema.parse(requested);
       rememberNextPath(new URLSearchParams(window.location.search).get("next"));
       if (env.NEXT_PUBLIC_API_MOCKING === "enabled") {
         await mockSignIn(provider);

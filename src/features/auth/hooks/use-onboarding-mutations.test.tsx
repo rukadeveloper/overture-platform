@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readAuthErrorCode } from "@/features/auth/api/auth-api";
 import { authKeys } from "@/features/auth/api/keys";
@@ -7,6 +8,7 @@ import { useBirthYearMutation } from "@/features/auth/hooks/use-birth-year-mutat
 import { useNicknameMutation } from "@/features/auth/hooks/use-nickname-mutation";
 import { useSessionQuery } from "@/features/auth/hooks/use-session-query";
 import { useSignOutMutation } from "@/features/auth/hooks/use-sign-out-mutation";
+import { resolveAuthRedirect } from "@/features/auth/lib/auth-route";
 import type { SessionResponse } from "@/features/auth/schemas/auth";
 import { buildApiUrl } from "@/lib/fetcher";
 import { todayInSeoul } from "@/lib/dday";
@@ -122,6 +124,168 @@ describe("useBirthYearMutation", () => {
     expect(readAuthErrorCode(result.current.mutation.error)).toBe("INVALID_BIRTH_YEAR");
     expect(cached(client)).toEqual(before);
     expect(cached(client)?.user.onboarding).toBe("needs_birth_year");
+  });
+});
+
+describe("useBirthYearMutation — 403 뒤 최종 경로(PR #24 리뷰 권고 1)", () => {
+  /**
+   * 계획 「### 9.」 OnboardingFlow의 이동 규칙을 그대로 흉내 낸 훅:
+   * - onBlocked → "/onboarding/blocked"
+   * - resolveAuthRedirect(session, "onboarding")가 "/login"이어도 holdsLoginRedirect면 보류
+   */
+  function renderFlow(options: { honorHold: boolean }) {
+    const { client, wrapper } = createQueryWrapper();
+    const navigations: string[] = [];
+    const redirects: Array<string | null> = [];
+    const order: string[] = [];
+    const view = renderHook(
+      () => {
+        const session = useSessionQuery();
+        const mutation = useBirthYearMutation({
+          onBlocked: () => {
+            order.push(`onBlocked(cache=${cached(client) === null ? "null" : "session"})`);
+            navigations.push("/onboarding/blocked");
+          },
+        });
+        const redirect = session.isSuccess ? resolveAuthRedirect(session.data, "onboarding") : null;
+        const hold = options.honorHold && mutation.holdsLoginRedirect;
+        useEffect(() => {
+          redirects.push(redirect);
+          if (redirect === "/login" && !hold) navigations.push("/login");
+        }, [redirect, hold]);
+        return { session, mutation };
+      },
+      { wrapper },
+    );
+    return { client, navigations, redirects, order, ...view };
+  }
+
+  it("만 14세 미만 제출 → onBlocked가 세션 null보다 먼저 불리고, 최종 경로는 /onboarding/blocked(/login 이동 없음)", async () => {
+    signIn("kakao");
+    const { result, navigations, redirects, order } = renderFlow({ honorHold: true });
+    await waitFor(() => expect(result.current.session.data?.user.onboarding).toBe("needs_birth_year"));
+
+    act(() => result.current.mutation.mutate({ birthYear: thisYear() - 13 }));
+    await waitFor(() => expect(result.current.mutation.isBlocked).toBe(true));
+    await waitFor(() => expect(result.current.session.isFetching).toBe(false));
+
+    expect(order).toEqual(["onBlocked(cache=session)"]);
+    // 세션이 null이 되어 판정은 "/login"이었지만(보류가 필요했던 상황) 이동하지 않았다.
+    expect(redirects).toContain("/login");
+    expect(navigations).toEqual(["/onboarding/blocked"]);
+    expect(navigations.at(-1)).toBe("/onboarding/blocked");
+    expect(result.current.mutation.holdsLoginRedirect).toBe(true);
+  });
+
+  it("보류 규칙을 지키지 않는 화면이면 /login으로 잘못 간다(보류가 필요한 이유 고정)", async () => {
+    signIn("kakao");
+    const { result, navigations } = renderFlow({ honorHold: false });
+    await waitFor(() => expect(result.current.session.isSuccess).toBe(true));
+
+    act(() => result.current.mutation.mutate({ birthYear: thisYear() - 13 }));
+    await waitFor(() => expect(result.current.mutation.isBlocked).toBe(true));
+
+    expect(navigations).toContain("/login");
+  });
+
+  it("onBlocked는 mutation 옵션이라 화면이 그 사이 언마운트돼도 1회 불린다", async () => {
+    signIn("kakao");
+    const onBlocked = vi.fn();
+    const { client, wrapper } = createQueryWrapper();
+    const view = renderHook(() => useBirthYearMutation({ onBlocked }), { wrapper });
+
+    act(() => view.result.current.mutate({ birthYear: thisYear() - 13 }));
+    view.unmount();
+
+    await waitFor(() => expect(onBlocked).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(client.getQueryData(authKeys.session())).toBeNull());
+  });
+
+  it("다른 오류(INVALID_BIRTH_YEAR)는 onBlocked를 부르지 않고 보류도 하지 않는다", async () => {
+    signIn("discord");
+    const onBlocked = vi.fn();
+    const { wrapper } = createQueryWrapper();
+    const view = renderHook(() => useBirthYearMutation({ onBlocked }), { wrapper });
+
+    await act(async () => {
+      await view.result.current.mutateAsync({ birthYear: thisYear() + 1 }).catch(() => {});
+    });
+
+    expect(onBlocked).not.toHaveBeenCalled();
+    expect(view.result.current.isBlocked).toBe(false);
+    expect(view.result.current.holdsLoginRedirect).toBe(false);
+  });
+
+  it("제출 중(pending)에는 holdsLoginRedirect가 true, 성공하면 false", async () => {
+    signIn("discord");
+    server.use(
+      http.post(buildApiUrl("/onboarding/birth-year"), async () => {
+        await delay(100);
+        return HttpResponse.json({
+          user: {
+            id: "usr_mock_discord",
+            provider: "discord",
+            nickname: null,
+            onboarding: "needs_nickname",
+            protection: { isMinor: false },
+          },
+        });
+      }),
+    );
+    const { wrapper } = createQueryWrapper();
+    const view = renderHook(() => useBirthYearMutation(), { wrapper });
+
+    act(() => view.result.current.mutate({ birthYear: 1999 }));
+    await waitFor(() => expect(view.result.current.isPending).toBe(true));
+    expect(view.result.current.holdsLoginRedirect).toBe(true);
+    await waitFor(() => expect(view.result.current.isSuccess).toBe(true));
+    expect(view.result.current.holdsLoginRedirect).toBe(false);
+  });
+});
+
+describe("성공 직후 늦게 도착한 세션 응답(PR #24 리뷰 권고 2)", () => {
+  /** 먼저 출발한 세션 요청(창 포커스 복귀처럼 cancelRefetch: false)이 150ms 뒤 옛 세션을 돌려준다 */
+  function delayStaleSession(stale: SessionResponse | null | undefined) {
+    server.use(
+      http.get(buildApiUrl("/auth/session"), async () => {
+        await delay(150);
+        return HttpResponse.json(stale);
+      }),
+    );
+  }
+
+  it("닉네임 성공 뒤 옛 세션(needs_nickname)이 늦게 와도 complete 유지", async () => {
+    applyScenario("needs_nickname", { today: today() });
+    const { result, client } = render(useNicknameMutation);
+    await waitFor(() => expect(result.current.session.data?.user.onboarding).toBe("needs_nickname"));
+    delayStaleSession(cached(client));
+
+    act(() => {
+      void result.current.session.refetch({ cancelRefetch: false });
+    });
+    await act(() => result.current.mutation.mutateAsync({ nickname: "새벽컷" }));
+    await act(() => new Promise((r) => setTimeout(r, 250)));
+
+    expect(cached(client)?.user.onboarding).toBe("complete");
+    expect(result.current.session.data?.user.nickname).toBe("새벽컷");
+  });
+
+  it("출생연도 성공 뒤 옛 세션(needs_birth_year)이 늦게 와도 needs_nickname 유지", async () => {
+    signIn("discord");
+    const { result, client } = render(useBirthYearMutation);
+    await waitFor(() => expect(result.current.session.data?.user.onboarding).toBe("needs_birth_year"));
+    delayStaleSession(cached(client));
+
+    act(() => {
+      void result.current.session.refetch({ cancelRefetch: false });
+    });
+    await act(() => result.current.mutation.mutateAsync({ birthYear: thisYear() - 27 }));
+    await act(() => new Promise((r) => setTimeout(r, 250)));
+
+    expect(cached(client)?.user).toMatchObject({
+      onboarding: "needs_nickname",
+      protection: { isMinor: false },
+    });
   });
 });
 
