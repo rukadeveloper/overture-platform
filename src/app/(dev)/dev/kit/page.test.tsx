@@ -21,6 +21,7 @@ const SECTION_IDS = [
   "card",
   "cut-motif",
   "states",
+  "theme",
 ];
 
 const CUT_STATUS_LABELS = [
@@ -163,5 +164,15 @@ describe("KitGalleryPage (/dev/kit)", () => {
 
     const statuses = within(states).getAllByRole("status");
     expect(statuses.map((s) => s.querySelectorAll("[data-loading-row]").length)).toEqual([3, 6]);
+  });
+
+  it("테마 섹션에 ThemeToggle(아이콘 버튼, 다크 기준 이름)이 있다", () => {
+    document.documentElement.classList.add("dark");
+    render(<KitGalleryPage />);
+
+    const theme = screen.getByRole("region", { name: "테마" });
+    const toggle = within(theme).getByRole("button", { name: "라이트 모드로 전환" });
+    expect(toggle).toHaveAttribute("data-size", "icon");
+    document.documentElement.classList.remove("dark");
   });
 });

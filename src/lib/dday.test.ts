@@ -92,12 +92,15 @@ describe("ddayTone (FR-15 위험 구간 = 3일 이내, /explore 마감 7일)", (
 });
 
 describe("todayInSeoul", () => {
-  const originalTz = process.env.TZ;
+  // 시작 시 실제로 쓰이던 시간대(IANA 이름)를 저장해 두고 그 값을 대입해 원복한다.
+  // Windows Node 24에서는 `delete process.env.TZ`가 시간대를 되돌리지 않는다(직전 값이 남음, PR #14 리뷰).
+  const originalZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const currentZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const restoreZone = () => {
+    process.env.TZ = originalZone;
+  };
 
-  afterEach(() => {
-    if (originalTz === undefined) delete process.env.TZ;
-    else process.env.TZ = originalTz;
-  });
+  afterEach(restoreZone);
 
   it("실행 환경(jsdom/Node)의 Intl이 Asia/Seoul을 지원한다", () => {
     const options = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).resolvedOptions();
@@ -125,6 +128,21 @@ describe("todayInSeoul", () => {
       expect(daysUntil("2026-12-03", "2026-11-30")).toBe(3);
     },
   );
+
+  it("시간대 원복이 실제로 된다(바꾼 뒤 restoreZone → 시작 시 시간대, 로컬 날짜 계산도 복귀)", () => {
+    const probe = new Date("2026-11-30T15:00:00Z");
+    const localDateBefore = probe.getDate();
+    const other = originalZone === "Pacific/Kiritimati" ? "America/Los_Angeles" : "Pacific/Kiritimati";
+    process.env.TZ = other;
+    expect(currentZone()).toBe(other);
+    restoreZone();
+    expect(currentZone()).toBe(originalZone);
+    expect(probe.getDate()).toBe(localDateBefore);
+  });
+
+  it("앞선 시간대 테스트들의 afterEach 원복 뒤 시작 시 시간대다", () => {
+    expect(currentZone()).toBe(originalZone);
+  });
 
   it("결과는 daysUntil에 그대로 넣을 수 있다", () => {
     const today = todayInSeoul(new Date("2026-11-30T15:00:00Z"));
