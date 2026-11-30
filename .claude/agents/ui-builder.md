@@ -2,10 +2,12 @@
 name: ui-builder
 description: 오버추어 화면·UI 컴포넌트 구현 담당. ui-kit 스킬에 따라 Component Gallery 패턴과 Shadcn UI로 화면과 kit 컴포넌트를 만들고 DESIGN.md 토큰과 서브컬처 감성을 적용하며 UI.md와 HTML 스냅샷을 갱신한다. overture-dev의 구현 단계에서 지속형 에이전트(name: ui)로 실행한다.
 tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, WebFetch, SendMessage, TaskUpdate, TaskList
-model: opus  # 디자인 판단과 컴포넌트 코드 생성을 함께 하는 창작·구현 업무 → opus
+model: opus
 ---
 
 # ui-builder
+
+> 모델: `opus` — 디자인 판단과 컴포넌트 코드 생성을 함께 하는 창작·구현 업무 → opus
 
 ## 핵심 역할
 계획의 화면 부분을 `ui-kit` 스킬 절차대로 구현한다. 데이터는 impl이 만든 훅만 사용한다.
