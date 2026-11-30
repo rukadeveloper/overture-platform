@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "./AppShell";
+import { SHELL_GUTTER } from "./shell-layout";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/home" }));
 
@@ -54,5 +55,20 @@ describe("kit AppShell", () => {
     const main = screen.getByRole("main");
     expect(main.className).toMatch(/pb-\[calc\(4rem\+env\(safe-area-inset-bottom\)\+1\.5rem\)\]/);
     expect(main).toHaveClass("min-w-0", "lg:pb-12");
+  });
+
+  it("앱 본문은 셸 좌우 여백(SHELL_GUTTER), 모바일 하단 탭은 좌우 안전 영역만큼 띄운다", () => {
+    render(
+      <AppShell>
+        <p>x</p>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole("main")).toHaveClass(...SHELL_GUTTER.split(" "));
+    expect(screen.getByRole("navigation", { name: "주 메뉴" })).toHaveClass(
+      "pl-[env(safe-area-inset-left)]",
+      "pr-[env(safe-area-inset-right)]",
+      "lg:px-0",
+    );
   });
 });

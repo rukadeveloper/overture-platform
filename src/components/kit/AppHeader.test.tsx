@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppHeader } from "./AppHeader";
+import { SHELL_GUTTER } from "./shell-layout";
 
 beforeEach(() => {
   document.documentElement.className = "dark";
@@ -37,6 +38,13 @@ describe("kit AppHeader", () => {
     const logo = screen.getByRole("link", { name: "오버추어" });
     expect(logo.querySelector('[aria-hidden="true"] [data-cut-chip]')).not.toBeNull();
     expect(logo.textContent).toBe("오버추어");
+  });
+
+  it.each(["public", "app"] as const)("%s 헤더 안쪽 줄은 셸 좌우 여백(SHELL_GUTTER, safe-area 포함)을 쓴다", (variant) => {
+    render(<AppHeader variant={variant} />);
+
+    const row = screen.getByRole("banner").firstElementChild;
+    expect(row).toHaveClass(...SHELL_GUTTER.split(" "));
   });
 
   it("공개 헤더의 둘러보기는 데스크톱(lg)에서만 보인다", () => {

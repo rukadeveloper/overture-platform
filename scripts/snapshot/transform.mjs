@@ -189,6 +189,10 @@ export function isScriptUrl(value, attributeName) {
 const COMMA_LIST_ATTRIBUTES = new Set(["srcset", "imagesrcset"]);
 /** `;`로 여러 값을 담는 SVG 애니메이션 속성 */
 const SEMICOLON_LIST_ATTRIBUTES = new Set(["values"]);
+/** `url(…)`로 다른 요소·문서를 가리킬 수 있는 SVG 프레젠테이션 속성(PR #18 리뷰 3) */
+const SVG_PAINT_URL_ATTRIBUTES = new Set([
+  "fill", "stroke", "filter", "mask", "clip-path", "marker-start", "marker-mid", "marker-end",
+]);
 /** SVG 애니메이션 요소. href를 바꾸는 애니메이션은 값과 상관없이 막는다(PR #11 2차 권고 1의 두 번째 방어). */
 const SVG_ANIMATION_ELEMENTS = new Set(["animate", "set", "animatemotion", "animatetransform"]);
 
@@ -242,41 +246,66 @@ function decodeCssEscapes(css) {
     .replace(/\\([^\n])/g, "$1");
 }
 
+/** 따옴표 없는 `url(` 시작(앞 공백 길이 제한 없음). sticky라 lastIndex 위치에서만 맞춘다. */
+const BARE_URL_START = /url\(\s*(?=[^\s"')])/iy;
+
 /**
- * CSS 주석을 지운다. 문자열(큰·작은따옴표)과 따옴표 없는 `url(…)` 안의 `/*`는 주석 시작이 아니므로 건너뛴다
- * (PR #11 2차 권고 2: `content:"/*"` 뒤의 `url(https:…)`이 주석으로 숨던 경로). 닫히지 않은 주석은 끝까지 지운다.
- * 문자열은 같은 따옴표나 줄바꿈에서 끝난다(CSS에서 줄바꿈은 잘못된 문자열을 끝낸다). 백슬래시 다음 글자는 건너뛴다.
+ * CSS를 주석과 나머지로 나눈다. 문자열(큰·작은따옴표)과 따옴표 없는 `url(…)` 안의 `/*`는 주석 시작이 아니므로 건너뛴다
+ * (PR #11 2차 권고 2: `content:"/*"` 뒤의 `url(https:…)`이 주석으로 숨던 경로).
+ * - 문자열 밖의 백슬래시는 다음 글자와 함께 건너뛴다(`.a\'b` 셀렉터의 `\'`는 문자열 시작이 아니다 — PR #18 리뷰 1).
+ * - 문자열은 같은 따옴표나 줄바꿈에서 끝나고, 안의 백슬래시는 다음 글자와 함께 건너뛴다.
+ * - 따옴표 없는 url은 `\)`를 건너뛰며 닫는 `)`까지 하나의 토큰이다.
+ * - 닫히지 않은 주석은 끝까지 주석이다. 이 토크나이저가 놓치는 경로(이스케이프로 쓴 `\75 rl(` 등)는
+ *   findCssProblems가 지운 주석 안의 `url(`·`image-set(`·`@import`를 문제로 보아 막는다(fail-closed).
+ * @returns {{ text: string, comments: string[] }}
  */
-export function stripCssComments(css) {
-  const text = String(css);
-  let out = "";
+export function splitCssComments(css) {
+  const source = String(css);
+  let text = "";
+  const comments = [];
   let i = 0;
-  while (i < text.length) {
-    const ch = text[i];
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === "\\") {
+      text += source.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
     if (ch === '"' || ch === "'") {
       let j = i + 1;
-      while (j < text.length && text[j] !== ch && text[j] !== "\n") j += text[j] === "\\" ? 2 : 1;
-      out += text.slice(i, j + 1);
+      while (j < source.length && source[j] !== ch && source[j] !== "\n") j += source[j] === "\\" ? 2 : 1;
+      text += source.slice(i, j + 1);
       i = j + 1;
       continue;
     }
-    if ((ch === "u" || ch === "U") && !/[\w-]/.test(text[i - 1] ?? "") && /^url\(\s*[^\s"')]/i.test(text.slice(i, i + 64))) {
-      const end = text.indexOf(")", i);
-      const stop = end < 0 ? text.length : end + 1;
-      out += text.slice(i, stop);
+    if ((ch === "u" || ch === "U") && !/[\w-]/.test(source[i - 1] ?? "")) {
+      BARE_URL_START.lastIndex = i;
+      if (BARE_URL_START.test(source)) {
+        let j = BARE_URL_START.lastIndex;
+        while (j < source.length && source[j] !== ")") j += source[j] === "\\" ? 2 : 1;
+        const stop = Math.min(j + 1, source.length);
+        text += source.slice(i, stop);
+        i = stop;
+        continue;
+      }
+    }
+    if (ch === "/" && source[i + 1] === "*") {
+      const end = source.indexOf("*/", i + 2);
+      const stop = end < 0 ? source.length : end + 2;
+      comments.push(source.slice(i, stop));
+      text += " ";
       i = stop;
       continue;
     }
-    if (ch === "/" && text[i + 1] === "*") {
-      const end = text.indexOf("*/", i + 2);
-      i = end < 0 ? text.length : end + 2;
-      out += " ";
-      continue;
-    }
-    out += ch;
+    text += ch;
     i += 1;
   }
-  return out;
+  return { text, comments };
+}
+
+/** CSS 주석을 지운 나머지(splitCssComments의 text). */
+export function stripCssComments(css) {
+  return splitCssComments(css).text;
 }
 
 const CSS_URL_ANY = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
@@ -287,11 +316,18 @@ const CSS_STRING = /"([^"]*)"|'([^']*)'/g;
  * CSS(인라인 `<style>`, style 속성) 안 외부 참조를 찾는다.
  * `@import`는 형태와 상관없이 문제(스냅샷 CSS는 이미 한 덩어리로 인라인된다).
  * `url()`·`image-set()` 대상은 `data:`, `#조각`, `assets/…`만 허용. 그 밖의 `스킴:`·`//호스트`도 문제.
- * 주석은 검사하지 않는다(라이선스 주석의 주소 등).
+ * 주석 안의 글자는 주소로 보지 않는다(라이선스 주석의 https 주소 등). 다만 주석 안에 `url(`·`image-set(`·`@import`가
+ * 있으면(이스케이프 해제 후) 토크나이저가 코드를 주석으로 잘못 삼켰을 수 있으므로 문제로 본다(fail-closed, PR #18 리뷰 1).
  */
 export function findCssProblems(css) {
   const problems = [];
-  const text = decodeCssEscapes(stripCssComments(css));
+  const { text: raw, comments } = splitCssComments(css);
+  for (const comment of comments) {
+    if (/url\(|image-set\(|@import/i.test(decodeCssEscapes(comment))) {
+      problems.push(`CSS 주석 안 url()·image-set()·@import ${comment.slice(0, 40)}`);
+    }
+  }
+  const text = decodeCssEscapes(raw);
   if (/@import/i.test(text)) problems.push("CSS @import");
   const checkTarget = (target, kind) => {
     const url = target.trim();
@@ -314,7 +350,9 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
  * `--base` 호스트가 URL로 남아 있는지 본다(PR #11 2차 권고 6 — 단순 포함 검사는 짧은 호스트명이면 오탐).
  * - 포트가 있는 호스트(`127.0.0.1:3001`): 앞뒤가 호스트 글자(영숫자·`_`·`.`·`-`)가 아닌 토큰으로 나오면 참조.
- * - 포트 없는 호스트명(`dev`, `127.0.0.1`): URL authority 자리(`//호스트`, `\\호스트`)에 나올 때만 참조.
+ * - 포트 없는 호스트명(`dev`, `127.0.0.1`): URL authority 자리에 나올 때만 참조. authority는 슬래시 두 개
+ *   (`//`, `\\`, `/\`, `\/` — 브라우저는 특수 스킴에서 백슬래시를 슬래시로 읽는다) 뒤, 사용자 정보(`user@`)가 있으면
+ *   그 뒤다. 끝 점(`127.0.0.1.`, FQDN 표기)도 같은 호스트로 본다(PR #18 리뷰 2).
  * `localhost`는 collectProblems가 따로 늘 단순 포함으로 검사한다(긴 고유 이름이라 오탐이 없고, 엄격한 쪽이 안전).
  * @param {string} html
  * @param {string} host
@@ -324,7 +362,7 @@ export function findHostReference(html, host) {
   const h = escapeRegExp(host.toLowerCase());
   const pattern = host.includes(":")
     ? `(?<![\\w.-])${h}(?!\\d)`
-    : `(?:\\/\\/|\\\\\\\\)${h}(?![\\w.-])`;
+    : `[/\\\\]{2}(?:[^\\s/\\\\?#@"'<>]*@)?${h}\\.?(?![\\w.-])`;
   return new RegExp(pattern).test(html.toLowerCase());
 }
 
@@ -368,6 +406,10 @@ function collectProblems(html, hosts, label) {
           problems.push(at(`href를 바꾸는 SVG 애니메이션 <${tag}>`));
         }
         if (lower === "style") problems.push(...findCssProblems(value).map(at));
+        // SVG 프레젠테이션 속성의 url(…)은 CSS와 같은 규칙으로 본다(외부 문서 참조, PR #18 리뷰 3). url(#조각)은 허용.
+        if (SVG_PAINT_URL_ATTRIBUTES.has(lower)) {
+          problems.push(...findCssProblems(value).map((p) => at(`<${tag} ${name}> ${p}`)));
+        }
         if (URL_ATTRIBUTES.has(lower)) {
           for (const candidate of urlCandidates(lower, value)) {
             const problem = checkAttributeUrl(element, lower, candidate);
