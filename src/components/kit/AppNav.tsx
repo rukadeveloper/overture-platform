@@ -26,9 +26,9 @@ export function AppNav({ items = APP_NAV_ITEMS, className }: AppNavProps) {
       aria-label="주 메뉴"
       className={cn(
         // 모바일: 하단 고정 탭
-        "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur",
+        "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur",
         // 데스크톱: 헤더(h-14) 아래에 붙는 세로 사이드
-        "lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100dvh-3.5rem)] lg:w-56 lg:shrink-0 lg:self-start lg:border-t-0 lg:border-r lg:bg-transparent lg:pb-0 lg:backdrop-blur-none",
+        "lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100dvh-3.5rem)] lg:w-56 lg:shrink-0 lg:self-start lg:border-t-0 lg:border-r lg:bg-transparent lg:px-0 lg:pb-0 lg:backdrop-blur-none",
         className,
       )}
     >
@@ -44,6 +44,8 @@ export function AppNav({ items = APP_NAV_ITEMS, className }: AppNavProps) {
                 className={cn(
                   "relative flex h-full min-w-0 flex-col items-center justify-center gap-1 px-1 text-caption text-muted-foreground transition-colors duration-(--dur-fast) ease-out hover:bg-surface hover:text-foreground",
                   "lg:h-10 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-body",
+                  // 모바일 하단 탭은 화면 아래 끝·옆 탭에 붙어 있어 포커스 선을 안쪽으로 그린다(데스크톱은 전역 규칙대로 바깥 2px)
+                  "focus-visible:-outline-offset-2 lg:focus-visible:outline-offset-2",
                   // 활성 표시 막대: 모바일 위쪽 가로, 데스크톱 왼쪽 세로
                   "before:absolute before:inset-x-5 before:top-0 before:h-0.5 before:rounded-pill before:bg-transparent",
                   "lg:before:inset-x-auto lg:before:inset-y-2 lg:before:left-0 lg:before:h-auto lg:before:w-0.5",

@@ -13,8 +13,8 @@ export type EmptyStateProps = {
   variant?: EmptyStateVariant;
   /** 기본 timeline: 컷 칩 모티프(꾸밈, 스크린리더에서 숨김). AI 이미지를 쓰지 않는다 */
   illustration?: "timeline" | "none";
-  /** 기본 2 */
-  headingLevel?: 2 | 3;
+  /** 기본 2. 화면 전체를 대신하는 상태(찾을 수 없음·셸 오류)는 1 */
+  headingLevel?: 1 | 2 | 3;
   className?: string;
 };
 
@@ -27,6 +27,8 @@ const ERROR_CUT_SEGMENTS: readonly CutTimelineSegment[] = [
   { id: "error-5", weight: 1, status: "alert" },
   { id: "error-6", weight: 2, status: "empty" },
 ];
+
+const HEADING_TAG = { 1: "h1", 2: "h2", 3: "h3" } as const;
 
 /**
  * 빈 상태·오류 상태 — 컷 칩 모티프 + 제목 + 설명 + 행동. 서버 컴포넌트.
@@ -41,7 +43,7 @@ export function EmptyState({
   headingLevel = 2,
   className,
 }: EmptyStateProps) {
-  const Heading = headingLevel === 3 ? "h3" : "h2";
+  const Heading = HEADING_TAG[headingLevel];
 
   return (
     <div

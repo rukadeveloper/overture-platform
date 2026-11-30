@@ -62,6 +62,25 @@ describe("kit AppNav", () => {
     expect(nav.querySelector("ul")).toHaveClass("grid-cols-4", "h-16", "lg:flex-col");
   });
 
+  it("모바일 탭 링크의 포커스 선은 안쪽(-outline-offset-2), 데스크톱은 바깥 2px", () => {
+    render(<AppNav />);
+
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).toHaveClass("focus-visible:-outline-offset-2", "lg:focus-visible:outline-offset-2");
+    }
+  });
+
+  it("모바일 하단 탭은 좌우 안전 영역만큼 띄우고 데스크톱에서는 0", () => {
+    render(<AppNav />);
+
+    expect(screen.getByRole("navigation", { name: "주 메뉴" })).toHaveClass(
+      "pl-[env(safe-area-inset-left)]",
+      "pr-[env(safe-area-inset-right)]",
+      "pb-[env(safe-area-inset-bottom)]",
+      "lg:px-0",
+    );
+  });
+
   it("어느 항목에도 맞지 않는 경로면 활성 항목이 없다", () => {
     pathname.current = "/dev/kit";
     render(<AppNav />);

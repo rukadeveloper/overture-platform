@@ -18,6 +18,12 @@ describe("kit EmptyState", () => {
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
   });
 
+  it("headingLevel={1} → h1(화면 전체를 대신하는 상태)", () => {
+    render(<EmptyState title="찾는 화면이 없어요" headingLevel={1} />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "찾는 화면이 없어요" })).toBeInTheDocument();
+  });
+
   it("description과 action을 보여준다", () => {
     render(
       <EmptyState

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "./AppHeader";
 import { AppNav } from "./AppNav";
+import { SHELL_GUTTER } from "./shell-layout";
 
 /**
  * "본문으로 건너뛰기" — 페이지의 첫 포커스 요소. 평소 sr-only, 키보드 포커스를 받으면 왼쪽 위에 보인다.
@@ -40,7 +41,8 @@ export function AppShell({ children }: AppShellProps) {
           tabIndex={-1}
           className={cn(
             MAIN_CLASS,
-            "px-4 pt-6 pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)] lg:px-8 lg:pt-8 lg:pb-12",
+            SHELL_GUTTER,
+            "pt-6 pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)] lg:pt-8 lg:pb-12",
           )}
         >
           {children}

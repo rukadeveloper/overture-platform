@@ -14,7 +14,7 @@
 
 | Phase | 라우트 | 화면 | 주 사용자 | 스냅샷 | 상태 |
 |-------|--------|------|-----------|--------|------|
-| P1 | `/`, `/home` | 앱 셸 (헤더, 하단 탭·사이드 내비) | 전체 | [`snapshots/p1_app-shell.html`](snapshots/p1_app-shell.html) | 진행 중 |
+| P1 | `/`, `/home` | 앱 셸 (헤더, 하단 탭·사이드 내비) | 전체 | [`snapshots/p1_app-shell.html`](snapshots/p1_app-shell.html) | 완료 |
 | P1 | `/dev/kit` (개발 전용) | kit 기본 컴포넌트 모음 | 개발 | [`snapshots/p1_kit.html`](snapshots/p1_kit.html) | 완료 |
 | P2 | `/login` | 소셜 로그인 | 전체 | — | 미착수 |
 | P2 | `/onboarding` | 닉네임·생년 확인 | 신규 | — | 미착수 |
@@ -39,6 +39,7 @@
 | P14 | `/pricing` | 요금제 | 주최자 | — | 미착수 |
 
 - 셸 상태 미리보기: `/dev/shell/loading`, `/dev/shell/error`(개발 전용, production에서는 404). `/dev/*` 화면은 스냅샷 생성용이며 사용자 화면이 아니다.
+- `p1_app-shell.html`은 공개 홈·앱 홈(빈 상태) 다크·라이트 × 1280·360(8개) + 로딩·오류 다크 × 1280·360(4개) + 찾을 수 없음 다크 360(1개, 응답 404) = iframe 13개다. 오류 미리보기는 서버 컴포넌트라 "다시 시도" 버튼이 없다(실제 오류 경계 `(app)/error.tsx`에는 있다).
 - 스냅샷은 스크립트를 뺀 정적 사본이라, 라이트 변형에서도 ThemeToggle은 서버 렌더 기준("라이트 모드로 전환", 해 아이콘)으로 보인다. 실제 화면은 hydration 뒤 "다크 모드로 전환"·달 아이콘으로 바뀐다.
 
 ## 3. 내비게이션 구조 (초안)

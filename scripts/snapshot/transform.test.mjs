@@ -11,11 +11,14 @@ import {
   classifyCssUrl,
   escapeHtml,
   findCssProblems,
+  findHostReference,
   isScriptUrl,
   parseCliArgs,
   replaceLinkWithStyle,
   resolveStylesheetHref,
   rewriteCssUrls,
+  splitCssComments,
+  stripCssComments,
   stripRuntime,
   stripSourceMapComments,
   toSrcdoc,
@@ -490,5 +493,191 @@ describe("PR #11 회귀: 스타일시트 처리(run.mjs)", () => {
       ["style", null, "s{}"],
       ["style", null, "y{}"],
     ]);
+  });
+});
+
+describe("PR #11 2차 권고 회귀 (기능 10)", () => {
+  const page = (body, head = "") => `<!DOCTYPE html><html><head>${head}</head><body>${body}</body></html>`;
+
+  describe("권고 1 — SVG 애니메이션 values의 `;` 목록", () => {
+    it.each([
+      ["#a;javascript:alert(1)", "values"],
+      ["#a; javascript:alert(1)", "values"],
+      ["#a;\u0001vbscript:x", "VALUES"],
+    ])("isScriptUrl(%j, %s) → 실행 URL", (value, name) => {
+      expect(isScriptUrl(value, name)).toBe(true);
+    });
+
+    it.each([
+      ['<svg><a href="#x"><animate attributeName="href" values="#x;javascript:alert(1)" dur="1s"></animate><text>x</text></a></svg>', "values 목록"],
+      ['<svg><a href="#x"><animate attributeName="href" from="#x" to="#y"></animate><text>x</text></a></svg>', "href를 바꾸는 animate(값이 안전해도)"],
+      ['<svg><a href="#x"><set attributeName="xlink:href" to="#y"></set><text>x</text></a></svg>', "xlink:href를 바꾸는 set"],
+    ])("%s → throw (%s)", (body) => {
+      expect(() => assertSelfContained(page(body))).toThrow(/실행·외부 참조/);
+    });
+
+    it("href가 아닌 속성을 바꾸는 애니메이션은 통과한다", () => {
+      const body = '<svg><rect width="1" height="1"><animate attributeName="opacity" values="0;1;0" dur="1s"></animate></rect></svg>';
+      expect(() => assertSelfContained(page(body))).not.toThrow();
+    });
+  });
+
+  describe("권고 2 — CSS 문자열·따옴표 없는 url() 안의 /* 는 주석이 아니다", () => {
+    it.each([
+      ['a::before{content:"/*"} b{background:url(https://example.com/x.png)} c::after{content:"*/"}', "큰따옴표 문자열"],
+      ["a::before{content:'/*'} b{background:url(https://example.com/x.png)} c{content:'*/'}", "작은따옴표 문자열"],
+      ['a{background:url(assets/a/*b.png)} b{background:url(https://example.com/x.png)} c{content:"*/"}', "따옴표 없는 url()"],
+      ['a::before{content:"\\"/*"} b{background:url(https://example.com/x.png)} /* 닫힘 */', "이스케이프된 따옴표 뒤"],
+    ])("%s → 외부 url()을 찾는다 (%s)", (css) => {
+      expect(findCssProblems(css)).toEqual(expect.arrayContaining([expect.stringMatching(/CSS url\(\) 대상 https:/)]));
+    });
+
+    it("진짜 주석은 지운다(라이선스 주석의 주소 등)", () => {
+      expect(stripCssComments('/* https://example.com */a{content:"x"}/* 끝')).toBe(' a{content:"x"} ');
+      expect(findCssProblems("/*! License https://example.com */ a{color:red}")).toEqual([]);
+    });
+  });
+
+  describe("권고 3 — 쉼표 분할은 srcset류 URL 속성만", () => {
+    it.each([
+      ['<img src="assets/a.png" alt="강의, JavaScript: 기초">', "alt"],
+      ['<p title="메모, javascript: 키워드">x</p>', "title"],
+      ['<button aria-label="이전, vbscript: 아님">x</button>', "aria-label"],
+    ])("%s → 통과 (%s 글자 속성)", (body) => {
+      expect(() => assertSelfContained(page(body))).not.toThrow();
+    });
+
+    it("srcset·imagesrcset의 쉼표 조각, 글자 속성 맨 앞 실행 URL은 여전히 잡는다", () => {
+      expect(isScriptUrl("a.png 1x, javascript:alert(1) 2x", "srcset")).toBe(true);
+      expect(isScriptUrl("a.png 1x, javascript:alert(1) 2x", "imagesrcset")).toBe(true);
+      expect(isScriptUrl("강의, JavaScript: 기초", "alt")).toBe(false);
+      expect(isScriptUrl("javascript:alert(1)", "title")).toBe(true);
+      expect(() => assertSelfContained(page('<p title="javascript:alert(1)">x</p>'))).toThrow(/실행 URL/);
+    });
+  });
+
+  describe("권고 6 — --base 호스트는 URL 단위로 검사", () => {
+    it.each([
+      ['<a href="http://dev:3000/x">x</a>', "dev"],
+      ['<img src="//dev/x.png" alt="">', "dev"],
+      ["<p>생성: dev:3000</p>", "dev:3000"],
+      ["<p>http://127.0.0.1:3001/a</p>", "127.0.0.1:3001"],
+      ["<p>//127.0.0.1/a</p>", "127.0.0.1"],
+    ])("%s 에 %s 참조가 있다", (html, host) => {
+      expect(findHostReference(html, host)).toBe(true);
+    });
+
+    it.each([
+      ["<p>dev 서버에서 만든 devkit 화면</p>", "dev"],
+      ["<p>dev:30001</p>", "dev:3000"],
+      ["<p>mydev:3000</p>", "dev:3000"],
+      ["<p>127.0.0.10</p>", "127.0.0.1"],
+      ["<p>//devkit/x</p>", "dev"],
+    ])("%s 에는 %s 참조가 없다(짧은 호스트명 오탐 제거)", (html, host) => {
+      expect(findHostReference(html, host)).toBe(false);
+    });
+
+    it("run.mjs가 넘기는 host·hostname 쌍으로 검사한다 — 글자 속 짧은 이름은 통과, URL은 throw", () => {
+      const hosts = ["dev:3000", "dev"];
+      expect(() => assertSelfContained(page("<p>dev 환경에서 생성</p>"), { hosts })).not.toThrow();
+      expect(() => assertSelfContained(page('<a href="http://dev:3000/">x</a>'), { hosts })).toThrow(/dev:3000 참조/);
+      // localhost는 언제나 단순 포함으로 엄격하게 본다
+      expect(() => assertSelfContained(page("<p>localhost</p>"))).toThrow(/localhost 참조/);
+    });
+  });
+});
+
+describe("PR #18 리뷰 반영 (기능 10)", () => {
+  const page = (body, head = "") => `<!DOCTYPE html><html><head>${head}</head><body>${body}</body></html>`;
+  const EVIL = "body{background:url(https://evil.example/a.png)}";
+
+  describe("리뷰 1 — CSS 주석 토크나이저 회귀(문자열 밖 이스케이프·이스케이프한 url·닫히지 않은 주석)", () => {
+    const cases = [
+      [`.a\\'b{color:red} p::before{content:'/*'} ${EVIL}`, "문자열 밖 백슬래시+작은따옴표 셀렉터"],
+      [`p{x:\\"} p::before{content:"/*"} ${EVIL}`, "문자열 밖 백슬래시+큰따옴표"],
+      [`p{background:\\75 rl(assets/a/*)} ${EVIL}`, "이스케이프한 url( 안의 /*"],
+      [`.a\\'b{color:red} p::before{content:'/*'} ${EVIL} i::after{content:'*/'}`, "백슬래시+작은따옴표 + */로 닫음"],
+      [`p{x:\\"} p::before{content:"/*"} ${EVIL} i::after{content:"*/"}`, "백슬래시+큰따옴표 + */로 닫음"],
+      [`p{background:\\75 rl(assets/a/*)} ${EVIL} i{content:"*/"}`, "이스케이프한 url( + */로 닫음"],
+      [`p{background:url(${" ".repeat(80)}assets/a/*.png)} ${EVIL}`, "url( 뒤 공백 64자 넘음"],
+      [`p{background:url(assets/a\\)/*.png)} ${EVIL}`, "따옴표 없는 url 안 백슬래시+닫는 괄호"],
+    ];
+
+    it.each(cases)("%s → 외부 참조를 찾는다 (%s)", (css) => {
+      expect(findCssProblems(css)).not.toEqual([]);
+      expect(() => assertSelfContained(page("<p>x</p>", `<style>${css}</style>`))).toThrow(/실행·외부 참조/);
+    });
+
+    it("shadcn이 만드는 이스케이프 셀렉터와 라이선스 주석은 오탐하지 않는다", () => {
+      const css =
+        "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n" +
+        String.raw`.\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-4 svg:not([class*='size-']){width:1rem}` +
+        ' a::before{content:"/*"} b{src:url("assets/a.woff2")} c{background:url(assets/b.png)}';
+      expect(findCssProblems(css)).toEqual([]);
+    });
+
+    it("토크나이저: 문자열 밖 이스케이프·url 안 백슬래시 괄호·긴 앞 공백에서 주석을 만들지 않는다", () => {
+      expect(splitCssComments(`.a\\'b{color:red} p::before{content:'/*'} x{}`).comments).toEqual([]);
+      expect(splitCssComments(`p{x:\\"} p::before{content:"/*"} x{}`).comments).toEqual([]);
+      expect(splitCssComments(`p{background:url(assets/a\\)/*.png)} x{}`).comments).toEqual([]);
+      expect(splitCssComments(`p{background:url(${" ".repeat(80)}assets/a/*.png)} x{}`).comments).toEqual([]);
+      expect(splitCssComments("a{} /* 진짜 */ b{} /* 닫히지 않음").comments).toEqual(["/* 진짜 */", "/* 닫히지 않음"]);
+    });
+
+    it("주석 안에 url(·image-set(·@import가 있으면(이스케이프 해제 후 포함) 문제로 본다(fail-closed)", () => {
+      expect(findCssProblems("/* url(assets/a.png) */ a{color:red}")).not.toEqual([]);
+      expect(findCssProblems(String.raw`/* \75 rl(x) */ a{color:red}`)).not.toEqual([]);
+      expect(findCssProblems("/* @import x */")).not.toEqual([]);
+      expect(findCssProblems("/* image-set(x) */")).not.toEqual([]);
+    });
+  });
+
+  describe("리뷰 2 — 포트 없는 호스트명의 authority 자리", () => {
+    it.each([
+      ['<a href="http://user@127.0.0.1/x">x</a>', "127.0.0.1", "사용자 정보 뒤"],
+      [String.raw`<a href="http:/\127.0.0.1/x">x</a>`, "127.0.0.1", "슬래시+백슬래시"],
+      [String.raw`<a href="http:\/127.0.0.1/x">x</a>`, "127.0.0.1", "백슬래시+슬래시"],
+      [String.raw`<a href="http:\\127.0.0.1/x">x</a>`, "127.0.0.1", "백슬래시 두 개"],
+      ['<a href="http://127.0.0.1./x">x</a>', "127.0.0.1", "끝 점"],
+      ['<p data-x="http://user@127.0.0.1/a">x</p>', "127.0.0.1", "임의 속성"],
+      ['<a href="HTTP://DEV/x">x</a>', "dev", "대문자"],
+      ['<a href="http://[::1]/x">x</a>', "[::1]", "IPv6"],
+      ['<a href="http://user@127.0.0.1:3001/x">x</a>', "127.0.0.1:3001", "user@host:port"],
+    ])("%s 에 %s 참조가 있다 (%s)", (html, host) => {
+      expect(findHostReference(html, host)).toBe(true);
+    });
+
+    it.each([
+      ["<p>127.0.0.1:30001</p>", "127.0.0.1:3001"],
+      ["<p>a127.0.0.1:3000</p>", "127.0.0.1:3000"],
+      ["<p>//127.0.0.10/x</p>", "127.0.0.1"],
+      ["<p>//127.0.0.1.5/x</p>", "127.0.0.1"],
+      ["<p>dev@서버 dev 환경</p>", "dev"],
+      ['<a href="mailto:me@dev.example">x</a>', "dev"],
+    ])("%s 에는 %s 참조가 없다", (html, host) => {
+      expect(findHostReference(html, host)).toBe(false);
+    });
+  });
+
+  describe("리뷰 3 — SVG 프레젠테이션 속성의 url()", () => {
+    it.each([
+      ["fill", '<svg><rect fill="url(https://evil.example/p.svg#g)"></rect></svg>'],
+      ["stroke", '<svg><rect stroke="url(//evil.example/p.svg#g)"></rect></svg>'],
+      ["filter", '<svg><rect filter="url(https://evil.example/f.svg#f)"></rect></svg>'],
+      ["mask", '<svg><rect mask="url(/m.svg#m)"></rect></svg>'],
+      ["clip-path", '<svg><rect clip-path="url(https://evil.example/c.svg#c)"></rect></svg>'],
+      ["marker-start", '<svg><path marker-start="url(https://evil.example/m.svg#a)"></path></svg>'],
+      ["marker-mid", '<svg><path marker-mid="url(https://evil.example/m.svg#a)"></path></svg>'],
+      ["marker-end", '<svg><path marker-end="url(https://evil.example/m.svg#a)"></path></svg>'],
+    ])("%s → throw", (_name, body) => {
+      expect(() => assertSelfContained(page(body))).toThrow(/실행·외부 참조/);
+    });
+
+    it("url(#조각)·none·currentColor는 통과한다", () => {
+      const body =
+        '<svg><defs><linearGradient id="g"></linearGradient></defs><rect fill="url(#g)" stroke="currentColor" mask="url(#m)"></rect>' +
+        '<path fill="none" stroke="currentColor" marker-end="url(#a)"></path></svg>';
+      expect(() => assertSelfContained(page(body))).not.toThrow();
+    });
   });
 });
