@@ -19,6 +19,7 @@ const SECTION_IDS = [
   "button",
   "chip",
   "card",
+  "cut-motif",
 ];
 
 const CUT_STATUS_LABELS = [
@@ -115,5 +116,29 @@ describe("KitGalleryPage (/dev/kit)", () => {
       expect(cards.querySelector(`[data-slot="card"][data-variant="${variant}"]`), variant).not.toBeNull();
     }
     expect(cards.querySelector('[data-interactive="true"]')).not.toBeNull();
+  });
+
+  it("컷 모티프 섹션에 상태 배지 9종(라벨), CUT 태그, 타임라인 3크기·플레이헤드·정보용 예가 있다", () => {
+    render(<KitGalleryPage />);
+
+    const motif = screen.getByRole("region", { name: "컷 모티프" });
+    const mdBadges = within(motif).getByRole("list", { name: "상태 배지 md" });
+    for (const label of CUT_STATUS_LABELS) {
+      expect(within(mdBadges).getByText(label)).toHaveAttribute("data-status");
+    }
+    expect(mdBadges.querySelectorAll("[data-status]")).toHaveLength(9);
+
+    for (const tag of ["CUT 01", "CUT 09", "CUT 12", "CUT 120"]) {
+      expect(within(motif).getByText(tag)).toBeInTheDocument();
+    }
+
+    for (const size of ["sm", "md", "lg"]) {
+      expect(motif.querySelector(`[aria-hidden="true"][data-size="${size}"]`), size).not.toBeNull();
+    }
+    const lefts = [...motif.querySelectorAll<HTMLElement>("[data-playhead]")].map((h) => h.style.left);
+    expect(lefts).toEqual(expect.arrayContaining(["0%", "40%", "100%"]));
+
+    const info = within(motif).getByRole("img", { name: /^컷 6개 · / });
+    expect(within(motif).getByText(info.getAttribute("aria-label")!)).toBeInTheDocument();
   });
 });
