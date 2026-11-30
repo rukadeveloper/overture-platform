@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /*
@@ -231,6 +232,10 @@ const CSS_NAMED_COLORS =
 const COLOR_PROPERTIES =
   "color|background(?:-color)?|backgroundColor|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?|borderColor|outline(?:-color)?|outlineColor|fill|stroke|(?:box|text)-shadow|boxShadow|textShadow|caret-color|accent-color|(?:text-decoration|column-rule)(?:-color)?|stop-color|flood-color|lighting-color";
 
+/** 색을 받는 JSX·SVG 속성(대소문자 무시). `stop-color`·`stopColor`처럼 두 표기를 모두 받는다. */
+const COLOR_ATTRIBUTES =
+  "color|fill|stroke|bgcolor|stop-?color|flood-?color|lighting-?color";
+
 const COLOR_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
   { label: "16진수 색", re: /#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi },
   // color-mix()는 토큰끼리 섞을 때만 쓰이고, 안에 리터럴이 있으면 다른 패턴이 잡으므로 넣지 않는다.
@@ -249,9 +254,31 @@ const COLOR_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
     re: new RegExp(`--color-(?:white|black|(?:${PALETTE})-\\d{2,3})(?![\\w-])`, "g"),
   },
   {
+    // 값은 `;`·중괄호에서 끝나고, 한 줄 객체의 다음 키(`, tone:`)로 넘어가지 않는다(PR #12 권고 1 — 오탐).
+    // `, inset 0 0 white`처럼 콜론 없는 쉼표 뒤(그림자 여러 개)는 같은 값으로 본다.
     label: "CSS 이름 색",
     re: new RegExp(
-      `(?<![\\w-])(?:${COLOR_PROPERTIES})["']?\\s*:\\s*[^;{}]*?(?<![\\w-])(?:${CSS_NAMED_COLORS})(?![\\w-])`,
+      `(?<![\\w-])(?:${COLOR_PROPERTIES})["']?\\s*:\\s*(?:(?!,\\s*["']?[A-Za-z_$][\\w$-]*["']?\\s*:)[^;{}])*?(?<![\\w-])(?:${CSS_NAMED_COLORS})(?![\\w-])`,
+      "gi",
+    ),
+  },
+  {
+    // JSX·SVG 속성: color="red", fill="white", stroke={"black"}, stopColor='gold' (PR #12 권고 1 — 미탐).
+    // 중괄호 식 안의 따옴표 이름 색도 잡는다: fill={on ? "white" : "none"} (PR #13 권고 1). 식은 중괄호에서 끝난다.
+    // currentColor·none·var(--…)는 이름 색 목록에 없으므로 통과한다.
+    label: "속성 이름 색",
+    re: new RegExp(
+      `(?<![\\w-])(?:${COLOR_ATTRIBUTES})\\s*=\\s*(?:\\{[^{}]*?)?["'\`]\\s*(?:${CSS_NAMED_COLORS})\\s*["'\`]`,
+      "gi",
+    ),
+  },
+  {
+    // Tailwind 임의 값·임의 속성 안의 이름 색: bg-[white], text-[red], [--x:white], shadow-[0_0_0_2px_white].
+    // 대괄호 안에서 `[`·`_`·`:`·`,`·`(` 뒤, `]`·`_`·`,`·`)` 앞에 오는 이름 색만 잡는다.
+    // `tan(`처럼 뒤에 괄호가 붙은 CSS 함수, `data-[state=open]`의 `=` 뒤 값은 잡지 않는다.
+    label: "임의 값 이름 색",
+    re: new RegExp(
+      `[\\w-]*\\[[^\\]\\s]*?(?<=[\\[_:,(])(?:${CSS_NAMED_COLORS})(?=[\\]_,)])[^\\]\\s]*\\]`,
       "gi",
     ),
   },
@@ -259,6 +286,119 @@ const COLOR_PATTERNS: ReadonlyArray<{ label: string; re: RegExp }> = [
 
 function findColorLiterals(line: string): string[] {
   return COLOR_PATTERNS.flatMap(({ re }) => [...line.matchAll(re)].map((m) => m[0]));
+}
+
+const blank = (s: string) => s.replace(/[^\n]/g, " ");
+
+/**
+ * CSS 주석(슬래시·별표로 열고 별표·슬래시로 닫는 블록)을 같은 길이의 공백으로 바꾼다(줄바꿈은 남겨 줄 번호 유지).
+ * CSS에는 `//` 주석이 없고(`url(//…)`), 따옴표 문자열 안의 `/*`는 주석이 아니다.
+ * 알려진 한계(PR #13 권고 2): 따옴표 없는 `url(a/*b)` 안의 `/*`는 주석 시작으로 본다(CSS 문법상 url 토큰 안이라
+ * 주석이 아니지만 이 스캐너는 url 토큰을 구분하지 않는다). 그 뒤 코드가 닫는 별표·슬래시까지 검사에서 빠지므로,
+ * CSS에 이런 url이 생기면 따옴표로 감싸거나 이 스캐너를 보강한다. 현재 src의 CSS에는 없다.
+ */
+function stripCssComments(source: string): string {
+  let out = "";
+  let i = 0;
+  let quote: string | null = null;
+  while (i < source.length) {
+    const ch = source[i];
+    if (quote) {
+      out += ch;
+      if (ch === "\\" && i + 1 < source.length) {
+        out += source[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === quote || ch === "\n") quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && source[i + 1] === "*") {
+      const end = source.indexOf("*/", i + 2);
+      const stop = end < 0 ? source.length : end + 2;
+      out += blank(source.slice(i, stop));
+      i = stop;
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+const SCRIPT_KIND: Record<string, ts.ScriptKind> = {
+  ".ts": ts.ScriptKind.TS,
+  ".mts": ts.ScriptKind.TS,
+  ".cts": ts.ScriptKind.TS,
+  ".tsx": ts.ScriptKind.TSX,
+  ".js": ts.ScriptKind.JS,
+  ".mjs": ts.ScriptKind.JS,
+  ".cjs": ts.ScriptKind.JS,
+  ".jsx": ts.ScriptKind.JSX,
+};
+
+/**
+ * JS/TS 주석을 같은 길이의 공백으로 바꾼다. 손으로 짠 토크나이저 대신 TypeScript 파서로 소스를 읽는다.
+ * 1. 모든 노드 시작 위치(node.pos)에서 그 앞 공백(trivia)의 주석 범위를 모은다(같은 줄 trailing + 줄바꿈 뒤 leading).
+ *    파일 끝 토큰처럼 자식이 JSDoc뿐인 노드도 있어 잎 노드만이 아니라 모든 노드에서 모은다.
+ * 2. 노드 위치는 trivia가 아닌 곳을 가리킬 수도 있다 — JSX 요소·프래그먼트의 자식 목록(SyntaxList)은 첫 JsxText와
+ *    시작 위치가 같아서, 그 글자가 `//`·`/*`로 시작하면 trivia 스캔이 글자를 주석으로 읽는다(PR #13 리뷰 차단 1).
+ *    그래서 잎 토큰이 차지하는 글자 범위(JsxText는 pos부터, 그 밖의 토큰은 getStart부터 end까지)를 표시해 두고,
+ *    **토큰 글자 안에서 시작하는 주석 범위는 버린다.** 실제 주석은 토큰 사이 trivia에만 있으므로 잃는 것이 없다.
+ * 결과: 문자열·템플릿·정규식 리터럴(예: 슬래시 뒤에 별표가 오는 패턴)과 JSX 글자(첫 자식 포함) 안의 `//`·`/*`는
+ * 주석으로 보지 않는다. JSDoc 노드는 주석 안쪽이라 방문하지 않는다(그 범위는 바깥 노드 앞 주석으로 지워진다).
+ */
+function stripScriptComments(source: string, fileName: string): string {
+  const kind = SCRIPT_KIND[path.extname(fileName)] ?? ts.ScriptKind.TSX;
+  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  const ranges: ts.CommentRange[] = [];
+  const inToken = new Uint8Array(source.length);
+  const visit = (node: ts.Node) => {
+    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+    const isJsxText =
+      node.kind === ts.SyntaxKind.JsxText || node.kind === ts.SyntaxKind.JsxTextAllWhiteSpaces;
+    const children = isJsxText ? [] : node.getChildren(sf);
+    if (children.length === 0) {
+      inToken.fill(1, isJsxText ? node.pos : node.getStart(sf), node.end);
+    }
+    if (!isJsxText) {
+      ranges.push(
+        ...(ts.getTrailingCommentRanges(source, node.pos) ?? []),
+        ...(ts.getLeadingCommentRanges(source, node.pos) ?? []),
+      );
+    }
+    children.forEach(visit);
+  };
+  visit(sf);
+  let out = source;
+  for (const { pos, end } of ranges) {
+    if (inToken[pos]) continue; // 토큰 글자(JSX 글자 등) 안에서 시작 — 주석이 아니다
+    out = out.slice(0, pos) + blank(out.slice(pos, end)) + out.slice(end);
+  }
+  return out;
+}
+
+/**
+ * 주석을 지운 소스. 주석 안의 문구는 색 검사 대상이 아니다(PR #12 권고 1 — 오탐).
+ * 스크립트는 파서가 trivia에서 찾은 주석만, CSS는 `/* … *\/` 블록만 지운다. 각 방식의 한계는 함수 주석에 적었다.
+ * 파서가 읽지 못하는 깨진 코드는 tsc가 먼저 막는다.
+ */
+function stripComments(source: string, kind: "css" | "script", fileName = "source.tsx"): string {
+  return kind === "css" ? stripCssComments(source) : stripScriptComments(source, fileName);
+}
+
+/** 파일 전체를 검사해 `줄번호: 찾은 문자열` 목록을 돌려준다. 주석은 건너뛴다. */
+function scanSource(
+  source: string,
+  kind: "css" | "script",
+  isTokenFile = false,
+  fileName = "source.tsx",
+): string[] {
+  return stripComments(source.replace(/\r\n/g, "\n"), kind, fileName)
+    .split("\n")
+    .flatMap((line, i) => scanLine(line, isTokenFile).map((hit) => `${i + 1}: ${hit}`));
 }
 
 /** 사용자 정의 속성 선언(`--이름: 값;`). 토큰 파일에서는 이 부분만 지우고 같은 줄의 나머지는 검사한다. */
@@ -634,6 +774,142 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
     }
   });
 
+  it("PR #12 권고 1 미탐 — JSX·SVG 속성과 Tailwind 임의 값 안의 이름 색을 잡는다", () => {
+    const bads = [
+      // JSX·SVG 속성
+      '<CheckIcon color="red" />',
+      '<path fill="white" />',
+      '<path stroke="black" />',
+      "<rect fill='Navy' />",
+      'fill={"white"}',
+      "stroke={`gold`}",
+      'stopColor="tomato"',
+      'stop-color="red"',
+      'floodColor="black"',
+      // Tailwind 임의 값·임의 속성
+      "bg-[white]",
+      "text-[red]",
+      "[--x:white]",
+      "shadow-[0_0_0_2px_white]",
+      "hover:border-[navy]",
+      "fill-[Black]",
+      "ring-[white]/50",
+      "bg-[linear-gradient(white,black)]",
+      "shadow-[inset_0_0_0_1px_black,0_0_0_2px_var(--ring)]",
+      "[box-shadow:0_0_0_2px_white]",
+      // PR #13 권고 1 — 중괄호 식 안의 이름 색
+      'fill={on ? "white" : "none"}',
+      "color={dark ? 'black' : \"currentColor\"}",
+      "stroke={selected ? `navy` : undefined}",
+    ];
+    for (const bad of bads) {
+      expect(findColorLiterals(`x ${bad} y`), bad).not.toEqual([]);
+    }
+  });
+
+  it("PR #12 권고 1 오탐 — 허용 속성값, 한 줄 객체의 다른 키, 이름 색과 같은 철자의 다른 값은 잡지 않는다", () => {
+    const oks = [
+      '<path fill="currentColor" />',
+      '<path fill="none" stroke="currentColor" />',
+      '<svg color="var(--foreground)" />',
+      'stroke={"var(--cut-open)"}',
+      '<Chip tone="cyan">합작소</Chip>',
+      '<StatusBadge status="color" />',
+      '{ color: x, tone: "cyan" }',
+      '{ fill: dot, status: "red", label: "white" }',
+      "{ background: bg, 'tone': 'pink' }",
+      "w-[calc(tan(45deg)*1rem)]",
+      "data-[state=open]:bg-muted",
+      "[&_svg]:size-4",
+      "shadow-[0_0_0_2px_var(--ring)]",
+      "[--x:var(--cut-done)]",
+      'fill={on ? "currentColor" : "none"}',
+      "fill={dot} stroke={line}",
+    ];
+    for (const ok of oks) {
+      expect(findColorLiterals(`x ${ok} y`), ok).toEqual([]);
+    }
+    // 같은 줄이라도 색 속성 자신의 값은 그대로 잡는다(다음 키로 넘어가기 전)
+    expect(findColorLiterals('{ color: "white", tone: "cyan" }')).not.toEqual([]);
+    expect(findColorLiterals("box-shadow: 0 0 0 2px red, inset 0 0 0 1px white")).not.toEqual([]);
+    expect(findColorLiterals('{ color: on ? "white" : x }')).not.toEqual([]);
+  });
+
+  it("PR #12 권고 1 오탐 — 주석 안 문구는 건너뛰고, 주석 밖 코드와 문자열 속 //·/*는 그대로 검사한다", () => {
+    const script = [
+      "// color: white 는 쓰지 않는다",
+      "const a = 1; // bg-[white] 금지 예",
+      '/* fill="white" */ const b = 2;',
+      '{/* <path stroke="black" /> */}',
+      "/**",
+      " * 여러 줄 주석 안의 color: red, #FFFFFF, text-white",
+      " */",
+    ].join("\n");
+    expect(scanSource(script, "script")).toEqual([]);
+
+    expect(scanSource("/* x */ color: white", "script")).toEqual(["1: color: white"]);
+    expect(scanSource('<a href="https://example.com/x" className="text-white" />', "script")).toEqual([
+      "1: text-white",
+    ]);
+    expect(scanSource('const s = "/*"; const c = "#000";', "script")).toEqual(["1: #000"]);
+    expect(scanSource("const s = '//'; const c = 'text-black';", "script")).toEqual(["1: text-black"]);
+    // 짝 없는 따옴표(JSX 글자)는 그 줄에서 끝난다 — 다음 줄의 주석 판정과 검사에 영향 없음
+    expect(scanSource('<p>don\'t</p>\n<p className="bg-[white]" />', "script")).toEqual([
+      "2: bg-[white]",
+    ]);
+    // 기능 6 qa 미탐 경로 1 — JSX 글자 안 `//`는 주석이 아니다(같은 줄 뒤 코드를 검사한다)
+    expect(scanSource('const el = <div><p>a // b</p><i className="text-white" /></div>;', "script")).toEqual([
+      "1: text-white",
+    ]);
+    expect(scanSource('const el = <p>참고 // 메모 <b className="bg-[white]" /></p>;', "script")).toEqual([
+      "1: bg-[white]",
+    ]);
+    // 기능 6 qa 미탐 경로 2 — 정규식 리터럴 안 `/*`는 주석의 시작이 아니다
+    expect(
+      scanSource('const re = /\\/*/;\nconst c = "text-black";\nconst d = 1; /* 끝 */', "script"),
+    ).toEqual(["2: text-black"]);
+    expect(scanSource('const re = /a\\/\\/b/g; const c = "#000";', "script")).toEqual(["1: #000"]);
+    // PR #13 리뷰 차단 1 — JSX 요소·프래그먼트의 첫 자식 글자가 `//`·`/*`로 시작해도 주석이 아니다
+    expect(scanSource('const el = <p>// 메모 <i className="text-white" /></p>;', "script")).toEqual([
+      "1: text-white",
+    ]);
+    expect(scanSource('const el = <p> // 메모 <i className="text-white" /></p>;', "script")).toEqual([
+      "1: text-white",
+    ]);
+    expect(scanSource('const el = <>// 메모 <i className="bg-[white]" /></>;', "script")).toEqual([
+      "1: bg-[white]",
+    ]);
+    expect(
+      scanSource(
+        'const el = <p>/* 메모</p>;\nconst c = "text-black";\nconst d = <i className="bg-[white]" />;',
+        "script",
+      ),
+    ).toEqual(["2: text-black", "3: bg-[white]"]);
+    expect(
+      scanSource('const el = (\n  <div>\n    /* 메모\n    <i className="text-white" />\n  </div>\n);', "script"),
+    ).toEqual(["4: text-white"]);
+    // 진짜 주석은 계속 지운다: JSX 식 주석, 여러 줄 JSX 안의 식 주석, 줄 끝 주석
+    expect(scanSource('const el = <p>{/* c: text-white */}글자</p>;', "script")).toEqual([]);
+    expect(
+      scanSource(
+        'const el = (\n  <div>\n    {/* note: color: white */}\n    <p>글자</p>\n  </div>\n);',
+        "script",
+      ),
+    ).toEqual([]);
+    expect(scanSource("const n = 1; // tail bg-[white]", "script")).toEqual([]);
+    expect(scanSource('const el = <p>a</p>; // tail fill="white"', "script")).toEqual([]);
+    // 파일 종류(.ts/.tsx)에 맞춰 읽는다 — .ts의 꺾쇠 형 단언 뒤 주석도 지운다
+    expect(scanSource("const n = <number>x; // color: white", "script", false, "a.ts")).toEqual([]);
+    // 줄 번호가 유지된다
+    expect(scanSource('/*\n\n*/\nfill="white"', "script")).toEqual(['4: fill="white"']);
+
+    // CSS: //는 주석이 아니다
+    expect(scanSource(".a { background: url(//x.png) white; }", "css")).not.toEqual([]);
+    expect(scanSource("/* color: white */\n.a { color: red; }", "css")).toEqual(["2: color: red"]);
+    // 토큰 파일 규칙(사용자 정의 속성 선언만 건너뜀)은 그대로다
+    expect(scanSource("  --surface: #2B2350; /* #FFF */ color: #000;", "css", true)).toEqual(["1: #000"]);
+  });
+
   it("토큰 파일은 사용자 정의 속성 선언만 건너뛰고, 같은 줄의 다른 선언은 검사한다", () => {
     expect(scanLine("  --surface: #2B2350;", true)).toEqual([]);
     expect(scanLine("  --shadow-card: 0 2px 8px rgb(10 6 30 / 0.12);", true)).toEqual([]);
@@ -648,21 +924,25 @@ describe("하드코딩 색상 0건 (src/, 테스트 파일 제외)", () => {
   it("검사 대상 파일을 실제로 읽는다", () => {
     const files = listSourceFiles(SRC_DIR).map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
     expect(files).toEqual(
-      expect.arrayContaining(["src/styles/globals.css", "src/app/layout.tsx", "src/lib/utils.ts"]),
+      expect.arrayContaining([
+        "src/styles/globals.css",
+        "src/app/layout.tsx",
+        "src/lib/utils.ts",
+        // shadcn 생성 파일도 검사한다(PR #12 권고 5)
+        "src/components/ui/button.tsx",
+      ]),
     );
     expect(files.some((f) => f.includes(".test."))).toBe(false);
   });
 
-  it("토큰 정의(globals.css의 --이름: 값;) 밖에서 색 리터럴이 0건이다", () => {
+  it("토큰 정의(globals.css의 --이름: 값;)와 주석 밖에서 색 리터럴이 0건이다", () => {
     const violations: string[] = [];
     for (const file of listSourceFiles(SRC_DIR)) {
       const isTokenFile = path.resolve(file) === CSS_PATH;
-      const lines = readFileSync(file, "utf8").split(/\r?\n/);
-      lines.forEach((line, i) => {
-        for (const hit of scanLine(line, isTokenFile)) {
-          violations.push(`${path.relative(ROOT, file).replace(/\\/g, "/")}:${i + 1}: ${hit}`);
-        }
-      });
+      const kind = file.endsWith(".css") ? "css" : "script";
+      for (const hit of scanSource(readFileSync(file, "utf8"), kind, isTokenFile, file)) {
+        violations.push(`${path.relative(ROOT, file).replace(/\\/g, "/")}:${hit}`);
+      }
     }
     expect(violations, violations.join("\n")).toEqual([]);
   });

@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { assertDevOnly } from "../../dev-only";
 import { ButtonSamples, ChipSamples } from "./_sections/ActionsSection";
 import { CardSamples } from "./_sections/CardSection";
+import { CutMotifSamples } from "./_sections/CutMotifSection";
 import { GallerySection } from "./_sections/GallerySection";
 import {
   ColorSwatches,
@@ -90,6 +91,13 @@ const SECTIONS: readonly KitSection[] = [
     title: "카드",
     description: "kit Card. 3가지 변형과 눌리는 카드(interactive).",
     Content: CardSamples,
+  },
+  {
+    id: "cut-motif",
+    title: "컷 모티프",
+    description:
+      "kit StatusBadge·CutTag·CutTimeline. 상태는 언제나 라벨로 전하고, 타임라인 칩 위에는 글자를 올리지 않아요.",
+    Content: CutMotifSamples,
   },
 ];
 
